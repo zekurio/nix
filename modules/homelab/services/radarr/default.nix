@@ -28,9 +28,24 @@ in {
     };
 
     # Set umask for shared library access
-    systemd.services.radarr.serviceConfig = {
-      SupplementaryGroups = [mediaShare.group];
-      UMask = lib.mkForce mediaShare.umask;
+    systemd.services.radarr = {
+      unitConfig.RequiresMountsFor = [mediaShare.downloadsRoot];
+      serviceConfig = {
+        SupplementaryGroups = [mediaShare.group];
+        UMask = lib.mkForce mediaShare.umask;
+      };
+    };
+
+    # Pin the API key to the sops value Configarr, Blitzcrank and Anvil read.
+    # Without it Radarr uses the key it generated into config.xml.
+    services.radarr.environmentFiles = [config.sops.templates."radarr.env".path];
+    sops.secrets.radarr_api_key = {};
+    sops.templates."radarr.env" = {
+      content = "RADARR__AUTH__APIKEY=${config.sops.placeholder.radarr_api_key}\n";
+      owner = config.services.radarr.user;
+      group = config.services.radarr.group;
+      mode = "0400";
+      restartUnits = ["radarr.service"];
     };
 
     services.homelab.caddy.virtualHosts."radarr" = {

@@ -210,19 +210,6 @@
           python3 ${./modules/home/zekurio/cli/agents}/test-codex-config.py
           touch $out
         '';
-
-      media-cleanup =
-        pkgs.runCommand "media-cleanup-test" {
-          nativeBuildInputs = [
-            (pkgs.python3.withPackages (ps: [ps.pycountry]))
-            pkgs.ffmpeg-headless
-            pkgs.mkvtoolnix-cli
-            pkgs.coreutils
-          ];
-        } ''
-          python3 ${./modules/homelab/services/media-cleanup}/test-clean-import.py
-          touch $out
-        '';
     };
 
     formatter = forAllSystems (system: let

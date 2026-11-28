@@ -23,7 +23,6 @@
     immich.enable = true;
     knot.enable = true;
     matinee.enable = true;
-    mediaCleanup.enable = true;
     orianna.enable = true;
     pocket-id.enable = true;
     prowlarr.enable = true;

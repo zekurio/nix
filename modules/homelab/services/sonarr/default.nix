@@ -28,9 +28,24 @@ in {
       };
     };
 
-    systemd.services.sonarr.serviceConfig = {
-      SupplementaryGroups = [mediaShare.group];
-      UMask = lib.mkForce mediaShare.umask;
+    systemd.services.sonarr = {
+      unitConfig.RequiresMountsFor = [mediaShare.downloadsRoot];
+      serviceConfig = {
+        SupplementaryGroups = [mediaShare.group];
+        UMask = lib.mkForce mediaShare.umask;
+      };
+    };
+
+    # Pin the API key to the sops value Configarr, Blitzcrank and Anvil read.
+    # Without it Sonarr uses the key it generated into config.xml.
+    services.sonarr.environmentFiles = [config.sops.templates."sonarr.env".path];
+    sops.secrets.sonarr_api_key = {};
+    sops.templates."sonarr.env" = {
+      content = "SONARR__AUTH__APIKEY=${config.sops.placeholder.sonarr_api_key}\n";
+      owner = config.services.sonarr.user;
+      group = config.services.sonarr.group;
+      mode = "0400";
+      restartUnits = ["sonarr.service"];
     };
 
     services.homelab.caddy.virtualHosts."sonarr" = {
