@@ -7,25 +7,7 @@
 }: let
   cfg = config.services.homelab.blitzcrank;
   port = 8484;
-  package = inputs.blitzcrank.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    # pi 1.1.0 lacks Jev 1.14 in its classifier catalog, and models.json only
-    # adds chat models. Drop this once pi includes the versioned classifier.
-    postInstall =
-      (old.postInstall or "")
-      + ''
-        catalog="$out/lib/blitzcrank/node_modules/@earendil-works/pi-ai/dist/providers/data/openrouter.json"
-        ${pkgs.jq}/bin/jq '
-          .["typesafe-system-one"]["classifier:typesafe/jev-1.14"] =
-            (.["typesafe-system-one"]["classifier:typesafe/jev-1.13"] + {
-              id: "typesafe/jev-1.14",
-              name: "TypeSafe: Jev 1.14",
-              input: ["text", "image"],
-              contextWindow: 262144
-            })
-        ' "$catalog" > "$catalog.tmp"
-        mv "$catalog.tmp" "$catalog"
-      '';
-  });
+  package = inputs.blitzcrank.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in {
   imports = [
     inputs.blitzcrank.nixosModules.blitzcrank
@@ -46,7 +28,7 @@ in {
     services.blitzcrank = {
       enable = true;
       inherit package port;
-      model = "anthropic/claude-opus-5-5:xhigh";
+      model = "anthropic/claude-fable-5-2:medium";
       # Required by every gateway; it names Fluxer threads.
       helperModel = "anthropic/claude-haiku-5-5:medium";
       # Reviews every write that can remove or change media before it runs.
