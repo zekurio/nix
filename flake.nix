@@ -71,7 +71,7 @@
     orianna.url = "git+https://tangled.org/zekurio.me/orianna?shallow=1";
     matinee.url = "github:zekurio/matinee";
     alloy = {
-      url = "github:zekurio/alloy";
+      url = "github:zekurio/alloy/rewrite-desktop-gpui";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     anvil = {

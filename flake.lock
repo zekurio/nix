@@ -44,15 +44,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794484396,
-        "narHash": "sha256-Luf8PUDA8KINWhujbzwUgvlZMVgXzO06J3/dNrtWdng=",
+        "lastModified": 1795875332,
+        "narHash": "sha256-rMypb0RMbaA0eWa6kz3BdzNRzvCZ0R+bIebCiJ2U6nI=",
         "owner": "zekurio",
         "repo": "alloy",
-        "rev": "125d7ff643b7ba57d762e698062ec5fe99569acf",
+        "rev": "8d608d6ba36344fe46952ab5f6b4153138285c50",
         "type": "github"
       },
       "original": {
         "owner": "zekurio",
+        "ref": "rewrite-desktop-gpui",
         "repo": "alloy",
         "type": "github"
       }
@@ -645,11 +646,13 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
+
         "lastModified": 1795876909,
         "narHash": "sha256-dnODLRRdOenw9R0ng2twqJG2p7f/cLU/awSpcu+SJE8=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
         "rev": "b7931a3c4a566b85ac4d0ba81941f96bcbaea4bf",
+
         "type": "github"
       },
       "original": {
