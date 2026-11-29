@@ -4,7 +4,7 @@
   services.homelab = {
     alloy.enable = true;
     anvil.enable = true;
-    atuin-ai.enable = true;
+
     aurral.enable = true;
     blitzcrank = {
       enable = true;
@@ -31,7 +31,7 @@
     slskd.enable = true;
     sonarr.enable = true;
     t3code.enable = true;
-    vrouter.enable = true;
+
     wealthfolio.enable = true;
   };
 }

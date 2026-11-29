@@ -992,8 +992,7 @@
         "orianna": "orianna",
         "sops-nix": "sops-nix",
         "tangled": "tangled",
-        "ucodenix": "ucodenix",
-        "vrouter": "vrouter"
+        "ucodenix": "ucodenix"
       }
     },
     "rust-analyzer-src": {
@@ -1262,26 +1261,6 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "vrouter": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795110588,
-        "narHash": "sha256-oN8dnoFXUvc+lrumGtM3+uCk4q2o1k/6GpEy5w7i+v4=",
-        "owner": "zekurio",
-        "repo": "vrouter",
-        "rev": "55b5322a2eb3d0ec5ba99c038b9b2aa956ebf7a6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zekurio",
-        "repo": "vrouter",
         "type": "github"
       }
     }

@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   modules.gaming.enable = true;
 
   home-manager.users.zekurio.agents = {
@@ -22,8 +18,7 @@
       libnotify
       mpv
       wl-clipboard
-      # Launches Zed with the vrouter key in its provider variables.
-      config.home-manager.users.zekurio.agents.vrouter.zedPackage
+      zed-editor
     ];
   };
 }

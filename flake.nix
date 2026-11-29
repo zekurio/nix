@@ -88,10 +88,7 @@
       url = "github:zekurio/inviterr";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    vrouter = {
-      url = "github:zekurio/vrouter";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+
     # Keep fluxer-nix's own nixpkgs pin. No cache serves its packages, and
     # following ours would rebuild every Fluxer service, with full LTO, on
     # each weekly flake.lock bump.
@@ -192,15 +189,6 @@
       sachiel =
         pkgs.writeText "sachiel-drv-path" (builtins.unsafeDiscardStringContext
           self.darwinConfigurations.sachiel.system.drvPath);
-
-      zed-vrouter-models =
-        pkgs.runCommand "zed-vrouter-models-test" {
-          nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.json5]))];
-        } ''
-          export PYTHONDONTWRITEBYTECODE=1
-          python3 ${./modules/home/zekurio/apps}/test-zed-vrouter-models.py
-          touch $out
-        '';
 
       codex-config =
         pkgs.runCommand "codex-config-test" {

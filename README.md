@@ -129,69 +129,11 @@ Enable Secure Boot and reboot. `sudo sbctl status` should report Secure Boot
 enabled and Setup Mode disabled. Test both systems again. Back up `/var/lib/sbctl`
 securely; it contains private signing keys. Never commit it.
 
-## Connect the agents to vrouter
+## Log in to the agents
 
-Claude Code and Codex, also when T3 Code runs them, send their requests to
-vrouter instead of their own logins once the machine has a vrouter client key.
-Create one key per machine on the API keys page of
-`https://vrouter.zekurio.me`. The dashboard asks for the admin key, which
-`sops -d --extract '["vrouter_admin_key"]' secrets/adam.yaml` prints on a
-machine that can decrypt it. Rotating it in sops and deploying signs every
-browser out. Save the client key:
-
-```bash
-mkdir -p ~/.config/vrouter
-$EDITOR ~/.config/vrouter/api-key
-chmod 600 ~/.config/vrouter/api-key
-```
-
-Then run Home Manager's activation again. On NixOS that needs no rebuild:
-
-```bash
-sudo systemctl restart home-manager-zekurio.service  # lilith
-nh darwin switch                                     # sachiel
-```
-
-`adam` takes its key from sops instead of the file. Put it under
-`agents_vrouter_api_key` with `sops secrets/adam.yaml` and deploy. A replaced
-key needs no restart; both CLIs read the file again within five minutes, or
-right after vrouter refuses the old key. Sessions that started before the
-first key keep their old credentials. On `adam`, restart `t3code.service`
-once its sessions can end.
-
-The key outranks a stored login in both, so there is no need to log out.
-Without the key file they go back to their logins. To return to those, delete
-the key file and run the activation again.
-
-Claude Code adds the Claude models vrouter lists to `/model`. Codex's
-`/model` offers only the GPT models vrouter serves. Codex cannot read
-vrouter's list itself, so `codex-vrouter-models` builds its catalog from it on
-activation and every 15 minutes, and Codex picks the list up when it starts.
-A model vrouter serves that this Codex release does not know borrows its
-family's newest entry. To refresh immediately, run:
-
-```bash
-codex-vrouter-models
-```
-
-opencode keeps its own login; run `opencode auth login` once per machine.
-
-Zed takes the same key from the key file at launch, through the
-`ANTHROPIC_VROUTER_API_KEY` and `OPEN_AI_VROUTER_API_KEY` variables. On
-`lilith` the `zeditor` wrapper sets them. On `sachiel` a launchd agent puts
-them in the login session when the file changes. Quit and reopen Zed after
-placing or replacing the key; on `sachiel` also after a login that reopened Zed
-before the agent ran. `agent: open settings` then shows the key as coming from
-the variable under `Anthropic vrouter` and `OpenAI vrouter`. A key entered
-there by hand stays in the system keychain but no longer counts; delete it.
-
-The model lists refresh every 15 minutes. A model vrouter serves that
-`zed-vrouter.nix` does not list gets its family's defaults and vrouter's
-context window. To refresh immediately, run:
-
-```bash
-zed-vrouter-models
-```
+Claude Code, Codex and opencode use their own logins. Run `claude` and
+`/login`, `codex login`, and `opencode auth login` once per machine; on `adam`,
+as zekurio, then restart `t3code.service` once its sessions can end.
 
 ## Run Android emulators in T3 Code
 
