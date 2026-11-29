@@ -21,7 +21,6 @@
     coolercontrol.enable = true;
     fluxer.enable = true;
     immich.enable = true;
-    knot.enable = true;
     matinee.enable = true;
     orianna.enable = true;
     pocket-id.enable = true;
