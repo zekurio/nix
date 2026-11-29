@@ -9,30 +9,14 @@
   heartbeatCheck = "${host}-heartbeat";
   heartbeatSchedule = "*:0/5";
 
-  # `hc-ping SLUG [start|fail] < BODY`. The project's ping key and a slug
-  # address a check, and `create=1` makes a missing check on its first ping.
-  ping = pkgs.writeShellApplication {
-    name = "hc-ping";
-    runtimeInputs = [pkgs.curl];
-    text = ''
-      curl --fail --silent --show-error \
-        --retry 3 --retry-all-errors --max-time 10 \
-        --data-binary @- \
-        "https://hc-ping.com/$(< ${lib.escapeShellArg cfg.pingKeyFile})/$1''${2:+/$2}?create=1" >/dev/null
-    '';
-  };
-
-  # ExecStopPost learns how the run ended from SERVICE_RESULT.
-  resultPing = slug:
-    pkgs.writeShellScript "hc-result-${slug}" ''
-      if [ "$SERVICE_RESULT" = success ]; then
-        exec ${lib.getExe ping} ${slug} </dev/null
-      fi
-      # healthchecks.io keeps the body, so the failure's log is a click away.
-      ${config.systemd.package}/bin/journalctl --output cat --lines 100 \
-        _SYSTEMD_INVOCATION_ID="$INVOCATION_ID" \
-        | ${lib.getExe ping} ${slug} fail
-    '';
+  hc = pkgs.writers.writeBabashkaBin "hc" {
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [config.systemd.package])
+    ];
+  } (builtins.readFile ./hc.bb);
 
   # A check created by its first ping expects one ping a day, whatever the
   # timer behind it. healthchecks.io parses OnCalendar itself, so each check
@@ -48,32 +32,18 @@
 
   # Matching on the slug updates the check the pings already created. "*"
   # attaches every integration, as a check created by a ping gets.
-  checkFiles = lib.mapAttrsToList (slug: check:
-    pkgs.writeText "healthchecks-${slug}.json" (builtins.toJSON (check
+  checksFile = pkgs.writeText "healthchecks-checks.json" (builtins.toJSON (
+    lib.mapAttrsToList (slug: check:
+      check
       // {
         name = slug;
         inherit slug;
         tz = config.time.timeZone;
         channels = "*";
         unique = ["slug"];
-      })))
-  checks;
-
-  provision = pkgs.writeShellApplication {
-    name = "hc-provision";
-    runtimeInputs = [pkgs.curl];
-    text = ''
-      # The key reaches curl on stdin, never in its arguments.
-      put() {
-        printf 'header = "X-Api-Key: %s"\n' "$(< ${lib.escapeShellArg cfg.apiKeyFile})" \
-          | curl --config - --fail --silent --show-error \
-            --retry 3 --retry-all-errors --max-time 10 \
-            --json "@$1" https://healthchecks.io/api/v3/checks/ >/dev/null
-      }
-
-      ${lib.concatMapStrings (file: "put ${file}\n") checkFiles}
-    '';
-  };
+      })
+    checks
+  ));
 in {
   options.modules.healthchecks = {
     enable = lib.mkEnableOption "healthchecks.io pings for uptime and auto-upgrades";
@@ -135,7 +105,7 @@ in {
             Type = "oneshot";
             # A missed ping is what the check is there to notice, so a failed
             # one does not also leave the unit failed.
-            ExecStart = "-${lib.getExe ping} ${heartbeatCheck}";
+            ExecStart = "-${lib.getExe hc} ping ${cfg.pingKeyFile} ${heartbeatCheck}";
           };
         };
 
@@ -147,10 +117,11 @@ in {
           wantedBy = ["multi-user.target"];
           wants = ["network-online.target"];
           after = ["network-online.target"];
+          inherit (config.modules.notify) onFailure;
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStart = lib.getExe provision;
+            ExecStart = "${lib.getExe hc} provision ${cfg.apiKeyFile} ${checksFile}";
           };
         };
       }
@@ -160,8 +131,8 @@ in {
       # rest, so a run whose cleanup fails never reports success.
       (lib.mapAttrs (_: unit: {
           serviceConfig = {
-            ExecStartPre = lib.mkBefore ["-${lib.getExe ping} ${unit.slug} start"];
-            ExecStopPost = lib.mkAfter ["-${resultPing unit.slug}"];
+            ExecStartPre = lib.mkBefore ["-${lib.getExe hc} ping ${cfg.pingKeyFile} ${unit.slug} start"];
+            ExecStopPost = lib.mkAfter ["-${lib.getExe hc} result ${cfg.pingKeyFile} ${unit.slug}"];
           };
         })
         cfg.units)

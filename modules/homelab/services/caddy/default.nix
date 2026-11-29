@@ -6,16 +6,27 @@
 }: let
   cfg = config.services.homelab.caddy;
 
-  acmeEmail = "admin@zekurio.me";
+  acmeEmail = "admin@${config.services.homelab.domains.zekurio}";
+
+  prefixBlock = host: ''
+    redir ${host.pathPrefix} ${host.pathPrefix}/
+    @prefix_${host.name} path ${host.pathPrefix} ${host.pathPrefix}/*
+    reverse_proxy @prefix_${host.name} ${host.reverseProxy} {
+      header_up X-Forwarded-Prefix ${host.pathPrefix}
+    }
+  '';
 
   # Services sharing a domain merge into one site. Each service's `@blocked`
   # matcher is renamed after the service so merged sites keep them apart.
   sites =
     lib.mapAttrs (_: hosts: {
-      reverseProxies = lib.filter (proxy: proxy != null) (map (host: host.reverseProxy) hosts);
-      extraConfigs =
-        map (host: builtins.replaceStrings ["@blocked"] ["@blocked_${host.name}"] host.extraConfig)
-        (lib.filter (host: host.extraConfig != "") hosts);
+      reverseProxies =
+        map (host: host.reverseProxy)
+        (lib.filter (host: host.reverseProxy != null && host.pathPrefix == null) hosts);
+      extraConfigs = lib.concatMap (host:
+        lib.optional (host.extraConfig != "") (builtins.replaceStrings ["@blocked"] ["@blocked_${host.name}"] host.extraConfig)
+        ++ lib.optional (host.pathPrefix != null) (prefixBlock host))
+      hosts;
       # One public entry makes the whole domain public; a private service
       # sharing the domain must restrict its own paths in extraConfig with
       # a `@blocked` matcher.
@@ -39,10 +50,15 @@ in {
               type = lib.types.str;
               description = "Domain name (can be shared across multiple services)";
             };
+            pathPrefix = lib.mkOption {
+              type = lib.types.nullOr (lib.types.strMatching "/[^[:space:]]*");
+              default = null;
+              description = "Optional path prefix on a shared domain (e.g., /sonarr). Proxies matching paths to reverseProxy with X-Forwarded-Prefix.";
+            };
             reverseProxy = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "Backend address to proxy to (e.g., localhost:8096)";
+              description = "Backend address to proxy to (e.g., 127.0.0.1:8096)";
             };
             extraConfig = lib.mkOption {
               type = lib.types.lines;
@@ -68,11 +84,16 @@ in {
 
   config = lib.mkIf (cfg.virtualHosts != {}) {
     assertions =
-      lib.mapAttrsToList (domain: site: {
-        assertion = lib.length site.reverseProxies <= 1;
-        message = "services.homelab.caddy: more than one service sets reverseProxy for ${domain}; proxy the others under their own paths in extraConfig.";
-      })
-      sites;
+      (lib.mapAttrsToList (domain: site: {
+          assertion = lib.length site.reverseProxies <= 1;
+          message = "services.homelab.caddy: more than one service sets a root reverseProxy for ${domain}; set pathPrefix or proxy in extraConfig.";
+        })
+        sites)
+      ++ (lib.mapAttrsToList (name: host: {
+          assertion = host.pathPrefix == null || host.reverseProxy != null;
+          message = "services.homelab.caddy.virtualHosts.${name}: pathPrefix requires reverseProxy.";
+        })
+        cfg.virtualHosts);
 
     services.caddy = {
       enable = true;
@@ -128,12 +149,11 @@ in {
         sites;
     };
 
-    # Make Cloudflare API token available to Caddy
-    systemd.services.caddy.serviceConfig = {
-      EnvironmentFile = [config.sops.secrets.caddy_env.path];
+    systemd.services.caddy = {
+      environment.GOMEMLIMIT = "256MiB";
+      serviceConfig.EnvironmentFile = [config.sops.secrets.caddy_env.path];
     };
 
-    # SOPS secret for Caddy environment variables
     sops.secrets.caddy_env = {
       owner = "caddy";
       group = "caddy";

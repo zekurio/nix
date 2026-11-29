@@ -1,12 +1,9 @@
 {pkgs, ...}: {
   modules.gaming.enable = true;
 
-  home-manager.users.zekurio.agents = {
-    desktop = true;
-    # The emulator needs /dev/kvm, which only exists with SVM enabled in the
-    # firmware; README.md has the procedure.
-    android.enable = true;
-  };
+  # The Android emulator (enabled by default in home-manager) needs /dev/kvm,
+  # which only exists with SVM enabled in firmware; README.md has the procedure.
+  home-manager.users.zekurio.agents.desktop = true;
 
   environment = {
     sessionVariables = {

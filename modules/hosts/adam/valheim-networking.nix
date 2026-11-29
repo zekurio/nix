@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   plugin = pkgs.fetchurl {
     url = "https://github.com/Akoozie/ValheimTune/releases/download/v0.7.9/ValheimTune.dll";
     hash = "sha256-jgDHFHaAarjtbjRKpjnLCNXZ606Q06fHfk3i8LZ8W5o=";
@@ -52,13 +47,8 @@
     DisableOnUnknownBuild = true
   '';
 in {
-  systemd.services.podman-valheim = lib.mkIf config.services.homelab.valheim.enable {
-    # The container copies plugins from this persistent directory on startup.
-    preStart = lib.mkBefore ''
-      ${pkgs.coreutils}/bin/install -D -o 1000 -g 1000 -m 0644 ${plugin} \
-        /var/lib/valheim/config/valheimplus/plugins/ValheimTune.dll
-      ${pkgs.coreutils}/bin/install -D -o 1000 -g 1000 -m 0644 ${settings} \
-        /var/lib/valheim/config/valheimplus/akoozie.valheimtune.cfg
-    '';
+  services.homelab.valheim = {
+    pluginFiles."ValheimTune.dll" = plugin;
+    configFiles."akoozie.valheimtune.cfg" = settings;
   };
 }

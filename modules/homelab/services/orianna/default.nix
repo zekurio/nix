@@ -17,7 +17,7 @@ in {
     enable = lib.mkEnableOption "Orianna, a bot with proposals, polls, role menus and karma for Fluxer";
     instance = lib.mkOption {
       type = lib.types.str;
-      default = "https://chat.${config.services.homelab.domains.zekurio}";
+      default = config.services.homelab.fluxer.origin;
       description = "Fluxer instance origin; the bot reads /.well-known/fluxer from it.";
     };
   };

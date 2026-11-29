@@ -1,9 +1,6 @@
 {
   networking = {
     hostName = "lilith";
-    firewall.enable = true;
-    useDHCP = false;
-    useNetworkd = true;
     networkmanager = {
       enable = true;
       dns = "systemd-resolved";
@@ -15,7 +12,6 @@
   # kernel syncs the hard NFS mount. networkd keeps eno1 configured through
   # that sync; the kernel suspends the NIC afterwards. NM still owns Wi-Fi.
   systemd.network = {
-    enable = true;
     # NetworkManager handles Wi-Fi. Its connection cannot satisfy networkd's
     # Ethernet wait when eno1 has no carrier.
     wait-online.enable = false;
@@ -29,8 +25,6 @@
       dhcpV4Config.ClientIdentifier = "mac";
     };
   };
-
-  services.resolved.enable = true;
 
   users.users.zekurio.extraGroups = ["networkmanager"];
 }

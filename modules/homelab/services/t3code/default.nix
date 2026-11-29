@@ -69,6 +69,10 @@ in {
       wantedBy = ["multi-user.target"];
       after = ["tailscaled.service" "tailscaled-autoconnect.service"];
       wants = ["tailscaled.service"];
+      inherit (config.modules.notify) onFailure;
+      # Default StartLimitIntervalSec (10s) matches RestartSec below, which
+      # would retry forever instead of tripping the burst limit into failed.
+      unitConfig.StartLimitIntervalSec = 120;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;

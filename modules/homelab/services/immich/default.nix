@@ -16,29 +16,46 @@ in {
       enable = true;
       # Loopback-only: external access goes through the public Caddy vhost.
       host = "127.0.0.1";
-      port = port;
+      inherit port;
       openFirewall = false;
       mediaLocation = "/tank/immich";
-      machine-learning.enable = true;
       accelerationDevices = ["/dev/dri/renderD128"];
-      environment = {
-        MACHINE_LEARNING_WORKERS = "1";
+      machine-learning = {
+        enable = true;
+        environment = {
+          MACHINE_LEARNING_WORKERS = "1";
+          # Unload idle ML models after 2m (default 5m) and cap ONNX Runtime
+          # threads so batch imports do not saturate all 12 threads on adam.
+          MACHINE_LEARNING_MODEL_TTL = "120";
+          MACHINE_LEARNING_REQUEST_THREADS = "2";
+          MACHINE_LEARNING_MODEL_INTER_OP_THREADS = "1";
+          MACHINE_LEARNING_MODEL_INTRA_OP_THREADS = "4";
+        };
       };
     };
+
+    # BullMQ requires noeviction; cap Redis memory so a queue burst cannot grow
+    # unboundedly.
+    services.redis.servers.immich.settings = {
+      maxmemory = "128mb";
+      maxmemory-policy = "noeviction";
+    };
+
+    systemd.services.immich-server.environment.NODE_OPTIONS = "--max-old-space-size=1024";
 
     environment.systemPackages = [
       pkgs.immich-go
     ];
 
-    # Caddy virtual host configuration
     services.homelab.caddy.virtualHosts."immich" = {
-      domain = domain;
+      inherit domain;
       public = true;
       reverseProxy = "127.0.0.1:${toString port}";
     };
 
+    # External photo libraries are granted read-only via POSIX ACLs in
+    # mediaShare-user-library-acl; keep immich out of the writable share group.
     users.users.immich.extraGroups = [
-      "share"
       "video"
       "render"
     ];

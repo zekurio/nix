@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: let
   mediaShare = config.services.homelab.mediaShare;
@@ -30,6 +29,11 @@ in {
 
     systemd.services.sonarr = {
       unitConfig.RequiresMountsFor = [mediaShare.downloadsRoot];
+      # Workstation GC avoids 12 per-core Server GC heaps on this 16 GiB host.
+      environment = {
+        DOTNET_gcServer = "0";
+        DOTNET_GCConserveMemory = "9";
+      };
       serviceConfig = {
         SupplementaryGroups = [mediaShare.group];
         UMask = lib.mkForce mediaShare.umask;
@@ -49,15 +53,9 @@ in {
     };
 
     services.homelab.caddy.virtualHosts."sonarr" = {
-      domain = domain;
-      extraConfig = ''
-        redir /sonarr /sonarr/
-        @sonarr path /sonarr*
-        reverse_proxy @sonarr 127.0.0.1:${toString port} {
-          header_up Host {http.request.host}
-          header_up X-Forwarded-Prefix /sonarr
-        }
-      '';
+      inherit domain;
+      pathPrefix = "/sonarr";
+      reverseProxy = "127.0.0.1:${toString port}";
     };
   };
 }

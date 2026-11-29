@@ -5,10 +5,7 @@
     pkgs,
     ...
   }: let
-    inherit (config.dux.colors) alpha variants;
-
-    # matugen cannot mix colours, but Fluxer's Chromium can.
-    mix = from: to: percent: "color-mix(in srgb, ${from}, ${to} ${toString percent}%)";
+    inherit (config.dux.colors) alpha cssVars mix variants;
 
     # Fluxer tints its greys violet. Overriding these roles is enough, because
     # its remaining colours, such as code blocks and tints, mix them in CSS.
@@ -124,7 +121,7 @@
         "text-selection" = alpha accent 35;
       };
 
-    declarations = variant: lib.concatStrings (lib.mapAttrsToList (name: value: "  --${name}: ${value};\n") (colors variant));
+    declarations = variant: cssVars (colors variant);
   in {
     # Fluxer sets its dark colours on :root and the light ones on .theme-light,
     # and puts the active theme's class on <html>. Matching both :root and the

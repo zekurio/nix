@@ -2,10 +2,12 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.services.homelab.fluxer;
   zekurio = config.services.homelab.domains.zekurio;
+  domain = "chat.${zekurio}";
 in {
   imports = [
     inputs.fluxer-nix.nixosModules.default
@@ -13,12 +15,23 @@ in {
 
   options.services.homelab.fluxer = {
     enable = lib.mkEnableOption "Fluxer chat services with Caddy integration";
+    origin = lib.mkOption {
+      type = lib.types.str;
+      default = "https://${domain}";
+      readOnly = true;
+      description = "Public origin of the Fluxer instance.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
+    # fluxer-nix defaults every Redis server on the host to Valkey, Immich's
+    # included. Immich's dump is in Redis 8's RDB format, which Valkey
+    # cannot load. Fluxer only needs the protocol, so both stay on Redis.
+    services.redis.package = pkgs.redis;
+
     services.fluxer = {
       enable = true;
-      domain = "chat.${zekurio}";
+      inherit domain;
       livekit.openFirewall = true;
       settings = {
         # Only read on a fresh instance's first boot; Fluxer locks the mode
@@ -44,6 +57,12 @@ in {
         FLUXER_EMAIL_SMTP_SECURE = true;
         FLUXER_EMAIL_SMTP_USERNAME = "homelab@${zekurio}";
       };
+    };
+
+    systemd.services = {
+      fluxer-seaweedfs.environment.GOMEMLIMIT = "256MiB";
+      livekit.environment.GOMEMLIMIT = "256MiB";
+      nats.environment.GOMEMLIMIT = "128MiB";
     };
   };
 }

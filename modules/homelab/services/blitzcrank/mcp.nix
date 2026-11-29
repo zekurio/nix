@@ -59,6 +59,8 @@ in {
       };
     };
 
+    systemd.services.blitzcrank-mcp.environment.NODE_OPTIONS = "--max-old-space-size=384";
+
     sops.templates."blitzcrank-mcp.env" = {
       content = ''
         BLITZCRANK_MCP_TOKEN=${config.sops.placeholder.blitzcrank_mcp_token}

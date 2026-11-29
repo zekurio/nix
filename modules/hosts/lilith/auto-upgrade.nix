@@ -3,12 +3,9 @@
   # running session never changes underneath. The next reboot boots main,
   # discarding any unpushed generation switched to from the local checkout.
   system.autoUpgrade = {
-    enable = true;
-    flake = "github:zekurio/nix/main#lilith";
     operation = "boot";
     dates = "daily";
     randomizedDelaySec = "30min";
-    allowReboot = false;
   };
 
   # The flake is evaluated in this unit, not by the daemon that nix-daemon.nix

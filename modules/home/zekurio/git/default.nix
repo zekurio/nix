@@ -4,25 +4,35 @@
   pkgs,
   ...
 }: let
-  adamSigningKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOkmYfqv/9dCuR6yLGxao2VqR/gILe8ctZMijsaZ9AH";
-  lilithSigningKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPfrsYAgx8QD5Kmic1AfdKC6vEV9v1ZnitfDp/c+PrQ";
-  sachielSigningKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxyfT6gCDvcoUXL6Sln2Gfqihgo4Cx4ggoXFIpxCZpq";
-  signingKeys = [
-    adamSigningKey
-    lilithSigningKey
-    sachielSigningKey
-  ];
-  # Apps may inherit a different agent from the desktop session.
+  userName = "zekurio";
+  userEmail = "git@zekurio.me";
+
+  signingKeysByItem = {
+    "zekurio@adam" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOkmYfqv/9dCuR6yLGxao2VqR/gILe8ctZMijsaZ9AH";
+    "zekurio@lilith" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPfrsYAgx8QD5Kmic1AfdKC6vEV9v1ZnitfDp/c+PrQ";
+    "zekurio@sachiel" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxyfT6gCDvcoUXL6Sln2Gfqihgo4Cx4ggoXFIpxCZpq";
+  };
+  signingKeys = lib.attrValues signingKeysByItem;
+
+  # Apps may inherit a different agent from the desktop session. Only override
+  # SSH_AUTH_SOCK when the configured local socket exists so forwarded SSH
+  # agents keep working over remote sessions.
   signingAgentSocket = config.home.sessionVariables.SSH_AUTH_SOCK or null;
   signingAgentEnvironment = lib.optionalString (signingAgentSocket != null) ''
-    export SSH_AUTH_SOCK=${lib.escapeShellArg signingAgentSocket}
+    if [ -S ${lib.escapeShellArg signingAgentSocket} ]; then
+      export SSH_AUTH_SOCK=${lib.escapeShellArg signingAgentSocket}
+    fi
   '';
+
   gitSshSigningKeyCommand = pkgs.writeShellApplication {
     name = "git-ssh-signing-key";
     runtimeInputs = [pkgs.openssh];
     text = ''
       ${signingAgentEnvironment}
-      agent_keys="$(ssh-add -L 2>/dev/null || true)"
+      if ! agent_keys="$(ssh-add -L 2>&1)"; then
+        printf 'git-ssh-signing-key: ssh-add -L failed: %s\n' "$agent_keys" >&2
+        exit 1
+      fi
 
       case "$agent_keys" in
         ${lib.concatMapStrings (key: ''
@@ -38,13 +48,23 @@
       esac
     '';
   };
-  sshSigningProgram = pkgs.writeShellApplication {
-    name = "git-ssh-sign";
-    text = ''
-      ${signingAgentEnvironment}
-      exec ${pkgs.openssh}/bin/ssh-keygen "$@"
-    '';
-  };
+
+  sshSigner =
+    if signingAgentSocket != null
+    then
+      lib.getExe (pkgs.writeShellApplication {
+        name = "git-ssh-sign";
+        text = ''
+          ${signingAgentEnvironment}
+          exec ${pkgs.openssh}/bin/ssh-keygen "$@"
+        '';
+      })
+    else "${pkgs.openssh}/bin/ssh-keygen";
+
+  jjSigningKey =
+    if config.ssh.onePasswordItem != null && lib.hasAttr config.ssh.onePasswordItem signingKeysByItem
+    then signingKeysByItem.${config.ssh.onePasswordItem}
+    else "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
 in {
   config = {
     programs.git = {
@@ -52,17 +72,17 @@ in {
       lfs.enable = true;
       signing = {
         format = "ssh";
-        signer = lib.getExe sshSigningProgram;
+        signer = sshSigner;
         signByDefault = true;
-        allowedSigners = lib.concatMapStrings (key: "git@zekurio.me ${key}\n") signingKeys;
+        allowedSigners = lib.concatMapStrings (key: "${userEmail} ${key}\n") signingKeys;
       };
       # A whole-section mkIf, because `credential.helper = mkIf …` would
       # still leave an empty [credential] section on Linux.
       settings = lib.mkMerge [
         {
           user = {
-            name = "zekurio";
-            email = "git@zekurio.me";
+            name = userName;
+            email = userEmail;
           };
           init.defaultBranch = "main";
           pull.rebase = true;
@@ -78,16 +98,16 @@ in {
       enable = true;
       settings = {
         user = {
-          name = "zekurio";
-          email = "git@zekurio.me";
+          name = userName;
+          email = userEmail;
         };
 
         signing = {
           behavior = "drop";
           backend = "ssh";
-          key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+          key = jjSigningKey;
           backends.ssh = {
-            program = "${pkgs.openssh}/bin/ssh-keygen";
+            program = sshSigner;
             "allowed-signers" = "${config.xdg.configHome}/git/allowed_signers";
           };
         };
@@ -97,64 +117,5 @@ in {
         };
       };
     };
-
-    programs.ssh = {
-      enable = true;
-      enableDefaultConfig = false;
-      settings = {
-        "*" =
-          {
-            AddKeysToAgent = "yes";
-            Compression = false;
-            ControlMaster = "auto";
-            ControlPath = "~/.ssh/master-%r@%n:%p";
-            ControlPersist = "10m";
-            HashKnownHosts = true;
-            ServerAliveCountMax = 3;
-            ServerAliveInterval = 30;
-            UserKnownHostsFile = "~/.ssh/known_hosts";
-          }
-          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            IgnoreUnknown = "UseKeychain";
-            UseKeychain = "yes";
-          };
-
-        "github.com" = {
-          AddKeysToAgent = lib.mkDefault "yes";
-          HostName = lib.mkDefault "github.com";
-          IdentityFile = lib.mkDefault "~/.ssh/id_ed25519";
-          User = lib.mkDefault "git";
-        };
-
-        # AdGuard on Flint resolves this to Adam's LAN address. Away from
-        # home, Flint's advertised subnet route carries that address over
-        # Tailscale. HostKeyAlias keeps one known-host identity.
-        "adam adam.zekurio.me" = {
-          HostName = "adam.zekurio.me";
-          HostKeyAlias = "adam";
-          # Matches modules/hosts/adam/ssh.nix; HostKeyAlias keeps the
-          # known-host entry free of the port.
-          Port = 2200;
-          User = "zekurio";
-          # Pass terminal capabilities to remote CLI tools.
-          SendEnv = ["COLORTERM" "TERM_PROGRAM"];
-        };
-
-        flint = {
-          HostName = "10.0.0.1";
-          User = "root";
-        };
-      };
-    };
-
-    # OpenSSH only accepts a config owned by its user or by root. A sandbox
-    # that maps just our uid into a user namespace shows the root-owned store
-    # file behind Home Manager's symlink as `nobody`, and ssh refuses to
-    # start. Install a copy we own instead, read-only because the next
-    # activation overwrites it.
-    home.file.".ssh/config".enable = false;
-    home.activation.sshConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
-      run install -D -m 0400 ${config.home.file.".ssh/config".source} "$HOME/.ssh/config"
-    '';
   };
 }

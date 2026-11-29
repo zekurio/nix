@@ -41,7 +41,7 @@ in {
       # Pocket ID's client for Matinee needs
       # <publicUrl>/api/auth/oidc/callback as its callback URL.
       oidc = {
-        issuerUrl = "https://auth.${config.services.homelab.domains.zekurio}";
+        issuerUrl = config.services.homelab.pocket-id.issuerUrl;
         # Not a secret: the browser sees it in every sign-in redirect.
         clientId = "283e9e6d-4fd9-4b46-a8fe-d17d8ff92f5a";
         displayName = "Pocket ID";
@@ -62,7 +62,10 @@ in {
       "matinee_tvdb_api_key"
     ] (_: {restartUnits = ["matinee.service"];});
 
-    systemd.services.matinee.environment.LIBVA_DRIVER_NAME = "iHD";
+    systemd.services.matinee.environment = {
+      LIBVA_DRIVER_NAME = "iHD";
+      NODE_OPTIONS = "--max-old-space-size=512";
+    };
 
     # Public, as Jellyfin was: the Android app and browsers outside the
     # tailnet stream through it.

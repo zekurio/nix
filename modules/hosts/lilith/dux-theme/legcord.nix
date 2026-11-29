@@ -5,7 +5,7 @@
     pkgs,
     ...
   }: let
-    inherit (config.dux.colors) variants;
+    inherit (config.dux.colors) cssVars variants;
 
     colors = variant: let
       inherit (variant) filledAccent accent2 base raised surface sidebar panel frame floating text dimText faintText border error ansi;
@@ -56,8 +56,6 @@
         }
       '';
 
-    declarations = attrs: lib.concatStrings (lib.mapAttrsToList (name: value: "  --${name}: ${value};\n") attrs);
-
     # DiscordRecolor only swaps Discord's colour variables and keeps its
     # layout. It tracks Discord's variable names across client updates.
     # It feeds the same variables to light and dark mode, so the light
@@ -67,10 +65,10 @@
       @import url("https://mwittrien.github.io/BetterDiscordAddons/Themes/DiscordRecolor/DiscordRecolor.css");
 
       :root {
-      ${declarations (colors variants.dark // {settingsicons = "0";})}}
+      ${cssVars (colors variants.dark // {settingsicons = "0";})}}
 
       :root.theme-light {
-      ${declarations (colors variants.light)}}
+      ${cssVars (colors variants.light)}}
 
       ${titlebarFix}
     '';

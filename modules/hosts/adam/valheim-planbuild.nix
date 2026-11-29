@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   # Jötunn rejects clients whose Jötunn differs by any version part, so this
   # tracks the latest release that mod managers install.
   jotunn = pkgs.fetchurl {
@@ -29,20 +24,10 @@
     Search directory = /config/valheimplus/PlanBuild/blueprints
     Save directory = /config/valheimplus/PlanBuild/blueprints
   '';
-  plugins = "/var/lib/valheim/config/valheimplus/plugins";
 in {
-  systemd.services.podman-valheim = lib.mkIf config.services.homelab.valheim.enable {
-    # Replace the plugin directories so files dropped by an update do not
-    # linger in the persistent directory the container copies from.
-    preStart = lib.mkBefore ''
-      ${pkgs.coreutils}/bin/rm -rf ${plugins}/Jotunn ${plugins}/PlanBuild
-      ${pkgs.coreutils}/bin/install -D -o 1000 -g 1000 -m 0644 \
-        ${jotunn} ${plugins}/Jotunn/Jotunn.dll
-      ${pkgs.coreutils}/bin/cp -rT --no-preserve=mode,ownership \
-        ${planBuild}/plugins/PlanBuild ${plugins}/PlanBuild
-      ${pkgs.coreutils}/bin/chown -R 1000:1000 ${plugins}/PlanBuild
-      ${pkgs.coreutils}/bin/install -D -o 1000 -g 1000 -m 0644 ${settings} \
-        /var/lib/valheim/config/valheimplus/marcopogo.PlanBuild.cfg
-    '';
+  services.homelab.valheim = {
+    pluginFiles."Jotunn/Jotunn.dll" = jotunn;
+    pluginDirs."PlanBuild" = "${planBuild}/plugins/PlanBuild";
+    configFiles."marcopogo.PlanBuild.cfg" = settings;
   };
 }

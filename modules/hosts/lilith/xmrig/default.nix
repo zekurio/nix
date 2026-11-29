@@ -6,8 +6,6 @@
 }: let
   username = "zekurio";
   package = pkgs.xmrig-mo;
-  jq = lib.getExe pkgs.jq;
-  systemctl = "${config.systemd.package}/bin/systemctl";
 
   # MoneroOcean benchmarks every algorithm and mines whichever pays best,
   # paying out in XMR. xmrig-mo picks one algorithm per process, so CPU and
@@ -62,25 +60,14 @@
     };
   };
 
-  # The algorithm calibration takes several minutes and xmrig only keeps it
-  # by autosaving its config, so each miner runs from a writable copy. Every
-  # start regenerates that copy from Nix and carries over the saved
-  # "algo-perf". Delete the state file to force a new calibration after a
-  # hardware or driver change.
-  prepareConfig = pkgs.writeShellScript "xmrig-prepare-config" ''
-    set -eu
-    nixConfig=$1
-    state=$2
-    if [ -f "$state" ] && perf=$(${jq} -ce '."algo-perf" // empty' "$state"); then
-      ${jq} --argjson perf "$perf" '. + {"algo-perf": $perf}' "$nixConfig" > "$state.new"
-    else
-      cp "$nixConfig" "$state.new"
-    fi
-    # Store files are read-only, and the GPU miner, which is not root, has to
-    # autosave into its copy.
-    chmod 0600 "$state.new"
-    mv "$state.new" "$state"
-  '';
+  helper = pkgs.writers.writeBabashkaBin "xmrig-helper" {
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [config.systemd.package])
+    ];
+  } (builtins.readFile ./xmrig.bb);
 
   mkService = name: miner: let
     unit = "xmrig-${name}";
@@ -114,7 +101,8 @@
           # xmrig writes its OpenCL kernel cache to ./.cache.
           WorkingDirectory = "/var/lib/${unit}";
           Environment = "HOME=/var/lib/${unit}";
-          ExecStartPre = "${prepareConfig} ${configFile} ${stateConfig}";
+          # Regenerate config from Nix while preserving calibrated "algo-perf".
+          ExecStartPre = "${lib.getExe helper} prepare-config ${configFile} ${stateConfig}";
           ExecStart = "${lib.getExe package} --config=${stateConfig}";
           Restart = "on-failure";
           RestartSec = 30;
@@ -124,73 +112,17 @@
 
   units = map (name: "xmrig-${name}.service") (lib.attrNames miners);
 
-  # The miners compete with games for the X3D cache and the GPU, so gamemode
-  # stops them for a game's lifetime. Each unit's marker makes the end script
-  # restart only what gamemode stopped, so a manual stop sticks. gamemoded's
-  # PATH holds only pkexec, so every command needs its store path.
-  gameStart = pkgs.writeShellScript "xmrig-gamemode-start" ''
-    for unit in ${toString units}; do
-      if ${systemctl} is-active --quiet "$unit"; then
-        ${pkgs.coreutils}/bin/touch "''${XDG_RUNTIME_DIR:?}/$unit.stopped-by-gamemode"
-        ${systemctl} stop "$unit"
-      fi
-    done
-  '';
-  gameEnd = pkgs.writeShellScript "xmrig-gamemode-end" ''
-    for unit in ${toString units}; do
-      marker="''${XDG_RUNTIME_DIR:?}/$unit.stopped-by-gamemode"
-      if [ -e "$marker" ]; then
-        ${pkgs.coreutils}/bin/rm -f "$marker"
-        ${systemctl} start --no-block "$unit"
-      fi
-    done
-  '';
+  # Thin shims in the system profile keep the Dux plugin's command paths stable
+  # across rebuilds while delegating all logic to xmrig-helper.
+  statusScript = pkgs.writeShellApplication {
+    name = "xmrig-status";
+    text = ''exec ${lib.getExe helper} status "$@"'';
+  };
 
-  # The Dux plugin's view of the miners: one line per miner with its unit
-  # state and whether gamemode stopped it.
-  statusScript = pkgs.writeShellScriptBin "xmrig-status" ''
-    for name in ${toString (lib.attrNames miners)}; do
-      unit=xmrig-$name.service
-      paused=0
-      if [ -e "''${XDG_RUNTIME_DIR:?}/$unit.stopped-by-gamemode" ]; then
-        paused=1
-      fi
-      echo "$name $(${systemctl} is-active "$unit") $paused"
-    done
-  '';
-
-  # Starts or stops one miner, or all of them, for the Dux plugin. A stop
-  # also drops gamemode's marker, so the end of a running game does not
-  # restart a miner that was turned off during it.
-  # One systemctl call per unit. Given several units, systemctl sends them in
-  # a single EnqueueUnitJobMany request, which reaches polkit without a unit
-  # or a verb, so the rule below cannot allow it and the request is denied.
-  controlScript = pkgs.writeShellScriptBin "xmrig-control" ''
-    set -eu
-    action=$1
-    case $action in
-      start | stop) ;;
-      *)
-        echo "usage: xmrig-control start|stop <miner>|all" >&2
-        exit 2
-        ;;
-    esac
-    if [ "$2" = all ]; then
-      set -- ${toString units}
-    else
-      set -- "xmrig-$2.service"
-    fi
-    if [ "$action" = stop ]; then
-      for unit; do
-        ${pkgs.coreutils}/bin/rm -f "''${XDG_RUNTIME_DIR:?}/$unit.stopped-by-gamemode"
-      done
-    fi
-    status=0
-    for unit; do
-      ${systemctl} "$action" "$unit" || status=$?
-    done
-    exit "$status"
-  '';
+  controlScript = pkgs.writeShellApplication {
+    name = "xmrig-control";
+    text = ''exec ${lib.getExe helper} control "$@"'';
+  };
 
   duxPlugin = pkgs.callPackage ./_dux-plugin.nix {
     settings = {
@@ -230,8 +162,8 @@ in {
   systemd.services = lib.mapAttrs' mkService miners;
 
   programs.gamemode.settings.custom = {
-    start = ["${gameStart}"];
-    end = ["${gameEnd}"];
+    start = ["${lib.getExe helper} gamemode-start"];
+    end = ["${lib.getExe helper} gamemode-end"];
   };
 
   # gamemode's scripts run as the session user, which may only start and

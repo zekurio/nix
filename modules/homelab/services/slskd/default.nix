@@ -14,9 +14,25 @@
   downloadsDir = "${downloadsRoot}/complete/slskd";
   incompleteDir = "${downloadsRoot}/incomplete/slskd";
   profilePicture = "/var/lib/slskd/profile.jpg";
+
+  cleanEmptyDirs = pkgs.writeShellApplication {
+    name = "slskd-clean-empty-directories";
+    runtimeInputs = [pkgs.findutils];
+    text = ''
+      for dir in ${lib.escapeShellArgs [downloadsDir incompleteDir]}; do
+        [ -d "$dir" ] || continue
+        find "$dir" -depth -mindepth 1 -type d -empty -mmin +1440 -delete
+      done
+    '';
+  };
 in {
   options.services.homelab.slskd = {
     enable = lib.mkEnableOption "slskd Soulseek daemon with Caddy integration";
+    baseUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://127.0.0.1:${toString webPort}/slskd";
+      description = "URL other services use to reach the slskd API.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -126,7 +142,12 @@ in {
     # when it can't, so give it a private runtime dir.
     # https://github.com/dotnet/runtime/issues/135726
     systemd.services.slskd = {
-      environment.XDG_RUNTIME_DIR = "/run/slskd";
+      environment = {
+        XDG_RUNTIME_DIR = "/run/slskd";
+        # Workstation GC avoids 12 per-core Server GC heaps on this 16 GiB host.
+        DOTNET_gcServer = "0";
+        DOTNET_GCConserveMemory = "9";
+      };
       serviceConfig = {
         EnvironmentFile = lib.mkAfter [config.sops.templates."slskd-api.env".path];
         RuntimeDirectory = "slskd";
@@ -136,28 +157,25 @@ in {
       };
     };
 
-    # The whole admin domain is LAN/tailnet-only, so no per-path source
-    # restriction is needed here.
     systemd.services.slskd-clean-empty-directories = {
       description = "Remove old empty Soulseek download directories";
       after = ["slskd.service"];
+      inherit (config.modules.notify) onFailure;
       unitConfig.RequiresMountsFor = [downloadsDir incompleteDir];
       serviceConfig = {
         Type = "oneshot";
+        ExecStart = lib.getExe cleanEmptyDirs;
         User = "slskd";
         Group = "slskd";
         SupplementaryGroups = [mediaShare.group];
+        Nice = 19;
+        IOSchedulingClass = "idle";
         NoNewPrivileges = true;
+        PrivateTmp = true;
         ProtectHome = true;
         ProtectSystem = "strict";
         ReadWritePaths = [downloadsDir incompleteDir];
       };
-      # Transfers leave empty parent folders in the incomplete tree too.
-      # Keep recent folders. The type and empty checks exclude every file.
-      script = ''
-        ${lib.getExe pkgs.findutils} ${lib.escapeShellArgs [downloadsDir incompleteDir]} \
-          -depth -mindepth 1 -type d -empty -mmin +1440 -delete
-      '';
     };
 
     systemd.timers.slskd-clean-empty-directories = {
@@ -171,9 +189,9 @@ in {
 
     services.homelab.caddy.virtualHosts."slskd" = {
       inherit domain;
+      pathPrefix = "/slskd";
+      reverseProxy = "127.0.0.1:${toString webPort}";
       extraConfig = ''
-        redir /slskd /slskd/
-
         # slskd's packaged index keeps the same size and timestamp across
         # some upgrades, so Kestrel can reuse its metadata-based ETag even
         # when the hashed JS and CSS asset names changed. Force the index to
@@ -185,12 +203,6 @@ in {
           Cache-Control "no-store"
           -ETag
           -Last-Modified
-        }
-
-        @slskd path /slskd*
-        reverse_proxy @slskd 127.0.0.1:${toString webPort} {
-          header_up Host {http.request.host}
-          header_up X-Forwarded-Prefix /slskd
         }
       '';
     };

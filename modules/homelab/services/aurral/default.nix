@@ -26,64 +26,17 @@
 
   # Aurral keeps the Library folder and its download clients in its
   # database, behind its admin API, so they are set through that API.
-  provision = pkgs.writeShellApplication {
-    name = "aurral-provision";
-    runtimeInputs = [pkgs.curl pkgs.jq];
-    text = ''
-      api=http://127.0.0.1:${toString port}/api
-      creds=$CREDENTIALS_DIRECTORY
+  provision = pkgs.writers.writeBabashkaBin "aurral-provision" {} (builtins.readFile ./aurral_provision.bb);
 
-      # The first start migrates and indexes before it listens.
-      curl --silent --show-error --fail --retry 150 --retry-delay 2 --retry-all-errors \
-        --output /dev/null "$api/health/live"
-
-      # Until onboarding completes, Aurral serves its whole API without
-      # authentication, so finish it before anything else can. Secrets go
-      # through files: arguments show up in the process list.
-      if [ "$(curl -sSf "$api/health/bootstrap" | jq .onboardingRequired)" = true ]; then
-        jq -n \
-          --arg user ${lib.escapeShellArg homelab.adminUsername} \
-          --rawfile password "$creds/admin_password" \
-          --arg library ${lib.escapeShellArg mediaShare.musicDir} \
-          '{
-            authUser: $user,
-            authPassword: ($password | rtrimstr("\n")),
-            downloadFolderPath: $library,
-            security: {localNetworkBypass: {enabled: false}}
-          }' |
-          curl -sSf -H 'Content-Type: application/json' --data-binary @- \
-            --output /dev/null "$api/onboarding/complete"
-      fi
-
-      # Each integration merges into what is stored, so priorities and
-      # indexer choices made in the UI survive a rerun.
-      jq -n \
-        --rawfile slskd "$creds/slskd_api_key" \
-        --rawfile prowlarr "$creds/prowlarr_api_key" \
-        --rawfile sabnzbd "$creds/sabnzbd_api_key" \
-        '{integrations: {
-          slskd: {
-            enabled: true,
-            url: "http://127.0.0.1:5030/slskd",
-            apiKey: ($slskd | rtrimstr("\n"))
-          },
-          prowlarr: {
-            enabled: true,
-            url: "http://127.0.0.1:9696/prowlarr",
-            apiKey: ($prowlarr | rtrimstr("\n"))
-          },
-          sabnzbd: {
-            enabled: true,
-            url: ${builtins.toJSON homelab.sabnzbd.baseUrl},
-            apiKey: ($sabnzbd | rtrimstr("\n")),
-            category: "${sabnzbdCategory}"
-          }
-        }}' |
-        curl -sSf -H 'Content-Type: application/json' \
-          -H @<(printf 'X-Api-Key: %s\n' "$(tr -d '\n' < "$creds/aurral_api_key")") \
-          --data-binary @- --output /dev/null "$api/settings"
-    '';
-  };
+  provisionConfig = pkgs.writeText "aurral-provision.json" (builtins.toJSON {
+    api = "http://127.0.0.1:${toString port}/api";
+    admin-user = homelab.adminUsername;
+    music-dir = mediaShare.musicDir;
+    slskd-url = homelab.slskd.baseUrl;
+    prowlarr-url = homelab.prowlarr.baseUrl;
+    sabnzbd-url = homelab.sabnzbd.baseUrl;
+    sabnzbd-category = sabnzbdCategory;
+  });
 in {
   options.services.homelab.aurral.enable = lib.mkEnableOption "Aurral music discovery, library and Subsonic server with Caddy integration";
 
@@ -111,11 +64,12 @@ in {
         AURRAL_PUBLIC_URL = publicUrl;
         # Pocket ID's client for Aurral needs this as its callback URL.
         OIDC_ENABLED = "true";
-        OIDC_ISSUER = "https://auth.${homelab.domains.zekurio}";
+        OIDC_ISSUER = homelab.pocket-id.issuerUrl;
         # Not a secret: the browser sees it in every sign-in redirect.
         OIDC_CLIENT_ID = "6d08ae8c-045c-45a7-b4a3-0b7358777702";
         OIDC_REDIRECT_URI = "${publicUrl}/sso/callback";
         OIDC_ADMIN_USERS = homelab.adminUsername;
+        NODE_OPTIONS = "--max-old-space-size=768";
       };
       environmentFile = config.sops.templates."aurral.env".path;
     };
@@ -135,10 +89,11 @@ in {
       after = ["aurral.service"];
       # Rerun whenever Aurral restarts.
       partOf = ["aurral.service"];
+      inherit (config.modules.notify) onFailure;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = lib.getExe provision;
+        ExecStart = "${lib.getExe provision} ${provisionConfig}";
         DynamicUser = true;
         LoadCredential = map (name: "${name}:${config.sops.secrets.${name}.path}") secrets;
         NoNewPrivileges = true;
@@ -161,10 +116,13 @@ in {
 
     sops = {
       secrets =
-        lib.genAttrs secrets (_: {
+        # aurral_api_key restarts aurral.service via aurral.env, which already
+        # cascades to aurral-provision via partOf.
+        lib.genAttrs (lib.remove "aurral_api_key" secrets) (_: {
           restartUnits = ["aurral-provision.service"];
         })
         // {
+          aurral_api_key = {};
           aurral_oidc_client_secret = {};
         };
       templates."aurral.env" = {
@@ -177,8 +135,8 @@ in {
       };
     };
 
-    # Public, as Navidrome was: Subsonic apps, music.aurral.org and share
-    # links reach it from outside the tailnet. Aurral's own login guards it.
+    # Public: Subsonic apps, music.aurral.org and share links reach it from
+    # outside the tailnet. Aurral's own login guards it.
     services.homelab.caddy.virtualHosts.aurral = {
       inherit domain;
       public = true;

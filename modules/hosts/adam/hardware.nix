@@ -26,7 +26,7 @@
       "nct6687"
     ];
     extraModprobeConfig = ''
-      softdep nct6687 pre: i2c_i801
+      softdep nct6687 pre: i2c_piix4
     '';
     extraModulePackages = [
       config.boot.kernelPackages.zenpower

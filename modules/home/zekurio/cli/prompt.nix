@@ -54,8 +54,6 @@
         style = "yellow";
       };
 
-      line_break.disabled = true;
-
       nix_shell = {
         format = "[nix $state]($style) ";
         style = "blue";

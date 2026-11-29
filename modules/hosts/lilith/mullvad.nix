@@ -1,5 +1,6 @@
-{pkgs, ...}: {
-  services.mullvad-vpn.enable = true;
-
-  environment.systemPackages = [pkgs.mullvad-vpn];
+{
+  services.mullvad-vpn = {
+    enable = true;
+    gui.enable = true;
+  };
 }

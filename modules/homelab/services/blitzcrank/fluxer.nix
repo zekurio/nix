@@ -10,7 +10,7 @@ in {
     enable = lib.mkEnableOption "Blitzcrank Fluxer gateway";
     instance = lib.mkOption {
       type = lib.types.str;
-      default = "https://chat.${config.services.homelab.domains.zekurio}";
+      default = config.services.homelab.fluxer.origin;
       description = "Fluxer instance origin; the host reads /.well-known/fluxer from it.";
     };
     channels = lib.mkOption {

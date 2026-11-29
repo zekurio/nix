@@ -23,31 +23,37 @@
     138
   ];
   mdnsUdpPort = 5353;
-  nfsRootOptions = "ro,fsid=0,no_subtree_check,crossmnt";
-  nfsShareOptions = "rw,sync,no_subtree_check,all_squash,anonuid=${toString shareUid},anongid=${toString shareGid},insecure";
+  nfsRootOptions = "ro,fsid=0,no_subtree_check";
+  nfsShareOptions = "rw,sync,no_subtree_check,nohide,all_squash,anonuid=${toString shareUid},anongid=${toString shareGid},insecure";
 
-  mediaDirs = [
+  # Top-level disjoint roots for recursive normalization so nested download
+  # directories are walked once instead of three times per run.
+  walkRoots = [
     cfg.musicDir
     "/tank/media/shows"
     "/tank/media/anime"
     "/tank/media/movies"
     usenetDownloadsDir
-    "${usenetDownloadsDir}/complete"
-    "${usenetDownloadsDir}/complete/aurral"
-    "${usenetDownloadsDir}/complete/manual"
-    "${usenetDownloadsDir}/complete/radarr"
-    "${usenetDownloadsDir}/complete/sonarr"
-    "${usenetDownloadsDir}/complete/slskd"
-    "${usenetDownloadsDir}/converted"
-    "${usenetDownloadsDir}/converted/radarr"
-    "${usenetDownloadsDir}/converted/sonarr"
-    "${usenetDownloadsDir}/incomplete"
-    "${usenetDownloadsDir}/incomplete/slskd"
   ];
-  sharedDirs = mediaDirs;
+
+  mediaDirs =
+    walkRoots
+    ++ [
+      "${usenetDownloadsDir}/complete"
+      "${usenetDownloadsDir}/complete/aurral"
+      "${usenetDownloadsDir}/complete/manual"
+      "${usenetDownloadsDir}/complete/radarr"
+      "${usenetDownloadsDir}/complete/sonarr"
+      "${usenetDownloadsDir}/complete/slskd"
+      "${usenetDownloadsDir}/converted"
+      "${usenetDownloadsDir}/converted/radarr"
+      "${usenetDownloadsDir}/converted/sonarr"
+      "${usenetDownloadsDir}/incomplete"
+      "${usenetDownloadsDir}/incomplete/slskd"
+    ];
 
   # Create root dirs as setgid + group-writable
-  directoryRules = map (dir: "d ${dir} ${shareDirMode} ${shareUser} ${shareGroup} -") sharedDirs;
+  directoryRules = map (dir: "d ${dir} ${shareDirMode} ${shareUser} ${shareGroup} -") mediaDirs;
   # POSIX ACLs make the group mode bits the mask, so the tmpfiles `d` chmod
   # to 0700 collapses the mask to --- and silently revokes the named ACLs on
   # these private roots. Re-open the mask in the rule right after each `d`;
@@ -68,30 +74,35 @@
   userSharePaths = lib.mapAttrsToList (_: share: share.path) cfg.userShares;
   immichLibraryPaths = lib.mapAttrsToList (_: share: share.libraryPath) cfg.userShares;
 
-  userShareAclScript = pkgs.writeShellScript "media-share-user-library-acl" ''
-    set -euo pipefail
+  userShareAclScript = pkgs.writeShellApplication {
+    name = "media-share-user-library-acl";
+    runtimeInputs = [
+      pkgs.acl
+      pkgs.findutils
+    ];
+    text = ''
+      sharePaths=(${lib.concatStringsSep " " (map lib.escapeShellArg userSharePaths)})
+      libraryPaths=(${lib.concatStringsSep " " (map lib.escapeShellArg immichLibraryPaths)})
 
-    sharePaths=(${lib.concatStringsSep " " (map lib.escapeShellArg userSharePaths)})
-    libraryPaths=(${lib.concatStringsSep " " (map lib.escapeShellArg immichLibraryPaths)})
+      for share in "''${sharePaths[@]}"; do
+        [ -d "$share" ] || continue
+        # Each share is private to its owner over SMB; Immich may only traverse it.
+        setfacl -m u:immich:--x,m::--x "$share"
+      done
 
-    for share in "''${sharePaths[@]}"; do
-      [ -d "$share" ] || continue
-      # Each share is private to its owner over SMB; Immich may only traverse it.
-      setfacl -m u:immich:--x,m::--x "$share"
-    done
+      for library in "''${libraryPaths[@]}"; do
+        [ -d "$library" ] || continue
 
-    for library in "''${libraryPaths[@]}"; do
-      [ -d "$library" ] || continue
-
-      # Keep each per-user share private while allowing Immich to read only the
-      # explicitly named external-library subtree.
-      find "$library" -type d -exec setfacl \
-        -m u::rwx,g::---,o::---,m::r-x,u:immich:r-x \
-        -m d:u::rwx,d:g::---,d:o::---,d:m::r-x,d:u:immich:r-x {} +
-      find "$library" -type f -exec setfacl \
-        -m u::rw-,g::---,o::---,m::r--,u:immich:r-- {} +
-    done
-  '';
+        # Keep each per-user share private while allowing Immich to read only the
+        # explicitly named external-library subtree.
+        find "$library" -type d -exec setfacl \
+          -m u::rwx,g::---,o::---,m::r-x,u:immich:r-x \
+          -m d:u::rwx,d:g::---,d:o::---,d:m::r-x,d:u:immich:r-x {} +
+        find "$library" -type f -exec setfacl \
+          -m u::rw-,g::---,o::---,m::r--,u:immich:r-- {} +
+      done
+    '';
+  };
 
   userShareOptions = {name, ...}: {
     options = {
@@ -133,66 +144,78 @@
     };
   };
 
-  # systemd-tmpfiles supports ACL lines. These make sure the share group gets rwx,
-  # and that new files/dirs inherit it (default ACL).
-  #
-  # Note: If your systemd is very old and doesn’t support A+/a+ here, drop these
-  # and rely on the fixperms service below.
+  # Ensure the share group gets rwx and new files/dirs inherit it via default ACL.
   aclRules = lib.flatten (
     map (dir: [
-      # access ACL
       "a+ ${dir} - - - - g:${shareGroup}:rwx"
-      # default ACL (inheritance)
       "A+ ${dir} - - - - g:${shareGroup}:rwx"
-      # ensure the ACL mask doesn’t erase the added perms
       "a+ ${dir} - - - - m::rwx"
       "A+ ${dir} - - - - m::rwx"
     ])
-    sharedDirs
+    mediaDirs
   );
 
   fixExisting = cfg.fixExistingTrees;
-  normalizeTreeScript = pkgs.writeShellScript "media-share-normalize-tree" ''
-    set -euo pipefail
-
-    dirs=(${lib.concatStringsSep " " (map lib.escapeShellArg sharedDirs)})
-    activeDownloadPrune=(
-      -path ${lib.escapeShellArg "${usenetDownloadsDir}/incomplete/*"}
-      -o
-      -name '_UNPACK_*'
-    )
-
-    for d in "''${dirs[@]}"; do
-      [ -d "$d" ] || continue
+  normalizeTreeScript = pkgs.writeShellApplication {
+    name = "media-share-normalize-tree";
+    runtimeInputs = [
+      pkgs.acl
+      pkgs.coreutils
+      pkgs.findutils
+    ];
+    text = ''
+      roots=(${lib.concatStringsSep " " (map lib.escapeShellArg walkRoots)})
+      managedDirs=(${lib.concatStringsSep " " (map lib.escapeShellArg mediaDirs)})
+      activeDownloadPrune=(
+        -path ${lib.escapeShellArg "${usenetDownloadsDir}/incomplete/*"}
+        -o
+        -name '_UNPACK_*'
+      )
 
       # Keep managed roots owned by the shared service account without stealing
       # ownership from active downloader/importer work files.
-      [ "$(stat -c %U:%G "$d")" = ${lib.escapeShellArg "${shareUser}:${shareGroup}"} ] \
-        || chown ${lib.escapeShellArg shareUser}:${lib.escapeShellArg shareGroup} "$d" || true
+      for d in "''${managedDirs[@]}"; do
+        [ -d "$d" ] || continue
+        if [ "$(stat -c %U:%G "$d")" != ${lib.escapeShellArg "${shareUser}:${shareGroup}"} ]; then
+          chown ${lib.escapeShellArg "${shareUser}:${shareGroup}"} "$d"
+        fi
+      done
 
-      # Every chmod emits IN_ATTRIB even when the mode is unchanged, and this
-      # runs every 15 minutes over trees that Aurral and the arrs watch.
-      # Only touch entries that drifted; setfacl already skips no-op writes.
-      # Files get an explicit rw- instead of rwX because inherited default
-      # ACLs carry x, which made rwX restore the mask chmod had just lowered.
+      for d in "''${roots[@]}"; do
+        [ -d "$d" ] || continue
 
-      # Directories must be group-writable for arr import moves/renames
-      find "$d" \( "''${activeDownloadPrune[@]}" \) -prune -o -type d ! -perm ${shareDirMode} -exec chmod ${shareDirMode} {} + || true
-      find "$d" \( "''${activeDownloadPrune[@]}" \) -prune -o -type d -exec setfacl \
-        -m g:${lib.escapeShellArg shareGroup}:rwx,m::rwx,d:g:${lib.escapeShellArg shareGroup}:rwx,d:m::rwx {} + || true
+        # Every chmod emits IN_ATTRIB even when the mode is unchanged, so only
+        # touch entries that drifted. setfacl already skips no-op writes.
+        # Files get explicit rw- rather than rwX because inherited default ACLs
+        # carry x, which makes rwX restore the mask chmod just lowered.
+        find "$d" -ignore_readdir_race \( "''${activeDownloadPrune[@]}" \) -prune \
+          -o -type d ! -perm ${shareDirMode} -exec chmod ${shareDirMode} {} +
+        find "$d" -ignore_readdir_race \( "''${activeDownloadPrune[@]}" \) -prune \
+          -o -type d -exec setfacl \
+          -m g:${lib.escapeShellArg shareGroup}:rwx,m::rwx,d:g:${lib.escapeShellArg shareGroup}:rwx,d:m::rwx {} +
 
-      # Files should be readable and writable by the shared group, but not executable.
-      find "$d" \( "''${activeDownloadPrune[@]}" \) -prune -o -type f ! -perm ${shareFileMode} -exec chmod ${shareFileMode} {} + || true
-      find "$d" \( "''${activeDownloadPrune[@]}" \) -prune -o -type f -exec setfacl \
-        -m g:${lib.escapeShellArg shareGroup}:rw-,m::rw- {} + || true
-    done
-  '';
+        find "$d" -ignore_readdir_race \( "''${activeDownloadPrune[@]}" \) -prune \
+          -o -type f ! -perm ${shareFileMode} -exec chmod ${shareFileMode} {} +
+        find "$d" -ignore_readdir_race \( "''${activeDownloadPrune[@]}" \) -prune \
+          -o -type f -exec setfacl \
+          -m g:${lib.escapeShellArg shareGroup}:rw-,m::rw- {} +
+      done
+    '';
+  };
 
-  sambaPasswdScript = pkgs.writeShellScript "media-share-samba-passwd" ''
-    set -euo pipefail
-    ${lib.concatStringsSep "\n" (
+  sambaPasswdScript = pkgs.writeShellApplication {
+    name = "media-share-samba-passwd";
+    runtimeInputs = [
+      config.services.samba.package
+      pkgs.coreutils
+    ];
+    text = lib.concatStringsSep "\n" (
       lib.mapAttrsToList (user: file: ''
-        pw="$(cat ${lib.escapeShellArg file})"
+        pw=$(tr -d '\r\n' < ${lib.escapeShellArg file})
+        if [ -z "$pw" ]; then
+          echo "media-share-samba-passwd: empty password for ${user}" >&2
+          exit 1
+        fi
         if pdbedit --user=${lib.escapeShellArg user} >/dev/null 2>&1; then
           printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s ${lib.escapeShellArg user}
         else
@@ -200,8 +223,8 @@
         fi
       '')
       cfg.samba.passwordFiles
-    )}
-  '';
+    );
+  };
 in {
   options.services.homelab.mediaShare = {
     enable = lib.mkEnableOption "Shared system account and directory management for homelab media workloads";
@@ -239,7 +262,7 @@ in {
     fixExistingTrees = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Normalize existing permissions/ACLs under mediaDirs at boot (useful for tools that create 755/644).";
+      description = "Normalize existing permissions/ACLs under mediaDirs at boot and daily (safety net for tools that create 755/644).";
     };
 
     downloadsRoot = lib.mkOption {
@@ -327,11 +350,6 @@ in {
           ];
         };
       }
-      # Touching users.users.<name> declares that user, so only name the
-      # services that are enabled and therefore define the rest of it.
-      (lib.genAttrs (lib.filter (name: config.services.${name}.enable) ["jellyfin" "radarr" "sabnzbd" "slskd" "sonarr"]) (_: {
-        extraGroups = lib.mkAfter [shareGroup];
-      }))
       (lib.genAttrs cfg.collaborators (_: {
         extraGroups = lib.mkAfter [shareGroup];
       }))
@@ -339,7 +357,7 @@ in {
 
     systemd.tmpfiles.rules = directoryRules ++ aclRules ++ userShareDirectoryRules ++ userLibraryDirectoryRules;
 
-    systemd.services.mediaShare-user-library-acl = lib.mkIf (cfg.userShares != {}) {
+    systemd.services.mediaShare-user-library-acl = lib.mkIf (cfg.userShares != {} && config.services.homelab.immich.enable) {
       description = "Set service access to private shares and Immich libraries";
       wantedBy = ["multi-user.target"];
       before = ["immich-server.service"];
@@ -347,16 +365,13 @@ in {
         "local-fs.target"
         "systemd-tmpfiles-setup.service"
       ];
-      unitConfig.RequiresMountsFor = lib.concatStringsSep " " userSharePaths;
+      inherit (config.modules.notify) onFailure;
+      unitConfig.RequiresMountsFor = userSharePaths;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = userShareAclScript;
+        ExecStart = lib.getExe userShareAclScript;
       };
-      path = [
-        pkgs.acl
-        pkgs.findutils
-      ];
     };
 
     networking.firewall.interfaces = lib.mkMerge [
@@ -373,27 +388,28 @@ in {
       ))
     ];
 
-    # Fix already-existing content (created by downloaders, etc.)
+    # Safety-net sweep for tools that create 755/644 files despite UMask/ACLs.
+    # Every service writing here already sets UMask 0002 and inherits default
+    # ACLs, so a daily idle-priority pass avoids churning ZFS ARC and HDDs.
     systemd.services.mediaShare-fixperms = lib.mkIf fixExisting {
       description = "Normalize media share permissions and ACLs";
-      wantedBy = ["multi-user.target"];
-      after = ["local-fs.target"];
+      after = ["local-fs.target" "zfs-mount.service"];
+      inherit (config.modules.notify) onFailure;
+      unitConfig.RequiresMountsFor = walkRoots;
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = normalizeTreeScript;
+        ExecStart = lib.getExe normalizeTreeScript;
+        Nice = 19;
+        CPUSchedulingPolicy = "idle";
+        IOSchedulingClass = "idle";
       };
-      path = [
-        pkgs.coreutils
-        pkgs.findutils
-        pkgs.acl
-      ];
     };
 
     systemd.timers.mediaShare-fixperms = lib.mkIf fixExisting {
       wantedBy = ["timers.target"];
       timerConfig = {
-        OnBootSec = "5m";
-        OnUnitActiveSec = "15m";
+        OnCalendar = "daily";
+        RandomizedDelaySec = "30m";
         Persistent = true;
       };
     };
@@ -436,15 +452,14 @@ in {
       before = ["samba-smbd.service"];
       requiredBy = ["samba-smbd.service"];
       after = ["systemd-tmpfiles-setup.service"];
+      inherit (config.modules.notify) onFailure;
       unitConfig.RequiresMountsFor = "/var/lib/samba";
-      path = [
-        config.services.samba.package
-        pkgs.coreutils
-      ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = sambaPasswdScript;
+        ExecStart = lib.getExe sambaPasswdScript;
+        NoNewPrivileges = true;
+        PrivateTmp = true;
       };
     };
 
@@ -475,6 +490,8 @@ in {
 
     services.nfs.server = lib.mkIf cfg.nfs.enable {
       enable = true;
+      # Explicit nohide on /tank/media avoids crossmnt exposing sibling
+      # datasets (/tank/immich, /tank/fluxer, /tank/shares) over Tailscale.
       exports = ''
         /tank ${tailnetCidr}(${nfsRootOptions})
         /tank/media ${tailnetCidr}(${nfsShareOptions})

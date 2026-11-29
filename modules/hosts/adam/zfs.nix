@@ -5,29 +5,71 @@
   ...
 }: let
   mediaShare = config.services.homelab.mediaShare;
-  zfs = "${pkgs.zfs}/bin/zfs";
   ensureDataset = name: quota: ''
-    if ! ${zfs} list -H -o name ${name} >/dev/null 2>&1; then
-      ${zfs} create -p ${name}
+    if ! zfs list -H -o name ${lib.escapeShellArg name} >/dev/null 2>&1; then
+      zfs create -p ${lib.escapeShellArg name}
     fi
-    ${zfs} set quota=${quota} ${name}
+    zfs set quota=${lib.escapeShellArg quota} ${lib.escapeShellArg name}
   '';
   ensureUserShareDatasets = lib.concatStringsSep "\n" (lib.mapAttrsToList (_: share: ''
       ${ensureDataset share.dataset share.quota}
-      ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg share.path}
-      ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg share.libraryPath}
+      mkdir -p ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
 
       # The dataset root mounts as root:root 0755, shadowing the tmpfiles rule
       # (which races the mount). Own it here, after the mount already exists.
-      ${pkgs.coreutils}/bin/chown ${share.owner}:${share.group} ${lib.escapeShellArg share.path}
-      ${pkgs.coreutils}/bin/chmod 0700 ${lib.escapeShellArg share.path}
-      ${pkgs.coreutils}/bin/chown ${share.owner}:${share.group} ${lib.escapeShellArg share.libraryPath}
-      ${pkgs.coreutils}/bin/chmod 0700 ${lib.escapeShellArg share.libraryPath}
+      chown ${lib.escapeShellArg "${share.owner}:${share.group}"} \
+        ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
+      chmod 0700 ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
     '')
     mediaShare.userShares);
+
+  ensureDatasetsScript = pkgs.writeShellApplication {
+    name = "tank-datasets";
+    runtimeInputs = [
+      pkgs.coreutils
+      config.boot.zfs.package
+    ];
+    text = ''
+      # On the 8 TB mirror, these caps leave about 240 GiB available beyond
+      # ZFS's internal reserve even when every dataset reaches its quota.
+      # tank/shares already includes its child datasets.
+      # Every dataset inherits atime and compression from the pool root.
+      zfs set atime=off compression=zstd tank
+      ${ensureDataset "tank/media" "6700G"}
+      # Large files read sequentially. Applies only to newly written data.
+      zfs set recordsize=1M tank/media
+      ${ensureDataset "tank/immich" "50G"}
+      ${lib.optionalString config.services.homelab.fluxer.enable ''
+        ${ensureDataset "tank/fluxer" "100G"}
+        # Keep attachment storage on tank; /var/lib/fluxer stays on the SSD
+        # for search indexes, queues, and cache state.
+        if [ "$(zfs get -H -o value mountpoint tank/fluxer)" != /tank/fluxer ]; then
+          zfs set mountpoint=/tank/fluxer tank/fluxer
+        fi
+        if [ "$(zfs get -H -o value mounted tank/fluxer)" != yes ]; then
+          zfs mount tank/fluxer
+        fi
+        # SeaweedFS reaches this directory through a bind mount (see the
+        # Fluxer storage module), whose owner systemd sets for its dynamic
+        # user. Keep the parent dataset root-only.
+        mkdir -p /tank/fluxer/seaweedfs
+        chmod 0700 /tank/fluxer
+      ''}
+      ${ensureDataset "tank/alloy" "20G"}
+      zfs set recordsize=1M tank/alloy
+      ${ensureDataset "tank/shares" "50G"}
+      ${ensureUserShareDatasets}
+    '';
+  };
 in {
   boot = {
     supportedFilesystems = ["zfs"];
+    # OpenZFS defaults ARC max to almost all RAM on Linux. Cap it at 2 GiB on
+    # this 16 GiB host so media reads cannot evict homelab services into swap.
+    kernelParams = [
+      "zfs.zfs_arc_min=536870912"
+      "zfs.zfs_arc_max=2147483648"
+    ];
     zfs = {
       extraPools = ["tank"];
       forceImportRoot = false;
@@ -94,37 +136,8 @@ in {
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      ExecStart = lib.getExe ensureDatasetsScript;
     };
-    script = ''
-      # On the 8 TB mirror, these caps leave about 240 GiB available beyond
-      # ZFS's internal reserve even when every dataset reaches its quota.
-      # tank/shares already includes its child datasets.
-      # Every dataset inherits atime and compression from the pool root.
-      ${zfs} set atime=off compression=zstd tank
-      ${ensureDataset "tank/media" "6700G"}
-      # Large files read sequentially. Applies only to newly written data.
-      ${zfs} set recordsize=1M tank/media
-      ${ensureDataset "tank/immich" "50G"}
-      ${lib.optionalString config.services.homelab.fluxer.enable ''
-        ${ensureDataset "tank/fluxer" "100G"}
-        # Keep attachment storage on tank; /var/lib/fluxer stays on the SSD
-        # for search indexes, queues, and cache state.
-        if [ "$(${zfs} get -H -o value mountpoint tank/fluxer)" != /tank/fluxer ]; then
-          ${zfs} set mountpoint=/tank/fluxer tank/fluxer
-        fi
-        if [ "$(${zfs} get -H -o value mounted tank/fluxer)" != yes ]; then
-          ${zfs} mount tank/fluxer
-        fi
-        # SeaweedFS reaches this directory through a bind mount (see the
-        # Fluxer storage module), whose owner systemd sets for its dynamic
-        # user. /tank is NFS-exported with crossmnt, so only root may enter.
-        ${pkgs.coreutils}/bin/mkdir -p /tank/fluxer/seaweedfs
-        ${pkgs.coreutils}/bin/chmod 0700 /tank/fluxer
-      ''}
-      ${ensureDataset "tank/alloy" "20G"}
-      ${ensureDataset "tank/shares" "50G"}
-      ${ensureUserShareDatasets}
-    '';
   };
 
   systemd.services.fluxer-seaweedfs = lib.mkIf config.services.homelab.fluxer.enable {

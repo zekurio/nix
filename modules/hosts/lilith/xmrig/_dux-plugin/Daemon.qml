@@ -67,33 +67,46 @@ PluginComponent {
 
     function poll() {
         Proc.runCommand("xmrigControl.status", [cfg.status], (stdout, exitCode) => {
+            if (exitCode !== 0)
+                return;
             const units = {};
             for (const line of stdout.trim().split("\n")) {
-                const [id, state, paused] = line.split(" ");
+                const [id, state, paused] = line.trim().split(/\s+/);
                 if (id)
                     units[id] = {
-                        "state": state,
+                        "state": state || "unknown",
                         "paused": paused === "1"
                     };
             }
             root.units = units;
             root.publish();
-        }, 0);
 
-        for (const miner of cfg.miners) {
-            const id = miner.id;
-            getJson(`http://127.0.0.1:${miner.apiPort}/2/summary`, data => {
-                const summaries = Object.assign({}, root.summaries);
-                summaries[id] = data;
-                root.summaries = summaries;
-                root.publish();
-            });
-        }
+            // Only hit localhost HTTP APIs for active miners to avoid constant
+            // connection-refused polling while idle.
+            for (const miner of cfg.miners) {
+                const id = miner.id;
+                if (units[id]?.state !== "active") {
+                    if (root.summaries[id]) {
+                        const summaries = Object.assign({}, root.summaries);
+                        delete summaries[id];
+                        root.summaries = summaries;
+                        root.publish();
+                    }
+                    continue;
+                }
+                getJson(`http://127.0.0.1:${miner.apiPort}/2/summary`, data => {
+                    const summaries = Object.assign({}, root.summaries);
+                    summaries[id] = data;
+                    root.summaries = summaries;
+                    root.publish();
+                });
+            }
+        }, 0);
 
         // The pool updates its profit figures and balances every few minutes.
         if (ticks % 12 === 0) {
             getJson(`${cfg.poolApi}/pool/stats`, data => {
-                if (data) {
+                if (data && data.pool_statistics) {
                     root.poolStats = data.pool_statistics;
                     root.publish();
                 }
@@ -111,12 +124,12 @@ PluginComponent {
     // XMR per day for one H/s of the given algorithm, from the coin that pays
     // best on it. MoneroOcean switches each miner to that coin.
     function profitPerHash(algo) {
-        if (!poolStats || !algo)
+        if (!poolStats || !poolStats.coins || !poolStats.coinProfit || !algo)
             return 0;
         let best = 0;
         for (const port in poolStats.coins) {
             const coin = poolStats.coins[port];
-            if (coin.algo === algo && coin.active !== false)
+            if (coin && coin.algo === algo && coin.active !== false)
                 best = Math.max(best, poolStats.coinProfit[port] || 0);
         }
         return best;

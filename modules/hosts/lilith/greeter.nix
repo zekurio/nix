@@ -9,37 +9,36 @@
   inherit (config.services.xserver) xkb;
   lua = builtins.toJSON;
   cache = "/var/lib/dms-greeter";
-  jq = lib.getExe pkgs.jq;
-  localAssets = pkgs.writeText "greeter-local-assets.jq" ''
-    def cached:
-      type == "string" and (length == 0 or test("^/var/lib/dms-greeter/[^/]+$"));
-    with_entries(
-      if (.key | test("^wallpaperPath(Light|Dark)?$|^customThemeFile$")) then
-        select(.value == null or (.value | cached))
-      elif (.key | test("^monitorWallpapers(Light|Dark)?$")) and .value != null then
-        .value |= with_entries(select(.value | cached))
-      else . end
-    )
-  '';
-  prepareCache = pkgs.writeShellScript "greeter-prepare-cache" ''
-    set -eu
-    [ -d "${cache}" ] || exit 0
-    cd ${cache}
-    # Old versions could leave source paths in the cached JSON after a failed copy.
-    for name in session.json settings.json; do
-      if [ -f "$name" ]; then
-        tmp=$(mktemp ".$name.XXXXXX")
-        if ${jq} -f ${localAssets} "$name" > "$tmp"; then
-          chown dms-greeter:dms-greeter "$tmp"
-          mv -fT "$tmp" "$name"
-        else
-          rm -f "$tmp" "$name"
-        fi
-      fi
-    done
-  '';
+
+  greeterCache = pkgs.writers.writeBabashkaBin "greeter-cache" {
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [pkgs.coreutils])
+    ];
+  } (builtins.readFile ./greeter_cache.bb);
+
   upstreamCopy = config.systemd.services.greetd.preStart;
   stagedCopy = lib.replaceStrings ["cd ${cache}"] ["cd \"$stage\""] upstreamCopy;
+
+  syncScript = pkgs.writeShellApplication {
+    name = "dux-greeter-sync";
+    runtimeInputs = [
+      pkgs.coreutils
+      greeterCache
+    ];
+    text = ''
+      mkdir -p ${lib.escapeShellArg cache}
+      stage=$(mktemp -d ${lib.escapeShellArg "${cache}/.sync.XXXXXX"})
+      trap 'rm -rf -- "$stage"' EXIT
+      (
+        set -euo pipefail
+        ${stagedCopy}
+      )
+      greeter-cache promote "$stage" ${lib.escapeShellArg cache}
+    '';
+  };
 in {
   services.displayManager.dux-greeter = {
     enable = true;
@@ -74,42 +73,16 @@ in {
 
   systemd = {
     # The upstream preStart script probes desktop assets, which can be on NFS.
-    services.greetd.serviceConfig.ExecStartPre = lib.mkForce [prepareCache];
+    services.greetd.serviceConfig.ExecStartPre = lib.mkForce [
+      "${lib.getExe greeterCache} sanitize ${cache} dms-greeter:dms-greeter"
+    ];
     services.dux-greeter-sync = {
       description = "Copy the Dux Shell theme to the greeter";
       serviceConfig = {
         Type = "oneshot";
         TimeoutStartSec = "20s";
+        ExecStart = lib.getExe syncScript;
       };
-      script = ''
-        set -eu
-        stage=$(mktemp -d ${cache}/.sync.XXXXXX)
-        trap 'rm -rf -- "$stage"' EXIT
-        (
-          set -e -o pipefail
-          ${stagedCopy}
-        )
-
-        # Leave the last good cache in place if an asset was unavailable.
-        for name in session.json settings.json; do
-          if [ -f "$stage/$name" ]; then
-            ${jq} -f ${localAssets} "$stage/$name" > "$stage/.filtered"
-            if ! ${jq} -e --slurp '.[0] == .[1]' "$stage/$name" "$stage/.filtered" >/dev/null; then
-              exit 0
-            fi
-          fi
-        done
-        for file in "$stage"/*; do
-          name=$(basename "$file")
-          case "$name" in
-            session.json|settings.json) continue ;;
-          esac
-          [ ! -f "$file" ] || mv -fT "$file" "${cache}/$name"
-        done
-        for name in session.json settings.json; do
-          [ ! -f "$stage/$name" ] || mv -fT "$stage/$name" "${cache}/$name"
-        done
-      '';
     };
     timers.dux-greeter-sync = {
       wantedBy = ["timers.target"];

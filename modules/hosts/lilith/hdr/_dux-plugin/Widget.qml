@@ -2,7 +2,6 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
-import qs.Widgets
 import qs.Modules.Plugins
 import "Config.js" as Config
 
@@ -26,7 +25,8 @@ PluginComponent {
             return;
         busy = true;
         const target = hdrOn ? "off" : "on";
-        Proc.runCommand("hdrToggle.switch", [Config.config.command, target], (stdout, exitCode) => {
+        const cmdId = `hdrToggle.switch.${Date.now()}.${Math.random()}`;
+        Proc.runCommand(cmdId, [Config.config.command, target], (stdout, exitCode) => {
             root.busy = false;
             if (exitCode !== 0)
                 ToastService.showError(`Could not switch HDR ${target}`);

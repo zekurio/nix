@@ -137,10 +137,11 @@ as zekurio, then restart `t3code.service` once its sessions can end.
 
 ## Run Android emulators in T3 Code
 
-`adam` and `lilith` carry an Android SDK at `~/Android/Sdk` and a `Pixel_9`
-virtual device for T3 Code's Device panel. T3 Code looks for the SDK when its
-server starts. After the first rebuild that adds it, reopen the desktop app
-on `lilith`, and on `adam` restart `t3code.service` once its sessions can end.
+`adam`, `lilith`, and `sachiel` carry an Android SDK (`~/Android/Sdk` on Linux,
+`~/Library/Android/sdk` on macOS) and a `Pixel_9` virtual device for T3 Code's
+Device panel. T3 Code looks for the SDK when its server starts. After the first
+rebuild that adds it, reopen the desktop app on `lilith` or `sachiel`, and on
+`adam` restart `t3code.service` once its sessions can end.
 
 The emulator needs `/dev/kvm`. `lilith`'s firmware has virtualization off,
 and the kernel logs `SVM disabled (by BIOS)`. Enable **SVM Mode** in the UEFI
@@ -205,14 +206,13 @@ once the services work.
 ## Set up adam's uptime checks
 
 healthchecks.io alerts when adam stops pinging it, which covers adam being
-down or offline. In a healthchecks.io project, create a ping key under
-Settings and add an ntfy integration for the topic in `ntfy_url`, with "down"
-at urgent priority. Add the key as `healthchecks_ping_key` with
-`sops secrets/adam.yaml` and deploy. The first pings create the checks; then
-set their schedules:
-
-- `adam-heartbeat`: period 5 minutes, grace 10 minutes.
-- `adam-upgrade`: Sunday 03:00, grace 3 hours.
+down or offline. In a healthchecks.io project, create a ping key and a
+read-write API key under Settings, and add an ntfy integration for the topic in
+`ntfy_url`, with "down" at urgent priority. Add the keys as
+`healthchecks_ping_key` and `healthchecks_api_key` with `sops secrets/adam.yaml`
+and deploy. `healthchecks-provision.service` creates the checks and syncs their
+schedules automatically (`adam-heartbeat` every 5 minutes with 15-minute grace,
+and `adam-upgrade` on Sunday 03:00 with 3-hour grace).
 
 `ssh adam 'sudo systemctl start healthchecks-heartbeat.service'` pings the
 heartbeat by hand.

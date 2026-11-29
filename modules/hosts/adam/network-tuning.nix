@@ -1,6 +1,6 @@
 {
   # BBR paces by measured bandwidth instead of backing off at every loss,
-  # which keeps Jellyfin and Immich fast for remote clients on lossy paths.
+  # which keeps Matinee and Immich fast for remote clients on lossy paths.
   # It needs fq for pacing. QUIC (HTTP/3) runs its own congestion control
   # in Caddy and is unaffected.
   #

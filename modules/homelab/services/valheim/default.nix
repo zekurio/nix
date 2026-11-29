@@ -1,10 +1,13 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.services.homelab.valheim;
   dataDir = "/var/lib/valheim";
+  vplusDir = "${dataDir}/config/valheimplus";
+  pluginsDir = "${vplusDir}/plugins";
   unit = "${config.virtualisation.oci-containers.backend}-valheim.service";
   # Vanilla has no stamina modifier. V+ treats -100 as zero cost and applies
   # the movement values when a player spawns. The image merges VPCFG values
@@ -34,6 +37,36 @@
     VPCFG_StaminaUsage_hoe = "-100";
     VPCFG_StaminaUsage_cultivator = "-100";
     VPCFG_StaminaUsage_fishing = "-100";
+  };
+
+  syncPlugins = pkgs.writeShellApplication {
+    name = "valheim-sync-plugins";
+    runtimeInputs = [pkgs.coreutils];
+    text = ''
+      # Rebuild the plugin directory from scratch so removed mods do not linger
+      # in the persistent volume the container copies from at startup.
+      rm -rf ${lib.escapeShellArg pluginsDir}
+      install -d -o 1000 -g 1000 -m 0755 ${lib.escapeShellArg pluginsDir}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (rel: src: ''
+          install -D -o 1000 -g 1000 -m 0644 ${lib.escapeShellArg src} ${lib.escapeShellArg "${pluginsDir}/${rel}"}
+        '')
+        cfg.pluginFiles
+      )}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (rel: src: ''
+          cp -rT --no-preserve=mode,ownership ${lib.escapeShellArg src} ${lib.escapeShellArg "${pluginsDir}/${rel}"}
+          chown -R 1000:1000 ${lib.escapeShellArg "${pluginsDir}/${rel}"}
+        '')
+        cfg.pluginDirs
+      )}
+      ${lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (rel: src: ''
+          install -D -o 1000 -g 1000 -m 0644 ${lib.escapeShellArg src} ${lib.escapeShellArg "${vplusDir}/${rel}"}
+        '')
+        cfg.configFiles
+      )}
+    '';
   };
 in {
   options.services.homelab.valheim = {
@@ -78,6 +111,24 @@ in {
       example = {VPCFG_Player_baseMaximumWeight = "450";};
       description = "Additional non-secret container settings, including VPCFG overrides.";
     };
+
+    pluginFiles = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = {};
+      description = "Plugin files installed relative to valheimplus/plugins/ before container start.";
+    };
+
+    pluginDirs = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = {};
+      description = "Plugin directories copied relative to valheimplus/plugins/ before container start.";
+    };
+
+    configFiles = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = {};
+      description = "Mod configuration files installed relative to valheimplus/ before container start.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -116,9 +167,7 @@ in {
           VPCFG_Server_serverSyncsConfig = "true";
           UPDATE_CRON = "0 6 * * *";
           UPDATE_IF_IDLE = "true";
-          # The nightly copy on tank keeps 30 days of worlds and covers
-          # mistakes. These guard against a save corrupting the world, so
-          # a few over the last week are enough, and none while idle.
+          # Guard against a save corrupting the world; skip backups while idle.
           BACKUPS = "true";
           BACKUPS_CRON = "5 */6 * * *";
           BACKUPS_IF_IDLE = "false";
@@ -141,7 +190,10 @@ in {
       "d ${dataDir}/data 0750 1000 1000 -"
     ];
     # Allow the container's two-minute world-save grace period to finish.
-    systemd.services.${lib.removeSuffix ".service" unit}.serviceConfig.TimeoutStopSec = lib.mkForce 150;
+    systemd.services.${lib.removeSuffix ".service" unit}.serviceConfig = {
+      TimeoutStopSec = lib.mkForce 150;
+      ExecStartPre = lib.mkBefore [(lib.getExe syncPlugins)];
+    };
 
     # Valheim uses UDP directly, so it does not have an HTTP Caddy vhost.
     networking.firewall.allowedUDPPorts = [2456 2457 2458];

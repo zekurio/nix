@@ -59,16 +59,24 @@ in {
         storageDirs.thumbnails
         storageDirs.assets
       ];
+      createDirs = pkgs.writeShellApplication {
+        name = "alloy-storage-dirs";
+        runtimeInputs = [pkgs.coreutils];
+        text = ''
+          install -d -m 0750 -o ${lib.escapeShellArg user} -g ${lib.escapeShellArg group} ${lib.escapeShellArgs dirs}
+        '';
+      };
     in {
       description = "Create Alloy storage directories";
       requires = ["tank-datasets.service"];
       after = ["tank-datasets.service"];
       before = ["alloy-server.service"];
-      path = [pkgs.coreutils];
-      serviceConfig.Type = "oneshot";
-      script = ''
-        install -d -m 0750 -o ${lib.escapeShellArg user} -g ${lib.escapeShellArg group} ${lib.escapeShellArgs dirs}
-      '';
+      inherit (config.modules.notify) onFailure;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = lib.getExe createDirs;
+      };
     };
 
     systemd.services.alloy-server = {

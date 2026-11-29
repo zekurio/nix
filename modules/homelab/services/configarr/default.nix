@@ -158,28 +158,44 @@ in {
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: 500
+                  - name: "${normalUhdProfile}"
+                    score: 500
                   - name: "${animeProfile}"
+                    score: 500
+                  - name: "${animeUhdProfile}"
                     score: 500
               - trash_ids:
                   - 7c3a61a9c6cb04f52f1544be6d44a026 # DV Boost
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: 1000
+                  - name: "${normalUhdProfile}"
+                    score: 1000
                   - name: "${animeProfile}"
+                    score: 1000
+                  - name: "${animeUhdProfile}"
                     score: 1000
               - trash_ids:
                   - 0c4b99df9206d2cfac3c05ab897dd62a # HDR10+ Boost
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: 100
+                  - name: "${normalUhdProfile}"
+                    score: 100
                   - name: "${animeProfile}"
+                    score: 100
+                  - name: "${animeUhdProfile}"
                     score: 100
               - trash_ids:
                   - 9b27ab6498ec0f31a3353992e19434ca # DV (w/o HDR fallback)
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: -10000
+                  - name: "${normalUhdProfile}"
+                    score: -10000
                   - name: "${animeProfile}"
+                    score: -10000
+                  - name: "${animeUhdProfile}"
                     score: -10000
               # Of TRaSH's two mutually exclusive x265 blockers, only
               # "x265 (HD)" is scored: penalize HEVC at HD resolutions for
@@ -195,14 +211,22 @@ in {
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: -35000
+                  - name: "${normalUhdProfile}"
+                    score: -35000
                   - name: "${animeProfile}"
+                    score: 0
+                  - name: "${animeUhdProfile}"
                     score: 0
               - trash_ids:
                   - 9b64dff695c2115facf1b6ea59c9bd07 # x265 (no HDR/DV)
                 assign_scores_to:
                   - name: "${normalProfile}"
                     score: 0
+                  - name: "${normalUhdProfile}"
+                    score: 0
                   - name: "${animeProfile}"
+                    score: 0
+                  - name: "${animeUhdProfile}"
                     score: 0
 
             # Anvil scores with VMAF. Keep 720p out so it need not upscale.

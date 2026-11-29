@@ -5,7 +5,6 @@
   ...
 }: let
   cfg = config.modules.hdr;
-  hyprctl = "${config.programs.hyprland.package}/bin/hyprctl";
 
   # HDR is on while this file exists. Outside the store, so the choice
   # survives rebuilds, and outside DMS's fragments, which it rewrites.
@@ -18,35 +17,17 @@
     then "{ ${lib.concatMapStringsSep ", " (name: "[${builtins.toJSON name}] = ${toLua value.${name}}") (lib.attrNames value)} }"
     else builtins.toJSON value;
 
-  hdrMode = pkgs.writeShellScriptBin "hdr-mode" ''
-    set -eu
-    state=${lib.escapeShellArg stateFile}
-    enable() {
-      ${pkgs.coreutils}/bin/mkdir -p "''${state%/*}"
-      ${pkgs.coreutils}/bin/touch "$state"
-    }
-    case ''${1:-status} in
-      status)
-        if [ -e "$state" ]; then echo on; else echo off; fi
-        exit 0
-        ;;
-      on) enable ;;
-      off) ${pkgs.coreutils}/bin/rm -f "$state" ;;
-      toggle)
-        if [ -e "$state" ]; then
-          ${pkgs.coreutils}/bin/rm -f "$state"
-        else
-          enable
-        fi
-        ;;
-      *)
-        echo "usage: hdr-mode [status|on|off|toggle]" >&2
-        exit 2
-        ;;
-    esac
-    # A reload runs hyprland.lua again, which reads the state file.
-    exec ${hyprctl} reload
-  '';
+  hdrMode = pkgs.writers.writeBabashkaBin "hdr-mode" {
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [config.programs.hyprland.package])
+      "--set"
+      "HDR_STATE_FILE"
+      stateFile
+    ];
+  } (builtins.readFile ./hdr_mode.bb);
 
   duxPlugin = pkgs.callPackage ./_dux-plugin.nix {
     # Through the system profile, as in xmrig/default.nix: the shell keeps

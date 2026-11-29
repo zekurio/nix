@@ -1,12 +1,6 @@
-{pkgs, ...}: let
-  # OpenRGB 1.1 already queues the CLI's LED update on the device thread
-  # (cli.cpp calls UpdateLEDs), so the 1.0-era patch that did this is gone.
-  openrgb = pkgs.openrgb;
-in {
-  environment.systemPackages = [
-    openrgb
-  ];
-  services.udev.packages = [openrgb];
+{pkgs, ...}: {
+  environment.systemPackages = [pkgs.openrgb];
+  services.udev.packages = [pkgs.openrgb];
   hardware.i2c.enable = true;
   boot = {
     kernelModules = ["i2c-piix4"];
@@ -26,7 +20,7 @@ in {
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "${openrgb}/bin/openrgb --mode Static --color FF050A";
+      ExecStart = "${pkgs.openrgb}/bin/openrgb --mode Static --color FF050A";
     };
     Install.WantedBy = ["graphical-session.target"];
   };

@@ -8,6 +8,14 @@
   domain = config.services.homelab.domains.admin;
   port = 6789;
   mediaShare = config.services.homelab.mediaShare;
+  mkCategory = name: {
+    inherit name;
+    dir = "${downloadsRoot}/complete/${name}";
+    pp = 3;
+    priority = 0;
+    newzbin = "";
+    script = "None";
+  };
 in {
   options.services.homelab.sabnzbd = {
     enable = lib.mkEnableOption "SABnzbd Usenet downloader with Caddy integration";
@@ -25,14 +33,18 @@ in {
       allowConfigWrite = true;
       settings = {
         misc = {
-          host = "0.0.0.0";
-          port = port;
+          host = "127.0.0.1";
+          inherit port;
           bandwidth_max = "70M";
           bandwidth_perc = 100;
+          # Cap the in-memory article cache so fast Usenet bursts do not push
+          # other services into swap on this 16 GiB host.
+          cache_limit = "256M";
           # The Arr clients remove completed entries after a successful import.
           history_retention_option = "all";
-          username = "zekurio";
+          username = config.services.homelab.adminUsername;
           password = "@admin_password@";
+          api_key = "@sabnzbd_api_key@";
           html_login = true;
           inet_exposure = "api+web (auth needed)";
           # Served under a path prefix on the shared admin domain; url_base
@@ -47,34 +59,19 @@ in {
           dirscan_dir = "/var/lib/sabnzbd/nzb";
         };
 
-        categories = {
-          radarr = {
-            name = "radarr";
-            dir = "${downloadsRoot}/complete/radarr";
-            pp = 3;
-            priority = 0;
-            newzbin = "";
-            script = "None";
-          };
-          sonarr = {
-            name = "sonarr";
-            dir = "${downloadsRoot}/complete/sonarr";
-            pp = 3;
-            priority = 0;
-            newzbin = "";
-            script = "None";
-          };
-          manual = {
-            name = "manual";
-            dir = "${downloadsRoot}/complete/manual";
-            pp = 3;
-            priority = 0;
-            newzbin = "";
-            script = "None";
-          };
-        };
+        categories = lib.genAttrs ["radarr" "sonarr" "manual"] mkCategory;
       };
-      secretValues."@admin_password@" = config.sops.secrets.admin_password.path;
+      secretValues = {
+        "@admin_password@" = config.sops.secrets.admin_password.path;
+        "@sabnzbd_api_key@" = config.sops.secrets.sabnzbd_api_key.path;
+      };
+    };
+
+    sops.secrets.sabnzbd_api_key = {
+      owner = config.services.sabnzbd.user;
+      group = config.services.sabnzbd.group;
+      mode = "0400";
+      restartUnits = ["sabnzbd.service"];
     };
 
     systemd.services.sabnzbd.serviceConfig = {
@@ -85,15 +82,10 @@ in {
       UMask = lib.mkForce mediaShare.umask;
     };
 
-    # LAN/tailnet-only vhost with SABnzbd's own login in front. url_base
-    # makes SABnzbd handle the prefix itself, so no stripping here.
     services.homelab.caddy.virtualHosts."sabnzbd" = {
       inherit domain;
-      extraConfig = ''
-        redir /sabnzbd /sabnzbd/
-        @sabnzbd path /sabnzbd*
-        reverse_proxy @sabnzbd 127.0.0.1:${toString port}
-      '';
+      pathPrefix = "/sabnzbd";
+      reverseProxy = "127.0.0.1:${toString port}";
     };
   };
 }

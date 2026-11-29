@@ -27,9 +27,13 @@ in {
       };
     };
 
-    # Set umask for shared library access
     systemd.services.radarr = {
       unitConfig.RequiresMountsFor = [mediaShare.downloadsRoot];
+      # Workstation GC avoids 12 per-core Server GC heaps on this 16 GiB host.
+      environment = {
+        DOTNET_gcServer = "0";
+        DOTNET_GCConserveMemory = "9";
+      };
       serviceConfig = {
         SupplementaryGroups = [mediaShare.group];
         UMask = lib.mkForce mediaShare.umask;
@@ -50,14 +54,8 @@ in {
 
     services.homelab.caddy.virtualHosts."radarr" = {
       inherit domain;
-      extraConfig = ''
-        redir /radarr /radarr/
-        @radarr path /radarr*
-        reverse_proxy @radarr 127.0.0.1:${toString port} {
-          header_up Host {http.request.host}
-          header_up X-Forwarded-Prefix /radarr
-        }
-      '';
+      pathPrefix = "/radarr";
+      reverseProxy = "127.0.0.1:${toString port}";
     };
   };
 }

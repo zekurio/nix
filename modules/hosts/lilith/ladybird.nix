@@ -17,14 +17,17 @@
   # Ladybird's vendored FFmpeg. Apply its two Vulkan decode patches to
   # nixpkgs' FFmpeg, which is the same 9.0.2 release; the others only adapt
   # the vcpkg build.
-  ffmpeg = pkgs.ffmpeg.overrideAttrs (prev: {
-    patches =
-      prev.patches
-      ++ map (name: "${src}/Meta/CMake/vcpkg/overlay-ports/ffmpeg/${name}") [
-        "0101-vulkan-decode-dpb-distinct-no-drm-modifiers.patch"
-        "0102-vulkan-av1-clear-unused-ref-frame-mvs.patch"
-      ];
-  });
+  ffmpeg =
+    lib.warnIf (pkgs.ffmpeg.version != "9.0.2")
+    "modules/hosts/lilith/ladybird.nix: nixpkgs' FFmpeg is now ${pkgs.ffmpeg.version}; check whether Ladybird's two Vulkan decode patches still apply or are needed."
+    (pkgs.ffmpeg.overrideAttrs (prev: {
+      patches =
+        prev.patches
+        ++ map (name: "${src}/Meta/CMake/vcpkg/overlay-ports/ffmpeg/${name}") [
+          "0101-vulkan-decode-dpb-distinct-no-drm-modifiers.patch"
+          "0102-vulkan-av1-clear-unused-ref-frame-mvs.patch"
+        ];
+    }));
   # The alpha uses LLVM libc's header-only math functions, pinned to the
   # llvm-project commit in Meta/CMake/vcpkg/overlay-ports/llvm-libc. AK and
   # the Rust crates include them as llvm-libc/<path under libc/>.

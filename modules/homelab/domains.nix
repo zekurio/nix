@@ -9,11 +9,6 @@
       default = "zekurio.me";
       description = "Base domain for personal services.";
     };
-    schnitzelflix = lib.mkOption {
-      type = lib.types.str;
-      default = "schnitzelflix.xyz";
-      description = "Base domain for media services.";
-    };
     admin = lib.mkOption {
       type = lib.types.str;
       default = "admin.${config.services.homelab.domains.zekurio}";

@@ -1,5 +1,6 @@
 {
-  modules.virtualization.enable = true;
+  # Re-enable if Valheim (or another OCI container) resumes.
+  modules.virtualization.enable = false;
 
   services.homelab = {
     alloy.enable = true;

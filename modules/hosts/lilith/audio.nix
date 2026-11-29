@@ -8,7 +8,6 @@
       };
       pulse.enable = true;
     };
-    pulseaudio.enable = false;
   };
 
   # jack.enable is deprecated because it puts PipeWire's JACK libraries on

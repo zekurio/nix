@@ -21,7 +21,7 @@
       "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
       "zekurio.cachix.org-1:mv0mACvSLZtBkXXh5YDPPXmFBJ/eO+VkSzep6LJZrAg="
     ];
-    download-buffer-size = 1073741824;
+    download-buffer-size = 268435456;
   };
 
   inputs = {
@@ -36,8 +36,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Claude Code, Codex, opencode and T3 Code. Keep its own nixpkgs pin:
-    # cache.numtide.com only serves builds made against that pin.
+    # Antigravity, Claude Code, Codex, opencode and T3 Code. Keep its own
+    # nixpkgs pin: cache.numtide.com only serves builds made against that pin.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Shared agent skills.
     agent-stuff = {
@@ -83,10 +83,6 @@
       # includes/-compatible revision; upstream v8 removed them and crashed
       # every run (raydak-labs/configarr#504).
       url = "github:raydak-labs/configarr/v1.30.2";
-    };
-    inviterr = {
-      url = "github:zekurio/inviterr";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # Keep fluxer-nix's own nixpkgs pin. No cache serves its packages, and
@@ -182,6 +178,54 @@
         } ''
           export PYTHONDONTWRITEBYTECODE=1
           python3 ${./modules/home/zekurio/cli/agents}/test-codex-config.py
+          touch $out
+        '';
+
+      servarr-auth =
+        pkgs.runCommand "servarr-auth-test" {
+          nativeBuildInputs = [pkgs.python3];
+        } ''
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 ${./modules/homelab}/test_servarr_auth.py
+          touch $out
+        '';
+
+      babashka-scripts =
+        pkgs.runCommand "babashka-scripts-test" {
+          nativeBuildInputs = [
+            pkgs.babashka-unwrapped
+            pkgs.clj-kondo
+          ];
+        } ''
+          export HOME=$(mktemp -d)
+          export TMPDIR="$HOME"
+          clj-kondo --lint \
+            ${./modules/home/zekurio/cli/agents}/merge_json.bb \
+            ${./modules/home/zekurio/cli/agents}/test_merge_json.bb \
+            ${./modules/nixos/notify}/ntfy_send.bb \
+            ${./modules/nixos/notify}/disk_digest.bb \
+            ${./modules/nixos/notify}/test_disk_digest.bb \
+            ${./modules/nixos/healthchecks}/hc.bb \
+            ${./modules/nixos/healthchecks}/test_hc.bb \
+            ${./modules/homelab/services/aurral}/aurral_provision.bb \
+            ${./modules/homelab/services/aurral}/test_aurral_provision.bb \
+            ${./modules/hosts/lilith/hdr}/hdr_mode.bb \
+            ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb \
+            ${./modules/hosts/lilith/xmrig}/xmrig.bb \
+            ${./modules/hosts/lilith/xmrig}/test_xmrig.bb \
+            ${./modules/hosts/lilith/dux-theme}/feishin_shade.bb \
+            ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb \
+            ${./modules/hosts/lilith}/greeter_cache.bb \
+            ${./modules/hosts/lilith}/test_greeter_cache.bb
+
+          bb -cp ${./modules/home/zekurio/cli/agents} -f ${./modules/home/zekurio/cli/agents}/test_merge_json.bb
+          bb -cp ${./modules/nixos/notify} -f ${./modules/nixos/notify}/test_disk_digest.bb
+          bb -cp ${./modules/nixos/healthchecks} -f ${./modules/nixos/healthchecks}/test_hc.bb
+          bb -cp ${./modules/homelab/services/aurral} -f ${./modules/homelab/services/aurral}/test_aurral_provision.bb
+          bb -cp ${./modules/hosts/lilith/hdr} -f ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb
+          bb -cp ${./modules/hosts/lilith/xmrig} -f ${./modules/hosts/lilith/xmrig}/test_xmrig.bb
+          bb -cp ${./modules/hosts/lilith/dux-theme} -f ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
+          bb -cp ${./modules/hosts/lilith} -f ${./modules/hosts/lilith}/test_greeter_cache.bb
           touch $out
         '';
     };

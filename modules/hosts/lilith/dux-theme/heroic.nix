@@ -5,10 +5,7 @@
     pkgs,
     ...
   }: let
-    inherit (config.dux.colors) alpha variants;
-
-    # matugen cannot mix colours, but Heroic's Chromium can.
-    mix = from: to: percent: "color-mix(in srgb, ${from}, ${to} ${toString percent}%)";
+    inherit (config.dux.colors) alpha cssVars mix variants;
 
     colors = variant: let
       inherit (variant) accent onAccent accent2 selection onSelection base raised strong sidebar floating text dimText faintText border error ansi;
@@ -87,7 +84,7 @@
         tour-bullet-active = accent;
         tour-bullet-inactive = border;
 
-        accent = accent;
+        inherit accent;
         primary = accent;
         primary-button = accent;
         play-button = accent;
@@ -145,7 +142,7 @@
         gamecard-title-color = alpha sidebar 85;
       };
 
-    declarations = variant: lib.concatStrings (lib.mapAttrsToList (name: value: "  --${name}: ${value};\n") (colors variant));
+    declarations = variant: cssVars (colors variant);
 
     # Spots where Heroic hardcodes a colour, or pairs two that only read on
     # its dark themes. The round play, download and stop buttons draw their

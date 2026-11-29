@@ -42,6 +42,8 @@ in {
       environmentFile = config.sops.templates."blitzcrank.env".path;
     };
 
+    systemd.services.blitzcrank.environment.NODE_OPTIONS = "--max-old-space-size=384";
+
     sops.templates."blitzcrank.env" = {
       content = ''
         ${config.sops.placeholder.blitzcrank_env}

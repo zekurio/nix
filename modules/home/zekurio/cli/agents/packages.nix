@@ -16,10 +16,20 @@
   t3AppCli = let
     app = "/Applications/T3 Code (Beta).app/Contents";
   in
-    pkgs.writeShellScriptBin "t3" ''
-      ELECTRON_RUN_AS_NODE=1 exec "${app}/MacOS/T3 Code (Beta)" \
-        "${app}/Resources/app.asar/apps/server/dist/bin.mjs" "$@"
-    '';
+    pkgs.writeShellApplication {
+      name = "t3";
+      text = ''
+        bin=${lib.escapeShellArg "${app}/MacOS/T3 Code (Beta)"}
+        entry=${lib.escapeShellArg "${app}/Resources/app.asar/apps/server/dist/bin.mjs"}
+        if [ ! -x "$bin" ]; then
+          echo "t3: T3 Code app not found at $bin" >&2
+          exit 1
+        fi
+        ELECTRON_RUN_AS_NODE=1 exec "$bin" "$entry" "$@"
+      '';
+    };
+
+  mergeJson = pkgs.writers.writeBabashkaBin "merge-json" {} (builtins.readFile ./merge_json.bb);
 
   clis = [
     llmAgents.antigravity-cli
@@ -38,6 +48,13 @@
 in {
   options.agents = {
     desktop = lib.mkEnableOption "the T3 Code desktop app";
+
+    mergeJson = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      default = mergeJson;
+      description = "Atomic, locked JSON config merger used by agent Home Manager activations.";
+    };
 
     t3code = lib.mkOption {
       type = lib.types.package;

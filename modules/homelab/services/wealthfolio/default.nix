@@ -8,6 +8,28 @@
   domain = "wealth.${config.services.homelab.domains.zekurio}";
   port = 8088;
   hashDir = "/run/wealthfolio-auth";
+
+  deriveHash = pkgs.writeShellApplication {
+    name = "wealthfolio-auth-hash";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.libargon2
+      pkgs.openssl
+    ];
+    text = ''
+      pw=$(tr -d '\r\n' < "$CREDENTIALS_DIRECTORY/admin_password")
+      if [ -z "$pw" ]; then
+        echo "wealthfolio-auth-hash: admin_password is empty" >&2
+        exit 1
+      fi
+      salt=$(openssl rand -hex 8)
+      tmp=$(mktemp ${lib.escapeShellArg "${hashDir}/.hash.XXXXXX"})
+      trap 'rm -f "$tmp"' EXIT
+      printf '%s' "$pw" | argon2 "$salt" -id -t 3 -m 16 -p 1 -e > "$tmp"
+      chmod 0400 "$tmp"
+      mv -fT "$tmp" ${lib.escapeShellArg "${hashDir}/hash"}
+    '';
+  };
 in {
   options.services.homelab.wealthfolio.enable = lib.mkEnableOption "Wealthfolio investment tracker with Caddy integration";
 
@@ -31,20 +53,20 @@ in {
     systemd.services.wealthfolio-auth-hash = {
       description = "Derive the Wealthfolio login hash from the admin password";
       before = ["wealthfolio.service"];
+      inherit (config.modules.notify) onFailure;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        ExecStart = lib.getExe deriveHash;
+        LoadCredential = ["admin_password:${config.sops.secrets.admin_password.path}"];
         RuntimeDirectory = "wealthfolio-auth";
         RuntimeDirectoryMode = "0700";
         UMask = "0077";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
       };
-      script = ''
-        salt=$(${lib.getExe pkgs.openssl} rand -hex 8)
-        # tr strips the trailing newline sops leaves at the end of the value.
-        tr -d '\n' < ${config.sops.secrets.admin_password.path} \
-          | ${pkgs.libargon2}/bin/argon2 "$salt" -id -t 3 -m 16 -p 1 -e \
-          > ${hashDir}/hash
-      '';
     };
 
     systemd.services.wealthfolio = {

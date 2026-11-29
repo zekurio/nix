@@ -7,8 +7,6 @@
 in {
   imports = [inputs.home-manager.nixosModules.home-manager];
 
-  nix.settings.trusted-users = [username];
-
   modules.ssh.users = [username];
 
   security.sudo.extraRules = [

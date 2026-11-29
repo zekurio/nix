@@ -86,12 +86,8 @@ in {
 
     services.homelab.caddy.virtualHosts."anvil" = {
       inherit domain;
-      extraConfig = ''
-        # Anvil serves under its base path itself and redirects /anvil to
-        # /anvil/, so the prefix must reach it unstripped.
-        @anvil path /anvil /anvil/*
-        reverse_proxy @anvil 127.0.0.1:${toString port}
-      '';
+      pathPrefix = "/anvil";
+      reverseProxy = "127.0.0.1:${toString port}";
     };
   };
 }

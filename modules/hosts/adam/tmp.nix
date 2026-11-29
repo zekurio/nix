@@ -1,8 +1,16 @@
 {
-  # /tmp and /var/tmp otherwise both live on the root ext4, so disk
-  # dashboards list them twice with identical stats. A RAM-backed /tmp is
-  # its own filesystem with distinct stats and gets wiped on reboot for
-  # free. /var/tmp stays on disk (persistent per FHS); systemd's stock
-  # tmpfiles rules already age out entries older than 30 days.
-  boot.tmp.useTmpfs = true;
+  # Keep /tmp on the NVMe root rather than tmpfs: on a 16 GiB server running
+  # coding agents and builds, a RAM-backed /tmp fills with scratch trees and
+  # pushes live services into swap. Wipe it on boot and age out stale scratch
+  # files after three days instead of systemd's ten-day default.
+  boot.tmp.cleanOnBoot = true;
+
+  systemd.tmpfiles.settings."10-tmp-age" = {
+    "/tmp".q = {
+      mode = "1777";
+      user = "root";
+      group = "root";
+      age = "3d";
+    };
+  };
 }

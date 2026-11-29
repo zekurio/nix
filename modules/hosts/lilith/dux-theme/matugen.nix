@@ -86,13 +86,15 @@
               # Status colours, which keep their hue whatever the terminal
               # setting.
               ansi = ansiFrom "dank16" 0;
-              brightAnsi = ansiFrom "dank16" 8;
               # For terminal output shown inside apps, so it matches kitty.
               terminalAnsi = ansiFrom "dank16term" 0;
               terminalBrightAnsi = ansiFrom "dank16term" 8;
             };
         in {
           alpha = color: percent: "rgba(${color.rgb}, ${toString percent}%)";
+          # matugen 4.2 cannot mix colours, so Chromium-based themes do it in CSS.
+          mix = from: to: percent: "color-mix(in srgb, ${from}, ${to} ${toString percent}%)";
+          cssVars = attrs: lib.concatStrings (lib.mapAttrsToList (name: value: "  --${name}: ${value};\n") attrs);
 
           # Discord layers its sidebars and frame behind the chat, darker in
           # dark mode and toward the text in light mode, with popouts above
