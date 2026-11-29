@@ -132,6 +132,8 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    modules.podman.enable = lib.mkDefault true;
+
     virtualisation.oci-containers.containers.valheim = {
       image = cfg.image;
       autoStart = true;

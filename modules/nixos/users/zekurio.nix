@@ -46,7 +46,6 @@ in {
         "wheel"
         "users"
         "video"
-        "podman"
         "input"
         "i2c"
       ];

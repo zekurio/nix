@@ -1,8 +1,4 @@
-{
-  config,
-  lib,
-  ...
-}: {
+{config, ...}: {
   networking = {
     hostName = "adam";
     networkmanager.enable = false;
@@ -23,22 +19,15 @@
     DNSStubListener = true;
   };
 
-  systemd.network.networks = {
-    "10-lan" = {
-      matchConfig.Name = "enp42s0";
-      networkConfig = {
-        DHCP = "yes";
-        DNS = "10.0.0.1";
-      };
-      dhcpV4Config = {
-        UseDNS = false;
-        UseNTP = true;
-      };
+  systemd.network.networks."10-lan" = {
+    matchConfig.Name = "enp42s0";
+    networkConfig = {
+      DHCP = "yes";
+      DNS = "10.0.0.1";
     };
-    "99-podman" = lib.mkIf config.modules.virtualization.enable {
-      matchConfig.Name = "podman0 veth*";
-      networkConfig.DHCP = "no";
-      linkConfig.Unmanaged = true;
+    dhcpV4Config = {
+      UseDNS = false;
+      UseNTP = true;
     };
   };
 }
