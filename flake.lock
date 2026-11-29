@@ -659,11 +659,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1795940783,
-        "narHash": "sha256-sDAlbTgyW/ELdUeKN4sCKisQxsp8WDYZsPYRzyqx4Vw=",
+        "lastModified": 1795828389,
+        "narHash": "sha256-ixhdGoVjvBavtnQgS7hoXhBwmHoGntRFVlUnTnd6kZE=",
         "owner": "zekurio",
         "repo": "orianna",
-        "rev": "4185eff8e911786a83d8e5ebe25cf267d6b3b02a",
+        "rev": "e9c3a97b735fd2fadb6abdba7d71c30f139ea59b",
         "type": "github"
       },
       "original": {
