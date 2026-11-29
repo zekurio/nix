@@ -15,6 +15,8 @@
   # opencode asks for every shell command in every mode below Full access, and
   # MCP-launched threads inherit the caller's mode, so pin the default. A
   # project default set in T3 still overrides this.
+  # llm-agents names OpenCode 2's binary opencode2, and T3 Code runs
+  # `opencode` unless the instance names another binary.
   home.activation.t3codeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
     f="$HOME/.t3/userdata/settings.json"
     run mkdir -p "$(dirname "$f")"
@@ -26,7 +28,7 @@
       providerInstances: {
         codex: {driver: "codex", enabled: true},
         claudeAgent: {driver: "claudeAgent", enabled: true},
-        opencode: {driver: "opencode", enabled: true}
+        opencode: {driver: "opencode", enabled: true, config: {binaryPath: "opencode2"}}
       }
     } | del(.providerInstances.pi)' "$f" > "$tmp" && run mv "$tmp" "$f"
   '';
