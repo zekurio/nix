@@ -109,12 +109,15 @@ in {
               season: default
               episodes:
                 rename: true
-                standard: default
-                daily: default
-                anime: default
+            # TRaSH has no file preset this lean, so set the formats directly.
+            # Keep only Quality Full (which preserves Proper/Repack on rescans)
+            # and the -Release Group suffix Sonarr parses back from disk.
             media_naming_api:
               replaceIllegalCharacters: true
               multiEpisodeStyle: 5 # Prefixed Range, as recommended by TRaSH.
+              standardEpisodeFormat: '{Series CleanTitle} - S{season:00}E{episode:00} - {Episode CleanTitle:60} {[Quality Full]}{-Release Group}'
+              dailyEpisodeFormat: '{Series CleanTitle} - {Air-Date} - {Episode CleanTitle:60} {[Quality Full]}{-Release Group}'
+              animeEpisodeFormat: '{Series CleanTitle} - S{season:00}E{episode:00} - {Episode CleanTitle:60} {[Quality Full]}{-Release Group}'
             include:
               - template: dca7e5e9e99c703bcbdaaa471dd40e98 # [German] HD Bluray + WEB
                 source: TRASH
@@ -250,9 +253,12 @@ in {
               folder: default
               movie:
                 rename: true
-                standard: standard
+            # Same reduction as the Sonarr formats above. Edition tags stay
+            # inside the token prefix so movies without an edition omit the
+            # separator cleanly.
             media_naming_api:
               replaceIllegalCharacters: true
+              standardMovieFormat: '{Movie CleanTitle} {(Release Year)}{ - Edition Tags} {[Quality Full]}{-Release Group}'
             include:
               - template: 2b90e905c99490edc7c7a5787443748b # [German] HD Bluray + WEB
                 source: TRASH
