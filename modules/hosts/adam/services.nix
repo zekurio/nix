@@ -28,7 +28,5 @@
     slskd.enable = true;
     sonarr.enable = true;
     t3code.enable = true;
-
-    wealthfolio.enable = true;
   };
 }
