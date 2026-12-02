@@ -34,7 +34,6 @@
   clis = [
     llmAgents.antigravity-cli
     llmAgents.claude-code
-    llmAgents.codex
     llmAgents.opencode2
   ];
 

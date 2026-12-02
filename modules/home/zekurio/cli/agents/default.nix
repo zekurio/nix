@@ -10,10 +10,10 @@
     In a project with a `flake.nix`, `nix develop -c <cmd>` provides its toolchain.
   '';
 
-  # Codex and opencode read skills from ~/.agents/skills, and Antigravity
-  # reads ~/.gemini/config/skills; agent-stuff links both. Claude Code only
-  # reads ~/.claude/skills. opencode reads both ~/.agents and ~/.claude and
-  # logs each skill as a duplicate; the copies are identical, so either wins.
+  # opencode reads skills from ~/.agents/skills, and Antigravity reads
+  # ~/.gemini/config/skills; agent-stuff links both. Claude Code only reads
+  # ~/.claude/skills. opencode reads both ~/.agents and ~/.claude and logs
+  # each skill as a duplicate; the copies are identical, so either wins.
   skills =
     lib.attrNames (lib.filterAttrs (_: type: type == "directory")
       (builtins.readDir "${inputs.agent-stuff}/skills"));
@@ -30,7 +30,6 @@ in {
     skills)
     // {
       ".claude/CLAUDE.md".text = instructions;
-      ".codex/AGENTS.md".text = instructions;
       ".gemini/AGENTS.md".text = instructions;
     };
 

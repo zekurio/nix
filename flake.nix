@@ -36,7 +36,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Antigravity, Claude Code, Codex, opencode and T3 Code. Keep its own
+    # Antigravity, Claude Code, opencode and T3 Code. Keep its own
     # nixpkgs pin: cache.numtide.com only serves builds made against that pin.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Shared agent skills.
@@ -171,15 +171,6 @@
       sachiel =
         pkgs.writeText "sachiel-drv-path" (builtins.unsafeDiscardStringContext
           self.darwinConfigurations.sachiel.system.drvPath);
-
-      codex-config =
-        pkgs.runCommand "codex-config-test" {
-          nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.tomli-w]))];
-        } ''
-          export PYTHONDONTWRITEBYTECODE=1
-          python3 ${./modules/home/zekurio/cli/agents}/test-codex-config.py
-          touch $out
-        '';
 
       servarr-auth =
         pkgs.runCommand "servarr-auth-test" {
