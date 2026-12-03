@@ -10,6 +10,28 @@
     if isDarwin
     then "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     else "${config.home.homeDirectory}/.1password/agent.sock";
+  # Keep Darwin's config parseable by Apple's /usr/bin/ssh (OpenSSH 9.9+)
+  # when GUI apps bypass the Nix PATH; Linux only ships nixpkgs' OpenSSH 10.6+.
+  pqKexAlgorithms =
+    ["mlkem768x25519-sha256"]
+    ++ lib.optional (!isDarwin) "mlkem768nistp256-sha256"
+    ++ [
+      "sntrup761x25519-sha512"
+      "sntrup761x25519-sha512@openssh.com"
+    ];
+  hostKeyAlgorithms =
+    lib.optionals (!isDarwin) [
+      "ssh-mldsa44-ed25519"
+      "ssh-mldsa44-ed25519-cert"
+    ]
+    ++ [
+      "ssh-ed25519"
+      "ssh-ed25519-cert-v01@openssh.com"
+      "sk-ssh-ed25519@openssh.com"
+      "sk-ssh-ed25519-cert-v01@openssh.com"
+      "rsa-sha2-512"
+      "rsa-sha2-256"
+    ];
 in {
   options.ssh.onePasswordItem = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
@@ -27,11 +49,22 @@ in {
           "*" =
             {
               AddKeysToAgent = "yes";
+              Ciphers = "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com";
               Compression = false;
               ControlMaster = "auto";
               ControlPath = "~/.ssh/master-%r@%n:%p";
               ControlPersist = "10m";
               HashKnownHosts = true;
+              HostKeyAlgorithms = lib.concatStringsSep "," hostKeyAlgorithms;
+              # Prefer PQ hybrid KEX; keep Curve25519 only for appliances
+              # such as Flint's Dropbear.
+              KexAlgorithms = lib.concatStringsSep "," (pqKexAlgorithms
+                ++ [
+                  "curve25519-sha256"
+                  "curve25519-sha256@libssh.org"
+                ]);
+              MACs = "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com";
+              RequiredRSASize = 3072;
               ServerAliveCountMax = 3;
               ServerAliveInterval = 30;
               UserKnownHostsFile = "~/.ssh/known_hosts";
@@ -44,6 +77,7 @@ in {
           "github.com" = {
             HostName = lib.mkDefault "github.com";
             IdentityFile = lib.mkDefault "~/.ssh/id_ed25519";
+            KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
             User = lib.mkDefault "git";
           };
 
@@ -53,6 +87,7 @@ in {
           "adam adam.zekurio.me" = {
             HostName = "adam.zekurio.me";
             HostKeyAlias = "adam";
+            KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
             # Matches modules/hosts/adam/ssh.nix; HostKeyAlias keeps the
             # known-host entry free of the port.
             Port = 2200;

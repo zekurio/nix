@@ -105,6 +105,9 @@ in {
       };
       globalConfig = ''
         email ${acmeEmail}
+        # CNSA 2.0 minimum for transitional ECC leaf certificates; Go 1.27's
+        # TLS 1.3 stack negotiates X25519MLKEM768 for key exchange by default.
+        key_type p384
         # Every site's certificate comes from this DNS challenge. A
         # resolvers block nested under acme_dns is silently dropped, so the
         # resolvers need their own option.
@@ -131,7 +134,13 @@ in {
             }
           '';
           extraConfig = ''
+            # TLS 1.2 has no post-quantum key exchange; drop it so peers
+            # cannot be downgraded off TLS 1.3 + X25519MLKEM768.
+            tls {
+              protocols tls1.3
+            }
             header {
+              Strict-Transport-Security "max-age=31536000"
               X-Robots-Tag "noindex, nofollow"
             }
             # Caddy has no global encode, so every site gets it here. Its

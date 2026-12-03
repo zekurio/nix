@@ -423,7 +423,12 @@ in {
             "server string" = config.networking.hostName;
             "workgroup" = "WORKGROUP";
             "map to guest" = "Never";
-            "server min protocol" = "SMB3_00";
+            # Require SMB 3.1.1 with pre-auth integrity, signing, and
+            # encryption, preferring AES-256-GCM over AES-128.
+            "server min protocol" = "SMB3_11";
+            "server signing" = "mandatory";
+            "server smb encrypt" = "required";
+            "server smb3 encryption algorithms" = "AES-256-GCM AES-256-CCM AES-128-GCM AES-128-CCM";
             "vfs objects" = "catia fruit streams_xattr";
             "fruit:metadata" = "stream";
             "fruit:model" = "MacSamba";

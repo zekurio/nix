@@ -176,6 +176,23 @@ sops secrets/adam.yaml
 
 Keep plaintext out of `secrets/`. Age recipients live in `.sops.yaml`.
 
+To rotate `adam`'s age key to a post-quantum hybrid key (`age1pq1...`,
+ML-KEM-768 + X25519), back up the old key in 1Password first, then:
+
+```bash
+umask 077
+age-keygen -pq -o /tmp/adam-pq.key
+# Add the printed age1pq1... recipient to .sops.yaml alongside the old key,
+# re-encrypt, and deploy the new key before dropping the old recipient:
+sops updatekeys secrets/adam.yaml
+ssh adam 'sudo install -Dm600 -o root -g root /dev/stdin /var/lib/sops-nix/key.txt' < /tmp/adam-pq.key
+cat /tmp/adam-pq.key >> ~/.config/sops/age/keys.txt
+rm -f /tmp/adam-pq.key
+```
+
+Once `adam` rebuilds and decrypts with the new key, remove the old `age1...`
+recipient from `.sops.yaml` and run `sops updatekeys secrets/adam.yaml` again.
+
 ## Upgrade adam's PostgreSQL
 
 `modules/hosts/adam/postgresql.nix` pins the major version. A bump moves the
