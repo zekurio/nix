@@ -38,12 +38,15 @@
   ];
 
   # Tools agents reach for first; without them they fail and retry via `nix run`.
-  tools = [
-    pkgs.fd
-    pkgs.file
-    pkgs.python3
-    pkgs.sqlite
-  ];
+  tools =
+    [
+      pkgs.fd
+      pkgs.file
+      pkgs.python3
+      pkgs.sqlite
+    ]
+    ++ lib.optional cfg.browser.headless llmAgents.agent-browser
+    ++ lib.optional cfg.browser.personal llmAgents.opencode-browse;
 in {
   options.agents = {
     desktop = lib.mkEnableOption "the T3 Code desktop app";

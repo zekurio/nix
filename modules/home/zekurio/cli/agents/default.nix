@@ -4,11 +4,23 @@
   lib,
   ...
 }: let
-  instructions = ''
-    This machine is managed with Nix. When a command is missing, use
-    `nix run nixpkgs#<pkg> -- <args>` or `nix shell nixpkgs#<pkg> -c <cmd>`.
-    In a project with a `flake.nix`, `nix develop -c <cmd>` provides its toolchain.
-  '';
+  instructions = lib.concatStringsSep "\n" (
+    [
+      ''
+        This machine is managed with Nix. When a command is missing, use
+        `nix run nixpkgs#<pkg> -- <args>` or `nix shell nixpkgs#<pkg> -c <cmd>`.
+        In a project with a `flake.nix`, `nix develop -c <cmd>` provides its toolchain.
+      ''
+    ]
+    ++ lib.optional config.agents.browser.headless ''
+      For headless web testing, screenshots, and scraping, use `agent-browser`
+      (run `agent-browser skills get core` before first use).
+    ''
+    ++ lib.optional config.agents.browser.personal ''
+      For tasks that need the user's logged-in Helium browser or open tabs, use
+      the `browse` MCP server instead of `agent-browser`.
+    ''
+  );
 
   # opencode reads skills from ~/.agents/skills, and Antigravity reads
   # ~/.gemini/config/skills; agent-stuff links both. Claude Code only reads

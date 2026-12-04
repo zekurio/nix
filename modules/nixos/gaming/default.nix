@@ -49,7 +49,10 @@ in {
         extraPackages = [pkgs.mangohud];
         # Chaotic's package has its own steamcompattool output with a real
         # (not symlinked) compatibilitytool.vdf, which current Steam needs.
-        extraCompatPackages = [protonCachyos];
+        extraCompatPackages = [
+          protonCachyos
+          pkgs.proton-ge-bin
+        ];
         protontricks.enable = true;
       };
       gamemode.enable = true;
