@@ -45,8 +45,7 @@
       pkgs.python3
       pkgs.sqlite
     ]
-    ++ lib.optional cfg.browser.headless llmAgents.agent-browser
-    ++ lib.optional cfg.browser.personal llmAgents.opencode-browse;
+    ++ lib.optional cfg.browser.enable llmAgents.opencode-browse;
 in {
   options.agents = {
     desktop = lib.mkEnableOption "the T3 Code desktop app";

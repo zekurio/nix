@@ -30,41 +30,23 @@
     args = ["mcp"];
   };
 in {
-  options.agents.browser = {
-    headless =
-      lib.mkEnableOption "agent-browser for headless web testing"
-      // {
-        default = true;
-      };
-
-    personal =
-      lib.mkEnableOption "opencode-browse MCP for driving the logged-in Helium browser"
-      // {
-        default = config.agents.desktop || isDarwin;
-      };
-  };
-
-  config = {
-    # Shorten the default 1h daemon idle timeout so headless Chromium processes
-    # do not sit in adam's 8G T3 Code cgroup long after a check finishes.
-    home.file.".agent-browser/config.json" = lib.mkIf cfg.headless {
-      source = (pkgs.formats.json {}).generate "agent-browser-config.json" {
-        idleTimeout = "15m";
-      };
+  options.agents.browser.enable =
+    lib.mkEnableOption "opencode-browse MCP for driving the logged-in Helium browser"
+    // {
+      default = config.agents.desktop || isDarwin;
     };
 
-    home.activation.browseMcp = lib.mkIf cfg.personal (
-      lib.hm.dag.entryAfter ["writeBoundary" "opencodeSettings"] ''
-        run ${mergeJson} \
-          --file ${lib.escapeShellArg "${config.home.homeDirectory}/.claude.json"} \
-          --settings ${lib.escapeShellArg (builtins.toJSON claudeMcp)}
-        run ${mergeJson} \
-          --file ${lib.escapeShellArg "${config.xdg.configHome}/opencode/opencode.json"} \
-          --settings ${lib.escapeShellArg (builtins.toJSON opencodeMcp)}
-        run ${mergeJson} \
-          --file ${lib.escapeShellArg "${config.home.homeDirectory}/.gemini/config/mcp_config.json"} \
-          --settings ${lib.escapeShellArg (builtins.toJSON agyMcp)}
-      ''
-    );
+  config = lib.mkIf cfg.enable {
+    home.activation.browseMcp = lib.hm.dag.entryAfter ["writeBoundary" "opencodeSettings"] ''
+      run ${mergeJson} \
+        --file ${lib.escapeShellArg "${config.home.homeDirectory}/.claude.json"} \
+        --settings ${lib.escapeShellArg (builtins.toJSON claudeMcp)}
+      run ${mergeJson} \
+        --file ${lib.escapeShellArg "${config.xdg.configHome}/opencode/opencode.json"} \
+        --settings ${lib.escapeShellArg (builtins.toJSON opencodeMcp)}
+      run ${mergeJson} \
+        --file ${lib.escapeShellArg "${config.home.homeDirectory}/.gemini/config/mcp_config.json"} \
+        --settings ${lib.escapeShellArg (builtins.toJSON agyMcp)}
+    '';
   };
 }

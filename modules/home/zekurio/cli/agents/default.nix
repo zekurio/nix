@@ -12,13 +12,9 @@
         In a project with a `flake.nix`, `nix develop -c <cmd>` provides its toolchain.
       ''
     ]
-    ++ lib.optional config.agents.browser.headless ''
-      For headless web testing, screenshots, and scraping, use `agent-browser`
-      (run `agent-browser skills get core` before first use).
-    ''
-    ++ lib.optional config.agents.browser.personal ''
+    ++ lib.optional config.agents.browser.enable ''
       For tasks that need the user's logged-in Helium browser or open tabs, use
-      the `browse` MCP server instead of `agent-browser`.
+      the `browse` MCP server.
     ''
   );
 
