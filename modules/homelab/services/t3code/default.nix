@@ -43,6 +43,8 @@ in {
         Restart = "on-failure";
         RestartSec = 5;
         UMask = "0077";
+        # Gives every agent the server spawns the same OpenCode key.
+        EnvironmentFile = config.sops.templates."t3code.env".path;
         # Everything the agents spawn lands in this cgroup, so a runaway
         # workload cannot fill RAM and swap until the host hangs. There is no
         # MemoryHigh: above it the kernel puts every task in the cgroup to
@@ -57,6 +59,17 @@ in {
         ManagedOOMMemoryPressure = "kill";
       };
     };
+
+    sops.templates."t3code.env" = {
+      content = ''
+        OPENCODE_API_KEY=${config.sops.placeholder.opencode_api_key}
+      '';
+      owner = user;
+      mode = "0400";
+      restartUnits = ["t3code.service"];
+    };
+
+    sops.secrets.opencode_api_key = {};
 
     # Tailscale Serve publishes the server at
     # https://adam.<tailnet>.ts.net:8443 with a tailnet certificate. Root sets

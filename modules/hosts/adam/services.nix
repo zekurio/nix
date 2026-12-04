@@ -11,7 +11,7 @@
         # #support in the single community.
         channels = ["1564016936159805440"];
         allowedUsers = ["1563624022032252928"];
-        triageModel = "openrouter/~typesafe/jev-latest";
+        triageModel = "opencode/jev-1.13";
       };
     };
     blitzcrank-mcp.enable = true;

@@ -39,7 +39,7 @@ in {
     };
     triageModel = lib.mkOption {
       type = lib.types.nonEmptyStr;
-      example = "openrouter/~typesafe/jev-latest";
+      example = "opencode/jev-1.13";
       description = "Classifier model as provider/model; chat models are not supported.";
     };
   };
