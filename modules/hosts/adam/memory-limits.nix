@@ -196,6 +196,14 @@ in {
       };
     };
 
+    # OCR runs tesseract in-process during uploads.
+    papra = when "papra" {
+      serviceConfig = {
+        MemoryHigh = "512M";
+        MemoryMax = "1G";
+      };
+    };
+
     orianna = when "orianna" {
       serviceConfig = {
         MemoryHigh = "256M";

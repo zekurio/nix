@@ -30,7 +30,7 @@
       config.boot.zfs.package
     ];
     text = ''
-      # On the 8 TB mirror, these caps leave about 240 GiB available beyond
+      # On the 8 TB mirror, these caps leave about 220 GiB available beyond
       # ZFS's internal reserve even when every dataset reaches its quota.
       # tank/shares already includes its child datasets.
       # Every dataset inherits atime and compression from the pool root.
@@ -54,6 +54,13 @@
         # user. Keep the parent dataset root-only.
         mkdir -p /tank/fluxer/seaweedfs
         chmod 0700 /tank/fluxer
+      ''}
+      ${lib.optionalString config.services.homelab.papra.enable ''
+        ${ensureDataset "tank/papra" "20G"}
+        # The dataset root mounts as root:root 0755, shadowing Papra's
+        # tmpfiles rule (which races the mount).
+        chown ${lib.escapeShellArg "${config.services.papra.user}:${config.services.papra.group}"} /tank/papra
+        chmod 0700 /tank/papra
       ''}
       ${ensureDataset "tank/alloy" "20G"}
       zfs set recordsize=1M tank/alloy
@@ -103,6 +110,9 @@ in {
       "tank/fluxer" = lib.mkIf config.services.homelab.fluxer.enable {
         useTemplate = ["precious"];
       };
+      "tank/papra" = lib.mkIf config.services.homelab.papra.enable {
+        useTemplate = ["precious"];
+      };
       "tank/shares" = {
         useTemplate = ["precious"];
         # Cover current and future per-user share datasets.
@@ -141,6 +151,13 @@ in {
   };
 
   systemd.services.fluxer-seaweedfs = lib.mkIf config.services.homelab.fluxer.enable {
+    requires = ["tank-datasets.service"];
+    after = ["tank-datasets.service"];
+  };
+
+  # Papra's unit lists the documents directory in ReadWritePaths, so it
+  # fails to start until the dataset exists.
+  systemd.services.papra = lib.mkIf config.services.homelab.papra.enable {
     requires = ["tank-datasets.service"];
     after = ["tank-datasets.service"];
   };

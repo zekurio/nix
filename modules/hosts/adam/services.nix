@@ -21,6 +21,7 @@
     immich.enable = true;
     matinee.enable = true;
     orianna.enable = true;
+    papra.enable = true;
     pocket-id.enable = true;
     prowlarr.enable = true;
     radarr.enable = true;

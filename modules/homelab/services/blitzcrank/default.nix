@@ -28,7 +28,7 @@ in {
     services.blitzcrank = {
       enable = true;
       inherit package port;
-      model = "anthropic/claude-fable-5-2:medium";
+      model = "anthropic/claude-opus-5-5:high";
       # Required by every gateway; it names Fluxer threads.
       helperModel = "anthropic/claude-haiku-5-5:medium";
       # Reviews every write that can remove or change media before it runs.
