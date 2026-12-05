@@ -399,11 +399,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796488412,
-        "narHash": "sha256-6udiCNkPBZRrpPK+xXN2a6m0/eacCo/+nJE+pycDsgU=",
+        "lastModified": 1796502913,
+        "narHash": "sha256-5Sk/pRXYvDTx7ByZE2jbFZhY2JEbxE0S6z0YuG48cvs=",
         "owner": "zekurio",
         "repo": "matinee",
-        "rev": "0a3fa26bc3877bb6461acbdec73c6d241c7fc75f",
+        "rev": "553be3d66767484af0f3d848c9d96ab5cabf975e",
         "type": "github"
       },
       "original": {
