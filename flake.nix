@@ -202,8 +202,6 @@
             ${./modules/homelab/services/aurral}/test_aurral_provision.bb \
             ${./modules/hosts/lilith/hdr}/hdr_mode.bb \
             ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb \
-            ${./modules/hosts/lilith/xmrig}/xmrig.bb \
-            ${./modules/hosts/lilith/xmrig}/test_xmrig.bb \
             ${./modules/hosts/lilith/dux-theme}/feishin_shade.bb \
             ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb \
             ${./modules/hosts/lilith}/greeter_cache.bb \
@@ -214,7 +212,6 @@
           bb -cp ${./modules/nixos/healthchecks} -f ${./modules/nixos/healthchecks}/test_hc.bb
           bb -cp ${./modules/homelab/services/aurral} -f ${./modules/homelab/services/aurral}/test_aurral_provision.bb
           bb -cp ${./modules/hosts/lilith/hdr} -f ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb
-          bb -cp ${./modules/hosts/lilith/xmrig} -f ${./modules/hosts/lilith/xmrig}/test_xmrig.bb
           bb -cp ${./modules/hosts/lilith/dux-theme} -f ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
           bb -cp ${./modules/hosts/lilith} -f ${./modules/hosts/lilith}/test_greeter_cache.bb
           touch $out

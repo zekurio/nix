@@ -30,8 +30,9 @@
   } (builtins.readFile ./hdr_mode.bb);
 
   duxPlugin = pkgs.callPackage ./_dux-plugin.nix {
-    # Through the system profile, as in xmrig/default.nix: the shell keeps
-    # this path until it restarts.
+    # Named through the system profile: the shell reads Config.js once and
+    # keeps this path until it restarts, so a switch replaces the target in
+    # place.
     settings.command = "/run/current-system/sw/bin/hdr-mode";
   };
 in {
