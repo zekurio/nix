@@ -283,11 +283,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796270059,
-        "narHash": "sha256-3CtK92/An/1SGGQ5knvl41I2lXHVXSb/KVlcZfLJrSE=",
+        "lastModified": 1796504485,
+        "narHash": "sha256-UWqSXDOofPLppF5GhM7xxxbNEwbZAdTkYXFdYTQAVKM=",
         "owner": "zekurio",
         "repo": "fluxer-nix",
-        "rev": "5df32323ebc1cc03987806f285ad514a8d42f8ae",
+        "rev": "14d42079c2185e3fb179356686d0b273840cd1f0",
         "type": "github"
       },
       "original": {
@@ -399,11 +399,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796502913,
-        "narHash": "sha256-5Sk/pRXYvDTx7ByZE2jbFZhY2JEbxE0S6z0YuG48cvs=",
+        "lastModified": 1796511437,
+        "narHash": "sha256-nMPu2/X88xqsla8UDOyTQxdWRemHan1TAO1QYDdyUaY=",
         "owner": "zekurio",
         "repo": "matinee",
-        "rev": "553be3d66767484af0f3d848c9d96ab5cabf975e",
+        "rev": "4993abc76c3dbd0f8c54843905f512f76aa30b14",
         "type": "github"
       },
       "original": {
