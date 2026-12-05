@@ -87,11 +87,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795908096,
-        "narHash": "sha256-fXVDKOryJ4MfE/GL1X0UTkMBp+sSOtlMQQvS7hHpfrE=",
+        "lastModified": 1796409077,
+        "narHash": "sha256-KHETco7btp3HlHoW9XhWHQrmYHeMJBmV+nxqpDTt1ck=",
         "owner": "zekurio",
         "repo": "blitzcrank",
-        "rev": "cdde86303f60c25f9d93bbd7e126cec2673c4bd9",
+        "rev": "ac5e4cc7fb66279b7b5f79d86a387756067e0955",
         "type": "github"
       },
       "original": {
@@ -153,11 +153,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796350491,
-        "narHash": "sha256-QPI0gYQ2nfHwLnHi52YsxKhdioaLMA1uHFtBHqKR0gc=",
+        "lastModified": 1796404688,
+        "narHash": "sha256-HzueyTaQ1wWoeB2qxEHc+RpfRRnBQchpFHZpGPBdyrE=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "3acdd6f1541825bc7aa5188231eb92d1e2ec6d11",
+        "rev": "6d43764afc3f20a4791857efaf106da62294173d",
         "type": "github"
       },
       "original": {
@@ -345,11 +345,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
         "type": "github"
       },
       "original": {
@@ -381,11 +381,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1796329380,
-        "narHash": "sha256-1EucZyuO+EhI1OxoDvDJxL9dv7p+XvJdpcUV91kf5D8=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "6a857f7c6d24407ac519eb96cbce9e198db4894b",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       },
       "original": {
@@ -399,11 +399,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796341255,
-        "narHash": "sha256-ggF+aJzEBBs6irOtpQzMdTfMuy/mQu2vE678cA5RmGs=",
+        "lastModified": 1796428424,
+        "narHash": "sha256-+EAOz7BNCWzvpXxNGk4g/Zo+NmVMDg328V8ffrPGFDM=",
         "owner": "zekurio",
         "repo": "matinee",
-        "rev": "92aa8a49695cd2953568225a0e25501068dd4184",
+        "rev": "f9b69096476316d4e3191cabc704e0e151b0df48",
         "type": "github"
       },
       "original": {
