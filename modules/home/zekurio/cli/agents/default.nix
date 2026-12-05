@@ -16,6 +16,10 @@
       For tasks that need the user's logged-in Helium browser or open tabs, use
       the `browse` MCP server.
     ''
+    ++ lib.optional config.agents.onePassword.enable ''
+      For managing 1Password Developer Environments or mounting `.env` files
+      from 1Password, use the `1password` MCP server.
+    ''
   );
 
   # opencode reads skills from ~/.agents/skills, and Antigravity reads

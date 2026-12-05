@@ -1,9 +1,38 @@
-let
+{
+  config,
+  lib,
+  options,
+  ...
+}: let
   username = "zekurio";
+
+  # 1Password's desktop IPC relay verifies connecting MCP peers via SO_PEERCRED
+  # and requires effective GID = `onepassword-mcp` with GID >= 1000. Upstream
+  # nixpkgs does not wrap share/1password/1password-mcp yet (NixOS/nixpkgs#565408).
+  upstreamHasMcp =
+    (options.programs._1password-gui ? mcpServer)
+    || (config.ids.gids ? onepassword-mcp);
 in {
+  programs._1password.enable = true;
+
   programs._1password-gui = {
     enable = true;
     polkitPolicyOwners = [username];
+  };
+
+  # Matches NixOS/nixpkgs#565408 (next after onepassword=31001 and
+  # onepassword-cli=31002).
+  users.groups.onepassword-mcp.gid =
+    lib.warnIf upstreamHasMcp
+    "modules/hosts/lilith/1password.nix: nixpkgs now manages the onepassword-mcp group and 1password-mcp wrapper; drop this workaround."
+    31003;
+
+  security.wrappers."1password-mcp" = {
+    source = "${config.programs._1password-gui.package}/share/1password/1password-mcp";
+    owner = "root";
+    group = "onepassword-mcp";
+    setuid = false;
+    setgid = true;
   };
 
   # Permit 1Password's browser integration to connect to Helium.
