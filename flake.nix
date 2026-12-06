@@ -203,9 +203,7 @@
             ${./modules/hosts/lilith/hdr}/hdr_mode.bb \
             ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb \
             ${./modules/hosts/lilith/dux-theme}/feishin_shade.bb \
-            ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb \
-            ${./modules/hosts/lilith}/greeter_cache.bb \
-            ${./modules/hosts/lilith}/test_greeter_cache.bb
+            ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
 
           bb -cp ${./modules/home/zekurio/cli/agents} -f ${./modules/home/zekurio/cli/agents}/test_merge_json.bb
           bb -cp ${./modules/nixos/notify} -f ${./modules/nixos/notify}/test_disk_digest.bb
@@ -213,7 +211,6 @@
           bb -cp ${./modules/homelab/services/aurral} -f ${./modules/homelab/services/aurral}/test_aurral_provision.bb
           bb -cp ${./modules/hosts/lilith/hdr} -f ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb
           bb -cp ${./modules/hosts/lilith/dux-theme} -f ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
-          bb -cp ${./modules/hosts/lilith} -f ${./modules/hosts/lilith}/test_greeter_cache.bb
           touch $out
         '';
     };

@@ -4,24 +4,12 @@
   pkgs,
   ...
 }: let
-  mediaShare = config.services.homelab.mediaShare;
   ensureDataset = name: quota: ''
     if ! zfs list -H -o name ${lib.escapeShellArg name} >/dev/null 2>&1; then
       zfs create -p ${lib.escapeShellArg name}
     fi
     zfs set quota=${lib.escapeShellArg quota} ${lib.escapeShellArg name}
   '';
-  ensureUserShareDatasets = lib.concatStringsSep "\n" (lib.mapAttrsToList (_: share: ''
-      ${ensureDataset share.dataset share.quota}
-      mkdir -p ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
-
-      # The dataset root mounts as root:root 0755, shadowing the tmpfiles rule
-      # (which races the mount). Own it here, after the mount already exists.
-      chown ${lib.escapeShellArg "${share.owner}:${share.group}"} \
-        ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
-      chmod 0700 ${lib.escapeShellArg share.path} ${lib.escapeShellArg share.libraryPath}
-    '')
-    mediaShare.userShares);
 
   ensureDatasetsScript = pkgs.writeShellApplication {
     name = "tank-datasets";
@@ -30,9 +18,8 @@
       config.boot.zfs.package
     ];
     text = ''
-      # On the 8 TB mirror, these caps leave about 220 GiB available beyond
+      # On the 8 TB mirror, these caps leave about 250 GiB available beyond
       # ZFS's internal reserve even when every dataset reaches its quota.
-      # tank/shares already includes its child datasets.
       # Every dataset inherits atime and compression from the pool root.
       zfs set atime=off compression=zstd tank
       ${ensureDataset "tank/media" "6700G"}
@@ -62,10 +49,19 @@
         chown ${lib.escapeShellArg "${config.services.papra.user}:${config.services.papra.group}"} /tank/papra
         chmod 0700 /tank/papra
       ''}
+      ${lib.optionalString config.services.homelab.syncthing.enable ''
+        ${ensureDataset "tank/syncthing" "20G"}
+        # The dataset root mounts as root:root 0755; own it and the synced
+        # folders after the mount exists.
+        install -d -m 0700 \
+          -o ${lib.escapeShellArg config.services.syncthing.user} \
+          -g ${lib.escapeShellArg config.services.syncthing.group} \
+          ${lib.escapeShellArg config.services.homelab.syncthing.dataDir} \
+          ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/wallpapers"} \
+          ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/avatars"}
+      ''}
       ${ensureDataset "tank/alloy" "20G"}
       zfs set recordsize=1M tank/alloy
-      ${ensureDataset "tank/shares" "50G"}
-      ${ensureUserShareDatasets}
     '';
   };
 in {
@@ -113,10 +109,8 @@ in {
       "tank/papra" = lib.mkIf config.services.homelab.papra.enable {
         useTemplate = ["precious"];
       };
-      "tank/shares" = {
+      "tank/syncthing" = lib.mkIf config.services.homelab.syncthing.enable {
         useTemplate = ["precious"];
-        # Cover current and future per-user share datasets.
-        recursive = true;
       };
       # A week of dailies, so deleted clips give their space back to the
       # 20G quota within a week.
@@ -138,9 +132,6 @@ in {
   systemd.services.tank-datasets = {
     description = "Ensure tank ZFS datasets and quotas";
     wantedBy = ["multi-user.target"];
-    before = [
-      "mediaShare-user-library-acl.service"
-    ];
     after = ["zfs-import.target"];
     inherit (config.modules.notify) onFailure;
     serviceConfig = {
@@ -162,17 +153,13 @@ in {
     after = ["tank-datasets.service"];
   };
 
-  # Dataset reconciliation reapplies the private 0700 modes, which collapses
-  # the named Immich ACL mask. Re-run the ACL service after every dataset-unit
-  # restart, including those caused by nixos-rebuild.
-  systemd.services.mediaShare-user-library-acl.partOf = ["tank-datasets.service"];
-  systemd.services.mediaShare-user-library-acl.requires = ["tank-datasets.service"];
-  systemd.services.mediaShare-user-library-acl.after = ["tank-datasets.service"];
+  systemd.services.immich-server = lib.mkIf config.services.homelab.immich.enable {
+    requires = ["tank-datasets.service"];
+    after = ["tank-datasets.service"];
+  };
 
-  # Immich must only scan after the library permissions have been restored.
-  systemd.services.immich-server.partOf = ["tank-datasets.service"];
-  systemd.services.immich-server.requires = ["mediaShare-user-library-acl.service"];
-  systemd.services.immich-server.after = ["mediaShare-user-library-acl.service"];
-  systemd.services.samba-smbd.requires = ["tank-datasets.service"];
-  systemd.services.samba-smbd.after = ["tank-datasets.service"];
+  systemd.services.syncthing = lib.mkIf config.services.homelab.syncthing.enable {
+    requires = ["tank-datasets.service"];
+    after = ["tank-datasets.service"];
+  };
 }

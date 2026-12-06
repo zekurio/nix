@@ -211,6 +211,15 @@ in {
       };
     };
 
+    syncthing = when "syncthing" {
+      serviceConfig = {
+        MemoryHigh = "256M";
+        MemoryMax = "512M";
+        Nice = 5;
+        IOWeight = 50;
+      };
+    };
+
     # Keep agent builds below interactive media and ingress when contending.
     t3code = when "t3code" {
       serviceConfig = {

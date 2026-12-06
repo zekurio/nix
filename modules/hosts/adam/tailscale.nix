@@ -9,8 +9,4 @@
     ];
     openFirewall = true;
   };
-
-  networking.firewall.interfaces.tailscale0 = {
-    allowedTCPPorts = [2049];
-  };
 }

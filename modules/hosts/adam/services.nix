@@ -20,6 +20,7 @@
     fluxer.enable = true;
     immich.enable = true;
     matinee.enable = true;
+    mediaShare.enable = true;
     orianna.enable = true;
     papra.enable = true;
     pocket-id.enable = true;
@@ -28,6 +29,7 @@
     sabnzbd.enable = true;
     slskd.enable = true;
     sonarr.enable = true;
+    syncthing.enable = true;
     t3code.enable = true;
   };
 }

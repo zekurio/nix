@@ -53,8 +53,7 @@ in {
       reverseProxy = "127.0.0.1:${toString port}";
     };
 
-    # External photo libraries are granted read-only via POSIX ACLs in
-    # mediaShare-user-library-acl; keep immich out of the writable share group.
+    # Hardware transcoding via /dev/dri/renderD128.
     users.users.immich.extraGroups = [
       "video"
       "render"
