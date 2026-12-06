@@ -14,10 +14,11 @@ in {
     settings.options.urAccepted = -1;
   };
 
+  # lilith uses de_AT.UTF-8, where XDG_PICTURES_DIR is ~/Bilder.
   systemd.tmpfiles.rules = [
-    "d ${home}/Pictures 0755 zekurio zekurio -"
-    "d ${home}/Pictures/Wallpapers 0755 zekurio zekurio -"
-    "d ${home}/Pictures/Avatars 0755 zekurio zekurio -"
+    "d ${home}/Bilder 0755 zekurio zekurio -"
+    "d ${home}/Bilder/Wallpapers 0755 zekurio zekurio -"
+    "d ${home}/Bilder/Avatars 0755 zekurio zekurio -"
     "d ${home}/.local/state/syncthing 0700 zekurio zekurio -"
   ];
 }
