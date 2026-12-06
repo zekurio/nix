@@ -12,6 +12,8 @@
   upstreamHasMcp =
     (options.programs._1password-gui ? mcpServer)
     || (config.ids.gids ? onepassword-mcp);
+
+  onePasswordExe = lib.getExe config.programs._1password-gui.package;
 in {
   programs._1password.enable = true;
 
@@ -55,6 +57,27 @@ in {
       source =
         config.lib.file.mkOutOfStoreSymlink
         "${config.home.homeDirectory}/.config/chromium/NativeMessagingHosts/com.1password.1password.json";
+    };
+
+    # Hyprland starts graphical-session.target, not xdg-desktop-autostart.target,
+    # so 1Password's own autostart toggle never fires. Ordering after dms.service
+    # ensures the tray host is up before --silent docks into it, and running as
+    # a Home Manager unit keeps the session PATH for xdg-open and Ghostty.
+    systemd.user.services."1password" = {
+      Unit = {
+        Description = "1Password";
+        After = [
+          "graphical-session.target"
+          "dms.service"
+        ];
+        PartOf = ["graphical-session.target"];
+      };
+      Service = {
+        ExecStart = "${onePasswordExe} --silent";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+      Install.WantedBy = ["graphical-session.target"];
     };
   };
 }
