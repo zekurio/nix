@@ -1,11 +1,12 @@
 {
-  # Mark Steam and Gamescope windows as game content so monitors.nix's vrr = 3
-  # turns VRR on only for fullscreen games, not the desktop. Also enable
-  # render_unfocused so winewayland games keep getting frame callbacks on hidden
-  # workspaces instead of blocking FIFO present and crashing or timing out.
+  # Mark Steam, Gamescope, UMU (Heroic/Faugus) and Wine Wayland (*.exe)
+  # windows as game content so monitors.nix's vrr = 3 and direct_scanout = 2
+  # apply only to fullscreen games. Also keep render_unfocused on at 60 FPS so
+  # Wine Wayland games do not stall or freeze on hidden workspaces.
   modules.hyprland.extraConfig = ''
+    hl.config({ misc = { render_unfocused_fps = 60 } })
     hl.window_rule({
-      match = { class = [[^(steam_app_.*|gamescope)$]] },
+      match = { class = [[^(steam_app_.*|gamescope|umu-.*|.*\.[eE][xX][eE])$]] },
       content = "game",
       render_unfocused = true,
     })

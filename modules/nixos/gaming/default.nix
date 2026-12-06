@@ -38,6 +38,10 @@ in {
         protontricks.enable = true;
       };
       gamemode.enable = true;
+      gamescope = {
+        enable = true;
+        capSysNice = true;
+      };
     };
 
     environment.systemPackages = [
@@ -54,11 +58,23 @@ in {
         enable = true;
         enableSessionWide = false;
         settings = {
+          cpu_mhz = true;
+          cpu_power = true;
+          cpu_temp = true;
           frametime = true;
+          gamemode = true;
           gpu_core_clock = true;
+          gpu_fan = true;
+          gpu_junction_temp = true;
           gpu_mem_clock = true;
+          gpu_mem_temp = true;
+          gpu_power = true;
+          gpu_temp = true;
+          gpu_voltage = true;
           ram = true;
+          throttling_status = true;
           vram = true;
+          winesync = true;
         };
       };
     };
