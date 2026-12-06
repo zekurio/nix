@@ -8,7 +8,7 @@
     ];
 
     loader = {
-      timeout = 5;
+      timeout = 2;
       efi.canTouchEfiVariables = true;
       limine = {
         enable = true;

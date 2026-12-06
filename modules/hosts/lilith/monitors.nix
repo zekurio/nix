@@ -54,8 +54,10 @@ in {
   };
 
   # gamma22force also treats windows tagged sRGB as gamma 2.2, so a
-  # colour-managed app like Helium matches unmanaged ones.
+  # colour-managed app like Helium matches unmanaged ones. direct_scanout = 2
+  # lets fullscreen game-content windows bypass composition without affecting
+  # desktop windows.
   modules.hyprland.extraConfig = ''
-    hl.config({ render = { cm_sdr_eotf = "gamma22force" } })
+    hl.config({ render = { cm_sdr_eotf = "gamma22force", direct_scanout = 2 } })
   '';
 }

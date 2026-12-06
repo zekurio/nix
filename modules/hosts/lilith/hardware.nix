@@ -40,7 +40,10 @@ in {
   };
 
   hardware = {
-    cpu.amd.updateMicrocode = true;
+    cpu.amd = {
+      updateMicrocode = true;
+      ryzen-smu.enable = true;
+    };
     amdgpu.initrd.enable = true;
     graphics = {
       enable = true;
@@ -53,7 +56,8 @@ in {
   };
 
   # RADV and radeonsi from Mesa are the supported defaults for the RX 6800;
-  # AMDVLK, global RADV flags and overdrive masks are intentionally absent.
+  # AMDVLK and global RADV flags are intentionally absent. Overdrive is
+  # configured in lact.nix.
   services.fstrim.enable = true;
   services.fwupd.enable = true;
   # Both drives are NVMe; the kernel still picks mq-deadline, which only
@@ -61,7 +65,6 @@ in {
   services.udev.extraRules = ''
     ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
   '';
-  programs.coolercontrol.enable = true;
 
   environment.systemPackages = with pkgs; [
     clinfo
@@ -70,6 +73,7 @@ in {
     mesa-demos
     pciutils
     radeontop
+    ryzen-monitor-ng
     sbctl
     usbutils
     vulkan-tools
