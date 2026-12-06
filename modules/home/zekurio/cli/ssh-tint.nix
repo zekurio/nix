@@ -75,44 +75,42 @@
   };
 in {
   # Ghostty only. On kitty the tint clashes with the colours Dux generates.
-  programs.fish = lib.mkIf config.programs.ghostty.enable {
-    functions.ssh = {
-      wraps = "ssh";
-      description = "Tint the terminal background for each SSH connection";
-      body = ''
-        if not status is-interactive; or test "$TERM_PROGRAM" != ghostty; or set -q TMUX; or not isatty stdin; or not isatty stdout
-          command ssh $argv
-          return $status
-        end
+  programs.nushell.extraConfig = lib.mkIf config.programs.ghostty.enable ''
+    def --env --wrapped ssh [...args] {
+      let skip_flags = ["-O", "-G", "-V", "-f"]
+      if (
+        (not $nu.is-interactive)
+        or (($env.TERM_PROGRAM? | default "") != "ghostty")
+        or ("TMUX" in $env)
+        or (not (is-terminal --stdin))
+        or (not (is-terminal --stdout))
+        or ($args | any {|a| $a in $skip_flags })
+      ) {
+        ^ssh ...$args
+        return
+      }
 
-        # Skip tinting on control-socket, config-dump, version, or background flags.
-        for flag in -O -G -V -f
-          if contains -- $flag $argv
-            command ssh $argv
-            return $status
-          end
-        end
+      $env.__ssh_tinted = "1"
+      let bg = (^${lib.getExe background} | str trim)
+      with-env { SSH_TINT_BACKGROUND: $bg } {
+        try {
+          # Multiplexed sessions skip LocalCommand, so disable sharing for tint.
+          ^ssh -S none -o PermitLocalCommand=yes -o 'LocalCommand=${lib.getExe sshTint} %C' ...$args
+        } catch {}
+      }
+      try { "\u{1b}]111\u{7}" | save --raw --append /dev/tty }
+      hide-env -i __ssh_tinted
+    }
 
-        set -g __ssh_tinted 1
-        set -lx SSH_TINT_BACKGROUND (${lib.getExe background})
-        # Multiplexed sessions skip LocalCommand, so disable sharing for tint.
-        command ssh -S none \
-          -o PermitLocalCommand=yes \
-          -o 'LocalCommand=${lib.getExe sshTint} %C' $argv
-        set -l ssh_status $status
-        printf '\e]111\a' > /dev/tty 2> /dev/null
-        set -e __ssh_tinted
-        return $ssh_status
-      '';
-    };
-    interactiveShellInit = ''
-      # Fish can abort the wrapper on Ctrl-C. Restore at the next prompt too.
-      function __ssh_tint_reset --on-event fish_prompt
-        if set -q __ssh_tinted
-          printf '\e]111\a' > /dev/tty 2> /dev/null
-          set -e __ssh_tinted
-        end
-      end
-    '';
-  };
+    # Nushell can abort the wrapper on Ctrl-C. Restore at the next prompt too.
+    $env.config.hooks.pre_prompt = (
+      $env.config.hooks.pre_prompt
+      | append {
+          if ("__ssh_tinted" in $env) {
+            try { "\u{1b}]111\u{7}" | save --raw --append /dev/tty }
+            hide-env -i __ssh_tinted
+          }
+        }
+    )
+  '';
 }

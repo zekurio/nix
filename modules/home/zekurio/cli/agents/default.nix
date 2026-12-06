@@ -7,9 +7,16 @@
   instructions = lib.concatStringsSep "\n" (
     [
       ''
-        This machine is managed with Nix. When a command is missing, use
-        `nix run nixpkgs#<pkg> -- <args>` or `nix shell nixpkgs#<pkg> -c <cmd>`.
-        In a project with a `flake.nix`, `nix develop -c <cmd>` provides its toolchain.
+        This machine is managed with Nix. Common tools are already on PATH
+        (`fd`, `file`, `gh`, `jq`, `magick`, `python3`, `rg`, `sqlite3`,
+        `unzip`, `yq`); check before wrapping them in `nix run`. When a
+        command is missing, use `nix run nixpkgs#<pkg> -- <args>` or
+        `nix shell nixpkgs#<pkg> -c <cmd>`. In a project with a `flake.nix`,
+        `nix develop -c <cmd>` provides its toolchain.
+
+        The login shell is `bash`, so scripts and non-interactive `ssh`
+        commands run POSIX bash by default. Interactive human terminals use
+        Nushell (`nu`), and `bash` is always available if needed.
       ''
     ]
     ++ lib.optional config.agents.browser.enable ''

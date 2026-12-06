@@ -17,5 +17,10 @@
         theme_background = false;
       };
     };
+
+    tealdeer = {
+      enable = true;
+      settings.updates.auto_update = true;
+    };
   };
 }

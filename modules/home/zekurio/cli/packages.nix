@@ -2,13 +2,13 @@
   home.packages = with pkgs; [
     age
     devenv
+    duf
+    dust
     envsubst
     gh
-    jq
     nil
     nixd
     nodejs
-    ripgrep
     sops
   ];
 }

@@ -19,14 +19,17 @@ in {
     username
   ];
 
-  programs.fish.enable = true;
-  environment.shells = [pkgs.fish];
+  programs.bash.enable = true;
+  environment.shells = [
+    pkgs.bashInteractive
+    pkgs.nushell
+  ];
   users.knownUsers = [username];
   users.users.${username} = {
     uid = 501;
     gid = 20;
     description = "Michael";
     home = homeDirectory;
-    shell = pkgs.fish;
+    shell = pkgs.bashInteractive;
   };
 }

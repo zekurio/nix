@@ -1,3 +1,0 @@
-{
-  programs.atuin.enable = true;
-}

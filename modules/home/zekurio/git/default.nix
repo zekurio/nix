@@ -117,5 +117,15 @@ in {
         };
       };
     };
+
+    programs.difftastic = {
+      enable = true;
+      git = {
+        enable = true;
+        # Keep `git diff` as plain unified diff for scripts and agents;
+        # use `git difftool` or `jj diff --tool difft` for structural diffs.
+        mode = "difftool";
+      };
+    };
   };
 }

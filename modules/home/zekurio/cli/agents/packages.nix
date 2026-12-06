@@ -42,8 +42,13 @@
     [
       pkgs.fd
       pkgs.file
+      pkgs.imagemagick
+      pkgs.jq
       pkgs.python3
+      pkgs.ripgrep
       pkgs.sqlite
+      pkgs.unzip
+      pkgs.yq-go
     ]
     ++ lib.optional cfg.browser.enable llmAgents.opencode-browse;
 in {

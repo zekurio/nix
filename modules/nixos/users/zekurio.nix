@@ -22,20 +22,22 @@ in {
   ];
 
   programs = {
-    fish.enable = true;
     vim = {
       enable = true;
       defaultEditor = true;
     };
   };
 
-  environment.shells = [pkgs.fish];
+  environment.shells = [
+    pkgs.bashInteractive
+    pkgs.nushell
+  ];
 
   users = {
-    defaultUserShell = pkgs.fish;
+    defaultUserShell = pkgs.bashInteractive;
 
     users.${username} = {
-      shell = pkgs.fish;
+      shell = pkgs.bashInteractive;
       uid = 1000;
       isNormalUser = true;
       # A yescrypt hash of a strong password; committing it is an accepted
