@@ -36,6 +36,10 @@ in {
   systemd = {
     services.dux-greeter-sync = {
       description = "Copy the Dux Shell theme to the greeter";
+      # DMS writes several config files in a burst when settings change, which
+      # otherwise trips systemd's default 5-starts-in-10s limit and leaves the
+      # path unit failed.
+      unitConfig.StartLimitIntervalSec = 0;
       serviceConfig.Type = "oneshot";
       script = config.systemd.services.greetd.preStart;
     };
