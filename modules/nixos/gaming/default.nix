@@ -1,13 +1,10 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }: let
   cfg = config.modules.gaming;
-  system = pkgs.stdenv.hostPlatform.system;
-  chaoticPkgs = inputs.chaotic.legacyPackages.${system};
 
   heroic = pkgs.heroic.override {
     extraPkgs = pkgs':
@@ -29,12 +26,6 @@ in {
       steam = {
         enable = true;
         extraPackages = [pkgs.mangohud];
-        # Chaotic's package has its own steamcompattool output with a real
-        # (not symlinked) compatibilitytool.vdf, which current Steam needs.
-        extraCompatPackages = [
-          chaoticPkgs.proton-cachyos-bin_x86_64_v3
-          pkgs.proton-ge-bin
-        ];
         protontricks.enable = true;
       };
       gamemode.enable = true;

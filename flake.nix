@@ -48,8 +48,8 @@
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Keep Chaotic's nixpkgs pin so its CachyOS kernel and Proton builds
-    # match the binaries available in its cache.
+    # Keep Chaotic's nixpkgs pin so its CachyOS kernel matches the binaries
+    # available in its cache.
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
