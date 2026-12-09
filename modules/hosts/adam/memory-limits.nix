@@ -164,10 +164,10 @@ in {
       };
     };
 
-    matinee = when "matinee" {
+    redis-silo = when "silo" {
       serviceConfig = {
-        MemoryHigh = "1G";
-        MemoryMax = "1536M";
+        MemoryHigh = "192M";
+        MemoryMax = "256M";
       };
     };
 

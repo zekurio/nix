@@ -23,13 +23,6 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = config.services.homelab.matinee.enable;
-        message = "services.homelab.blitzcrank-mcp requires services.homelab.matinee; a Matinee request is the only way the agent adds media.";
-      }
-    ];
-
     services.blitzcrank-mcp = {
       enable = true;
       inherit port;
@@ -52,7 +45,6 @@ in {
       # Non-secret configuration; the token and every API key live in the env
       # template. A service is served only when both its URL and key are set.
       settings = {
-        MATINEE_URL = config.services.homelab.matinee.baseUrl;
         SONARR_URL = config.services.homelab.sonarr.baseUrl;
         RADARR_URL = config.services.homelab.radarr.baseUrl;
         SABNZBD_URL = config.services.homelab.sabnzbd.baseUrl;
@@ -64,7 +56,6 @@ in {
     sops.templates."blitzcrank-mcp.env" = {
       content = ''
         BLITZCRANK_MCP_TOKEN=${config.sops.placeholder.blitzcrank_mcp_token}
-        MATINEE_API_KEY=${config.sops.placeholder.matinee_api_key}
         SONARR_API_KEY=${config.sops.placeholder.sonarr_api_key}
         RADARR_API_KEY=${config.sops.placeholder.radarr_api_key}
         SABNZBD_API_KEY=${config.sops.placeholder.sabnzbd_api_key}
@@ -78,11 +69,6 @@ in {
     sops.secrets = {
       # The host presents the same token on every request.
       blitzcrank_mcp_token = {};
-      # A Matinee API token from any account. Matinee checks every call
-      # against the token's permissions as well as the account's, so the
-      # permission list in Blitzcrank's README under "Connect Matinee" bounds
-      # it. Without approve or autoApprove its requests wait for approval.
-      matinee_api_key = {};
       sonarr_api_key = {};
       radarr_api_key = {};
       sabnzbd_api_key = {};

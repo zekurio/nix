@@ -19,7 +19,6 @@
     coolercontrol.enable = true;
     fluxer.enable = true;
     immich.enable = true;
-    matinee.enable = true;
     mediaShare.enable = true;
     orianna.enable = true;
     papra.enable = true;
@@ -27,6 +26,7 @@
     prowlarr.enable = true;
     radarr.enable = true;
     sabnzbd.enable = true;
+    silo.enable = true;
     slskd.enable = true;
     sonarr.enable = true;
     syncthing.enable = true;

@@ -69,7 +69,6 @@
     # Keep Orianna's own nixpkgs pin. Its node_modules hash only holds for
     # that pin's Bun, and ours moves on with each flake.lock bump.
     orianna.url = "github:zekurio/orianna";
-    matinee.url = "github:zekurio/matinee";
     alloy = {
       url = "github:zekurio/alloy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
