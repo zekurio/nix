@@ -141,11 +141,16 @@ in {
       entrypoint = "silo";
       user = "${toString siloUid}:${toString siloGid}";
       workdir = stateDir;
-      ports = ["127.0.0.1:${toString port}:8080"];
+      # Host networking lets Silo reach Radarr/Sonarr on loopback with the same
+      # URLs a native NixOS package will use, without widening Caddy's
+      # privateRanges or opening podman0 firewall ports. adam's firewall keeps
+      # 8090/8096/13378 loopback-only.
+      networks = ["host"];
       devices = ["${renderNode}:${renderNode}"];
       environment = {
         MODE = "integrated";
-        PORT = "8080";
+        # 8080 is taken on adam's loopback; listen directly on the proxied port.
+        PORT = toString port;
         TZ = config.time.timeZone;
         HOME = stateDir;
         PGUSER = "silo";
