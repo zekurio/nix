@@ -219,17 +219,3 @@ sudo -u postgres env -C "$NEWDATA" "$NEW/bin/pg_upgrade" -U postgres \
 Then switch to the new configuration, run
 `sudo -u postgres vacuumdb --all --analyze-in-stages`, and delete `$OLDDATA`
 once the services work.
-
-## Set up adam's uptime checks
-
-healthchecks.io alerts when adam stops pinging it, which covers adam being
-down or offline. In a healthchecks.io project, create a ping key and a
-read-write API key under Settings, and add an ntfy integration for the topic in
-`ntfy_url`, with "down" at urgent priority. Add the keys as
-`healthchecks_ping_key` and `healthchecks_api_key` with `sops secrets/adam.yaml`
-and deploy. `healthchecks-provision.service` creates the checks and syncs their
-schedules automatically (`adam-heartbeat` every 5 minutes with 15-minute grace,
-and `adam-upgrade` on Sunday 03:00 with 3-hour grace).
-
-`ssh adam 'sudo systemctl start healthchecks-heartbeat.service'` pings the
-heartbeat by hand.

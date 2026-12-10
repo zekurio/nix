@@ -88,6 +88,10 @@
     # following ours would rebuild every Fluxer service, with full LTO, on
     # each weekly flake.lock bump.
     fluxer-nix.url = "github:zekurio/fluxer-nix";
+    # Keep silo-nix's own nixpkgs pin. zekurio.cachix.org serves silo-server
+    # and silo-ffmpeg built against that pin; following ours would miss the
+    # cache and compile FFmpeg locally.
+    silo-nix.url = "github:zekurio/silo-nix";
     autoaspm = {
       url = "git+https://git.notthebe.ee/notthebee/AutoASPM";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -192,11 +196,6 @@
           clj-kondo --lint \
             ${./modules/home/zekurio/cli/agents}/merge_json.bb \
             ${./modules/home/zekurio/cli/agents}/test_merge_json.bb \
-            ${./modules/nixos/notify}/ntfy_send.bb \
-            ${./modules/nixos/notify}/disk_digest.bb \
-            ${./modules/nixos/notify}/test_disk_digest.bb \
-            ${./modules/nixos/healthchecks}/hc.bb \
-            ${./modules/nixos/healthchecks}/test_hc.bb \
             ${./modules/homelab/services/aurral}/aurral_provision.bb \
             ${./modules/homelab/services/aurral}/test_aurral_provision.bb \
             ${./modules/hosts/lilith/hdr}/hdr_mode.bb \
@@ -205,8 +204,6 @@
             ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
 
           bb -cp ${./modules/home/zekurio/cli/agents} -f ${./modules/home/zekurio/cli/agents}/test_merge_json.bb
-          bb -cp ${./modules/nixos/notify} -f ${./modules/nixos/notify}/test_disk_digest.bb
-          bb -cp ${./modules/nixos/healthchecks} -f ${./modules/nixos/healthchecks}/test_hc.bb
           bb -cp ${./modules/homelab/services/aurral} -f ${./modules/homelab/services/aurral}/test_aurral_provision.bb
           bb -cp ${./modules/hosts/lilith/hdr} -f ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb
           bb -cp ${./modules/hosts/lilith/dux-theme} -f ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb

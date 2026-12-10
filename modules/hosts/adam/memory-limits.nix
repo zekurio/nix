@@ -164,6 +164,13 @@ in {
       };
     };
 
+    silo = when "silo" {
+      serviceConfig = {
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
+      };
+    };
+
     redis-silo = when "silo" {
       serviceConfig = {
         MemoryHigh = "192M";

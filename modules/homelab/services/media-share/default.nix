@@ -181,7 +181,6 @@ in {
     systemd.services.mediaShare-fixperms = lib.mkIf fixExisting {
       description = "Normalize media share permissions and ACLs";
       after = ["local-fs.target" "zfs-mount.service"];
-      inherit (config.modules.notify) onFailure;
       unitConfig.RequiresMountsFor = walkRoots;
       serviceConfig = {
         Type = "oneshot";

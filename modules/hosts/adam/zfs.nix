@@ -133,7 +133,6 @@ in {
     description = "Ensure tank ZFS datasets and quotas";
     wantedBy = ["multi-user.target"];
     after = ["zfs-import.target"];
-    inherit (config.modules.notify) onFailure;
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;

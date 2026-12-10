@@ -89,7 +89,6 @@ in {
       after = ["aurral.service"];
       # Rerun whenever Aurral restarts.
       partOf = ["aurral.service"];
-      inherit (config.modules.notify) onFailure;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;

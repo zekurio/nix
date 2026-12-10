@@ -71,7 +71,6 @@ in {
       requires = ["tank-datasets.service"];
       after = ["tank-datasets.service"];
       before = ["alloy-server.service"];
-      inherit (config.modules.notify) onFailure;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;

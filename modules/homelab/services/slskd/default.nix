@@ -160,7 +160,6 @@ in {
     systemd.services.slskd-clean-empty-directories = {
       description = "Remove old empty Soulseek download directories";
       after = ["slskd.service"];
-      inherit (config.modules.notify) onFailure;
       unitConfig.RequiresMountsFor = [downloadsDir incompleteDir];
       serviceConfig = {
         Type = "oneshot";
