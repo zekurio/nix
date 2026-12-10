@@ -18,6 +18,19 @@ in {
   options.services.homelab.silo = {
     enable = lib.mkEnableOption "Silo media server with Caddy and Pocket ID integration";
 
+    baseUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://127.0.0.1:${toString port}";
+      description = "URL other services use to reach the Silo API.";
+    };
+
+    publicUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "https://${domain}";
+      readOnly = true;
+      description = "Public origin of Silo for user-facing links.";
+    };
+
     oidcClientId = lib.mkOption {
       type = lib.types.str;
       default = "8936c51c-71db-45d0-95e2-4d4f106c3679";
@@ -34,7 +47,7 @@ in {
       credentials.oidc-client-secret = config.sops.secrets.silo_oidc_client_secret.path;
 
       environment = {
-        SILO_PUBLIC_URL = "https://${domain}";
+        SILO_PUBLIC_URL = cfg.publicUrl;
         SILO_HW_ACCEL = "auto";
         SILO_HW_DEVICE = renderNode;
         SILO_DB_MAX_CONNECTIONS = "20";

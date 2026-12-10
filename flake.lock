@@ -87,11 +87,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796896098,
-        "narHash": "sha256-M+VpKFadRzcrKs+1QLNicpuAOediKK8r1uIcWT3TTpQ=",
+        "lastModified": 1796930618,
+        "narHash": "sha256-AFiTS2b3EONjhlBeaPTy97Glp6R+Wx59mPfSppG43WM=",
         "owner": "zekurio",
         "repo": "blitzcrank",
-        "rev": "68c4e5fbe37845419b7853b20361ffe967814df4",
+        "rev": "01ed74a576751c6a920e550001b601f9499a3f8d",
         "type": "github"
       },
       "original": {

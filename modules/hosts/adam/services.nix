@@ -5,16 +5,16 @@
 
     aurral.enable = true;
     blitzcrank = {
-      enable = false;
+      enable = true;
       fluxer = {
-        enable = false;
+        enable = true;
         # #support in the single community.
         channels = ["1564016936159805440"];
-        allowedUsers = ["1563624022032252928"];
+        adminUsers = ["1563624022032252928"];
         triageModel = "opencode/jev-1.13";
       };
     };
-    blitzcrank-mcp.enable = false;
+    blitzcrank-mcp.enable = true;
     configarr.enable = true;
     coolercontrol.enable = true;
     fluxer.enable = true;

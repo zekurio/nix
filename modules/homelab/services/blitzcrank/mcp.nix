@@ -23,6 +23,13 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = config.services.homelab.silo.enable;
+        message = "services.homelab.blitzcrank-mcp requires services.homelab.silo.";
+      }
+    ];
+
     services.blitzcrank-mcp = {
       enable = true;
       inherit port;
@@ -45,6 +52,8 @@ in {
       # Non-secret configuration; the token and every API key live in the env
       # template. A service is served only when both its URL and key are set.
       settings = {
+        SILO_URL = config.services.homelab.silo.baseUrl;
+        SILO_PUBLIC_URL = config.services.homelab.silo.publicUrl;
         SONARR_URL = config.services.homelab.sonarr.baseUrl;
         RADARR_URL = config.services.homelab.radarr.baseUrl;
         SABNZBD_URL = config.services.homelab.sabnzbd.baseUrl;
@@ -56,6 +65,7 @@ in {
     sops.templates."blitzcrank-mcp.env" = {
       content = ''
         BLITZCRANK_MCP_TOKEN=${config.sops.placeholder.blitzcrank_mcp_token}
+        SILO_API_KEY=${config.sops.placeholder.silo_api_key}
         SONARR_API_KEY=${config.sops.placeholder.sonarr_api_key}
         RADARR_API_KEY=${config.sops.placeholder.radarr_api_key}
         SABNZBD_API_KEY=${config.sops.placeholder.sabnzbd_api_key}
@@ -69,6 +79,8 @@ in {
     sops.secrets = {
       # The host presents the same token on every request.
       blitzcrank_mcp_token = {};
+      # Unscoped account key of a Silo admin account.
+      silo_api_key = {};
       sonarr_api_key = {};
       radarr_api_key = {};
       sabnzbd_api_key = {};
