@@ -1,10 +1,19 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }: let
   system = pkgs.stdenv.hostPlatform.system;
+  it87 = config.boot.kernelPackages.it87;
+  # nixpkgs' it87 installs compressed it87.ko.zst under kernel/drivers/hwmon,
+  # colliding with the in-tree module in aggregateModules' buildEnv. Raising
+  # its priority keeps the cached derivation and shadows the in-tree module
+  # until upstream moves INSTALL_MOD_DIR (e.g. to updates) or sets priority.
+  it87UpstreamFixed =
+    !(builtins.elem "INSTALL_MOD_DIR=kernel/drivers/hwmon" (it87.makeFlags or []))
+    || ((it87.meta.priority or 5) < 5);
 in {
   nixpkgs.hostPlatform = "x86_64-linux";
 
@@ -20,7 +29,9 @@ in {
       "ntsync"
     ];
     extraModulePackages = [
-      config.boot.kernelPackages.it87
+      (lib.warnIf it87UpstreamFixed
+        "modules/hosts/lilith/hardware.nix: upstream it87 no longer collides with the in-tree module; drop the lib.hiPrio workaround."
+        (lib.hiPrio it87))
     ];
     # This board's ITE IT8628 sensor is hidden behind ACPI resource claims;
     # the out-of-tree driver and relaxed check were required on old Lilith.
