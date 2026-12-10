@@ -54,10 +54,11 @@ in {
   };
 
   # gamma22force also treats windows tagged sRGB as gamma 2.2, so a
-  # colour-managed app like Helium matches unmanaged ones. direct_scanout = 2
-  # lets fullscreen game-content windows bypass composition without affecting
-  # desktop windows.
+  # colour-managed app like Helium matches unmanaged ones. Keep direct_scanout
+  # off: scanning out fullscreen Wine Wayland HDR games (such as CONTROL
+  # Resonant) directly leaves the display black on launch until compositing
+  # is forced.
   modules.hyprland.extraConfig = ''
-    hl.config({ render = { cm_sdr_eotf = "gamma22force", direct_scanout = 2 } })
+    hl.config({ render = { cm_sdr_eotf = "gamma22force", direct_scanout = 0 } })
   '';
 }
