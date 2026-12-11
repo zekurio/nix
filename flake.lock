@@ -40,6 +40,27 @@
         "type": "github"
       }
     },
+    "alloy-next": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796984038,
+        "narHash": "sha256-IrHyY4eRS0NP51FG9x/FIG5uUb2uiploKptPuntj3Qo=",
+        "owner": "zekurio",
+        "repo": "alloy",
+        "rev": "5d5a7d99058ae4a5ca90cd564592a193626208dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zekurio",
+        "ref": "next",
+        "repo": "alloy",
+        "type": "github"
+      }
+    },
     "anvil": {
       "inputs": {
         "nixpkgs": [
@@ -613,6 +634,7 @@
       "inputs": {
         "agent-stuff": "agent-stuff",
         "alloy": "alloy",
+        "alloy-next": "alloy-next",
         "anvil": "anvil",
         "autoaspm": "autoaspm",
         "blitzcrank": "blitzcrank",

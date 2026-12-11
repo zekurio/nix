@@ -73,6 +73,13 @@
       url = "github:zekurio/alloy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # Alloy's Go server and SolidJS web app, run next to the production
+    # instance until they replace it. Goes with
+    # modules/homelab/services/alloy-next.
+    alloy-next = {
+      url = "github:zekurio/alloy/next";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     anvil = {
       url = "github:zekurio/anvil";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

@@ -187,6 +187,15 @@ in {
       };
     };
 
+    alloy-next = when "alloy-next" {
+      serviceConfig = {
+        MemoryHigh = "512M";
+        MemoryMax = "1G";
+        Nice = 5;
+        IOWeight = 50;
+      };
+    };
+
     blitzcrank = when "blitzcrank" {
       serviceConfig = {
         MemoryHigh = "384M";
