@@ -10,7 +10,7 @@
       "https://nixpkgs.cachix.org"
       "https://nix-community.cachix.org"
       "https://nyx-cache.chaotic.cx/"
-      "https://zekurio.cachix.org"
+      "https://cache.zekurio.me/zekurio"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -19,7 +19,7 @@
       "nixpkgs.cachix.org-1:q91R6hxbwFvDqTSDKwDAV4T5PxqXGxswD8vhONFMeOE="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
-      "zekurio.cachix.org-1:mv0mACvSLZtBkXXh5YDPPXmFBJ/eO+VkSzep6LJZrAg="
+      "zekurio:G+JTWo2guoIkJkulhc/yIuW5iP2HSihgqxYWofoTISg="
     ];
     download-buffer-size = 268435456;
   };
@@ -84,13 +84,9 @@
       url = "github:raydak-labs/configarr/v1.30.2";
     };
 
-    # Keep fluxer-nix's own nixpkgs pin. No cache serves its packages, and
-    # following ours would rebuild every Fluxer service, with full LTO, on
-    # each weekly flake.lock bump.
+    # Keep each project's nixpkgs pin so the store paths match the builds
+    # their CI publishes to Attic, especially Fluxer's LTO builds and FFmpeg.
     fluxer-nix.url = "github:zekurio/fluxer-nix";
-    # Keep silo-nix's own nixpkgs pin. zekurio.cachix.org serves silo-server
-    # and silo-ffmpeg built against that pin; following ours would miss the
-    # cache and compile FFmpeg locally.
     silo-nix.url = "github:zekurio/silo-nix";
     autoaspm = {
       url = "git+https://git.notthebe.ee/notthebee/AutoASPM";

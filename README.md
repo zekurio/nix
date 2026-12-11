@@ -181,6 +181,19 @@ put it under `firecrawl_api_key` with `sops secrets/adam.yaml`, keep
 `FIRECRAWL_API_KEY` out of `blitzcrank_env`, and deploy. Blitzcrank restarts
 with the new key.
 
+## Renew GitHub Actions cache tokens
+
+Run annually from a machine with SSH access to Adam and GitHub secret access.
+Each token can read and push to the shared cache. Keep it out of pull requests.
+
+```bash
+set -eo pipefail
+for repo in silo-nix fluxer-nix alloy; do
+  ssh -T adam "cd /tmp && sudo -n atticd-atticadm make-token --sub github-$repo --validity 1y --pull zekurio --push zekurio" |
+    tr -d '\r\n' | gh secret set ATTIC_TOKEN --repo "zekurio/$repo"
+done
+```
+
 ## Edit secrets
 
 Edit encrypted host secrets with sops, then rebuild the host:

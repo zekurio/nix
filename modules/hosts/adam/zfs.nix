@@ -18,10 +18,15 @@
       config.boot.zfs.package
     ];
     text = ''
-      # On the 8 TB mirror, these caps leave about 250 GiB available beyond
-      # ZFS's internal reserve even when every dataset reaches its quota.
+      # Quotas are ceilings, not reservations. The disposable cache shares
+      # the remaining pool headroom with the other datasets.
       # Every dataset inherits atime and compression from the pool root.
       zfs set atime=off compression=zstd tank
+      ${lib.optionalString config.services.homelab.attic.enable ''
+        ${ensureDataset "tank/attic" "250G"}
+        test "$(zfs get -H -o value mounted tank/attic)" = yes
+        install -d -m 0700 -o atticd -g atticd /tank/attic
+      ''}
       ${ensureDataset "tank/media" "6700G"}
       # Large files read sequentially. Applies only to newly written data.
       zfs set recordsize=1M tank/media

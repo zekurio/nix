@@ -31,6 +31,7 @@
       # sharing the domain must restrict its own paths in extraConfig with
       # a `@blocked` matcher.
       public = lib.any (host: host.public) hosts;
+      splitDns = lib.any (host: host.splitDns) hosts;
     })
     (lib.groupBy (host: host.domain)
       (lib.mapAttrsToList (name: host: host // {inherit name;}) cfg.virtualHosts));
@@ -65,6 +66,7 @@ in {
               default = "";
               description = "Extra Caddy configuration for this virtual host";
             };
+            splitDns = lib.mkEnableOption "a fixed DNS challenge delay for split-horizon DNS";
             public = lib.mkOption {
               type = lib.types.bool;
               default = false;
@@ -138,6 +140,13 @@ in {
             # cannot be downgraded off TLS 1.3 + X25519MLKEM768.
             tls {
               protocols tls1.3
+              ${lib.optionalString site.splitDns ''
+              # Local DNS can mask a published TXT record. Give Cloudflare
+              # time to propagate it before the CA performs validation.
+              dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+              propagation_delay 30s
+              propagation_timeout -1
+            ''}
             }
             header {
               Strict-Transport-Security "max-age=31536000"
