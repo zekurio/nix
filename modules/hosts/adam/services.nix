@@ -1,7 +1,6 @@
 {
   services.homelab = {
     alloy.enable = true;
-    alloy-next.enable = true;
     anvil.enable = true;
 
     aurral.enable = true;

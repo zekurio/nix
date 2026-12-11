@@ -193,32 +193,6 @@ rm -f /tmp/adam-pq.key
 Once `adam` rebuilds and decrypts with the new key, remove the old `age1...`
 recipient from `.sops.yaml` and run `sops updatekeys secrets/adam.yaml` again.
 
-## Refresh the Alloy test instance
-
-`clips-next` runs Alloy's Go server on a copy of production's database and
-files. To throw its state away and copy production again:
-
-```bash
-ssh adam 'sudo systemctl start alloy-next-seed.service'
-```
-
-The copy has no sessions and its webhooks are disabled. To move it to a newer
-commit of Alloy's `next` branch, run `nix flake update alloy-next` and deploy.
-
-## Install the Alloy game classifier's model
-
-`alloy-next-ml` suggests the game when a clip is uploaded to `clips-next`. Its
-model is not in any repository. On `adam`, from the directory that holds the
-exported bundle:
-
-```bash
-sudo install -Dm644 -t /var/lib/alloy-next-ml/models/game-classification/alloy-game-v1 \
-  model.onnx model_config.json labels.json
-```
-
-No restart is needed. Without the files the unit runs and uploads get no
-suggestions.
-
 ## Upgrade adam's PostgreSQL
 
 `modules/hosts/adam/postgresql.nix` pins the major version. A bump moves the
