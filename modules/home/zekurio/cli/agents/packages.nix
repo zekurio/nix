@@ -29,12 +29,93 @@
       '';
     };
 
-  mergeJson = pkgs.writers.writeBabashkaBin "merge-json" {} (builtins.readFile ./merge_json.bb);
+  mergeJson =
+    pkgs.writers.writeGuileBin "merge-json" {
+      libraries = [pkgs.guile-json];
+    } ''
+      ${builtins.readFile ./merge_json.scm}
+      (main (command-line))
+    '';
+
+  pinned = builtins.fromJSON (builtins.readFile ./versions.json);
+
+  # Nix's builtins.compareVersions sorts `-alpha`/`-beta` ahead of the matching
+  # final release. Compare core segments first and treat a missing prerelease
+  # suffix as newer than any prerelease suffix.
+  versionNewer = a: b: let
+    split = v: let
+      m = builtins.match "([^+-]+)(-([^+]+))?.*" v;
+    in {
+      core = builtins.elemAt m 0;
+      pre = builtins.elemAt m 2;
+    };
+    va = split a;
+    vb = split b;
+    coreCmp = builtins.compareVersions va.core vb.core;
+  in
+    if coreCmp != 0
+    then coreCmp > 0
+    else if va.pre == vb.pre
+    then false
+    else if va.pre == null
+    then true
+    else if vb.pre == null
+    then false
+    else builtins.compareVersions va.pre vb.pre > 0;
+
+  # Override an llm-agents CLI only while versions.json is strictly ahead;
+  # once llm-agents catches up, fall back to its cached build.
+  preferNewer = pkg: pin: buildOverride:
+    if versionNewer pin.version pkg.version
+    then buildOverride pin
+    else pkg;
+
+  nodePlatforms = {
+    x86_64-linux = "linux-x64";
+    aarch64-darwin = "darwin-arm64";
+  };
+  nodePlatform = nodePlatforms.${system};
+
+  antigravityCli = preferNewer llmAgents.antigravity-cli pinned.antigravity-cli (pin:
+    llmAgents.antigravity-cli.overrideAttrs {
+      inherit (pin) version;
+      src = pkgs.fetchurl {
+        url = pin.urls.${system};
+        hash = pin.hashes.${system};
+      };
+    });
+
+  claudeCode = preferNewer llmAgents.claude-code pinned.claude-code (pin:
+    llmAgents.claude-code.overrideAttrs {
+      inherit (pin) version;
+      src = pkgs.fetchurl {
+        url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/${pin.version}/${nodePlatform}/claude";
+        hash = pin.hashes.${system};
+      };
+    });
+
+  # llm-agents builds Codex from Rust source (with a ~12 GiB peak), which lags
+  # behind upstream and exceeds adam's build cgroup; fetch upstream's prebuilt
+  # package tarball instead whenever versions.json is ahead.
+  codex = preferNewer llmAgents.codex pinned.codex (pin:
+    pkgs.callPackage ./_codex.nix {
+      inherit (pin) version hashes;
+    });
+
+  opencode2 = preferNewer llmAgents.opencode2 pinned.opencode2 (pin:
+    llmAgents.opencode2.overrideAttrs {
+      inherit (pin) version;
+      src = pkgs.fetchurl {
+        url = "https://registry.npmjs.org/@opencode/cli-${nodePlatform}/-/cli-${nodePlatform}-${pin.version}.tgz";
+        hash = pin.hashes.${system};
+      };
+    });
 
   clis = [
-    llmAgents.antigravity-cli
-    llmAgents.claude-code
-    llmAgents.opencode2
+    antigravityCli
+    claudeCode
+    codex
+    opencode2
   ];
 
   # Tools agents reach for first; without them they fail and retry via `nix run`.

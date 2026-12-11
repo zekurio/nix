@@ -8,9 +8,16 @@
   adminUsername = config.services.homelab.adminUsername;
   adminPassword = config.sops.secrets.admin_password.path;
 
-  provisionServarrAuth = pkgs.writers.writePython3Bin "servarr-provision-admin-auth" {
-    flakeIgnore = ["E501"];
-  } (builtins.readFile ./servarr_auth.py);
+  provisionServarrAuth =
+    pkgs.writers.writeGuileBin "servarr-provision-admin-auth" {
+      libraries = [
+        pkgs.guile-gcrypt
+        pkgs.guile-sqlite3
+      ];
+    } ''
+      ${builtins.readFile ./servarr_auth.scm}
+      (main (command-line))
+    '';
 
   mkServarrAuth = database: {
     postStart = lib.mkAfter ''

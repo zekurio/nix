@@ -45,7 +45,7 @@ in {
       }
     );
     default = {};
-    description = "Local stdio MCP servers registered across Claude Code, opencode, and Antigravity.";
+    description = "Local stdio MCP servers registered across Claude Code, Codex, opencode, and Antigravity.";
   };
 
   config = lib.mkIf (cfg != {}) {

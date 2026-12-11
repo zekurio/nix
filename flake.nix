@@ -36,7 +36,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Antigravity, Claude Code, opencode and T3 Code. Keep its own
+    # Antigravity, Claude Code, Codex, opencode and T3 Code. Keep its own
     # nixpkgs pin: cache.numtide.com only serves builds made against that pin.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Shared agent skills.
@@ -164,52 +164,79 @@
     homeModules.zekurio = import-tree ./modules/home/zekurio;
 
     # `nix flake check` evaluates the NixOS hosts itself; these cover what it
-    # skips.
-    checks.x86_64-linux = let
-      pkgs = pkgsFor "x86_64-linux";
-    in {
-      # darwinConfigurations is not a standard output, so the check would
-      # never evaluate sachiel. Its derivation path is enough; building it
-      # needs a Mac.
-      sachiel =
-        pkgs.writeText "sachiel-drv-path" (builtins.unsafeDiscardStringContext
-          self.darwinConfigurations.sachiel.system.drvPath);
+    # skips and test the Guile helper scripts on both platforms.
+    checks = forAllSystems (system: let
+      pkgs = pkgsFor system;
+      guileEnv = pkgs.buildEnv {
+        name = "guile-check-env";
+        paths = [
+          pkgs.guile
+          pkgs.guile-gcrypt
+          pkgs.guile-json
+          pkgs.guile-sqlite3
+        ];
+      };
+    in
+      nixpkgs-unstable.lib.optionalAttrs (system == "x86_64-linux") {
+        # darwinConfigurations is not a standard output, so the check would
+        # never evaluate sachiel. Its derivation path is enough; building it
+        # needs a Mac.
+        sachiel =
+          pkgs.writeText "sachiel-drv-path" (builtins.unsafeDiscardStringContext
+            self.darwinConfigurations.sachiel.system.drvPath);
+      }
+      // {
+        guile-scripts =
+          pkgs.runCommand "guile-scripts-test" {
+            nativeBuildInputs = [guileEnv];
+          } ''
+            export HOME=$(mktemp -d)
+            export TMPDIR="$HOME"
+            export GUILE_AUTO_COMPILE=0
+            # Keep GUILE_LOAD_COMPILED_PATH unset during compile checks so
+            # -Warity-mismatch reads module sources cleanly.
+            export GUILE_LOAD_PATH="${guileEnv}/${pkgs.guile.siteDir}"
 
-      servarr-auth =
-        pkgs.runCommand "servarr-auth-test" {
-          nativeBuildInputs = [pkgs.python3];
-        } ''
-          export PYTHONDONTWRITEBYTECODE=1
-          python3 ${./modules/homelab}/test_servarr_auth.py
-          touch $out
-        '';
+            compile_dir=$(mktemp -d)
+            compile_check() {
+              local dir="$1"
+              local file="$2"
+              local err="$compile_dir/$file.err"
+              guild compile -W3 -L "$dir" -o "$compile_dir/$file.go" "$dir/$file" 2>"$err"
+              if [ -s "$err" ]; then
+                cat "$err" >&2
+                exit 1
+              fi
+            }
 
-      babashka-scripts =
-        pkgs.runCommand "babashka-scripts-test" {
-          nativeBuildInputs = [
-            pkgs.babashka-unwrapped
-            pkgs.clj-kondo
-          ];
-        } ''
-          export HOME=$(mktemp -d)
-          export TMPDIR="$HOME"
-          clj-kondo --lint \
-            ${./modules/home/zekurio/cli/agents}/merge_json.bb \
-            ${./modules/home/zekurio/cli/agents}/test_merge_json.bb \
-            ${./modules/homelab/services/aurral}/aurral_provision.bb \
-            ${./modules/homelab/services/aurral}/test_aurral_provision.bb \
-            ${./modules/hosts/lilith/hdr}/hdr_mode.bb \
-            ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb \
-            ${./modules/hosts/lilith/dux-theme}/feishin_shade.bb \
-            ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
+            compile_check ${./modules/home/zekurio/cli/agents} merge_json.scm
+            compile_check ${./modules/home/zekurio/cli/agents} test_merge_json.scm
+            compile_check ${./modules/homelab} servarr_auth.scm
+            compile_check ${./modules/homelab} test_servarr_auth.scm
+            compile_check ${./modules/homelab/services/aurral} aurral_provision.scm
+            compile_check ${./modules/homelab/services/aurral} test_aurral_provision.scm
+            compile_check ${./modules/hosts/lilith/hdr} hdr_mode.scm
+            compile_check ${./modules/hosts/lilith/hdr} test_hdr_mode.scm
+            compile_check ${./modules/hosts/lilith/dux-theme} feishin_shade.scm
+            compile_check ${./modules/hosts/lilith/dux-theme} test_feishin_shade.scm
 
-          bb -cp ${./modules/home/zekurio/cli/agents} -f ${./modules/home/zekurio/cli/agents}/test_merge_json.bb
-          bb -cp ${./modules/homelab/services/aurral} -f ${./modules/homelab/services/aurral}/test_aurral_provision.bb
-          bb -cp ${./modules/hosts/lilith/hdr} -f ${./modules/hosts/lilith/hdr}/test_hdr_mode.bb
-          bb -cp ${./modules/hosts/lilith/dux-theme} -f ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.bb
-          touch $out
-        '';
-    };
+            guile --no-auto-compile -L ${./modules/home/zekurio/cli/agents} -s ${./modules/home/zekurio/cli/agents}/test_merge_json.scm
+            guile --no-auto-compile -L ${./modules/homelab} -s ${./modules/homelab}/test_servarr_auth.scm
+            guile --no-auto-compile -L ${./modules/homelab/services/aurral} -s ${./modules/homelab/services/aurral}/test_aurral_provision.scm
+            guile --no-auto-compile -L ${./modules/hosts/lilith/hdr} -s ${./modules/hosts/lilith/hdr}/test_hdr_mode.scm
+            guile --no-auto-compile -L ${./modules/hosts/lilith/dux-theme} -s ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.scm
+            touch $out
+          '';
+
+        agent-versions =
+          pkgs.runCommand "agent-versions-test" {
+            nativeBuildInputs = [pkgs.python3];
+          } ''
+            export PYTHONDONTWRITEBYTECODE=1
+            python3 ${./modules/home/zekurio/cli/agents}/test-update-versions.py
+            touch $out
+          '';
+      });
 
     formatter = forAllSystems (system: let
       pkgs = pkgsFor system;

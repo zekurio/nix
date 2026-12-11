@@ -17,17 +17,25 @@
     then "{ ${lib.concatMapStringsSep ", " (name: "[${builtins.toJSON name}] = ${toLua value.${name}}") (lib.attrNames value)} }"
     else builtins.toJSON value;
 
-  hdrMode = pkgs.writers.writeBabashkaBin "hdr-mode" {
-    makeWrapperArgs = [
-      "--prefix"
-      "PATH"
-      ":"
-      (lib.makeBinPath [config.programs.hyprland.package])
-      "--set"
-      "HDR_STATE_FILE"
-      stateFile
-    ];
-  } (builtins.readFile ./hdr_mode.bb);
+  # writeGuileBin replaces any makeWrapperArgs passed in its config attrset,
+  # so append PATH and HDR_STATE_FILE on the resulting derivation.
+  hdrMode =
+    (pkgs.writers.writeGuileBin "hdr-mode" {} ''
+      ${builtins.readFile ./hdr_mode.scm}
+      (main (command-line))
+    '').overrideAttrs (old: {
+      makeWrapperArgs =
+        old.makeWrapperArgs
+        ++ [
+          "--prefix"
+          "PATH"
+          ":"
+          (lib.makeBinPath [config.programs.hyprland.package])
+          "--set"
+          "HDR_STATE_FILE"
+          stateFile
+        ];
+    });
 
   duxPlugin = pkgs.callPackage ./_dux-plugin.nix {
     # Named through the system profile: the shell reads Config.js once and

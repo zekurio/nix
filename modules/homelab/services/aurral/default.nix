@@ -26,7 +26,13 @@
 
   # Aurral keeps the Library folder and its download clients in its
   # database, behind its admin API, so they are set through that API.
-  provision = pkgs.writers.writeBabashkaBin "aurral-provision" {} (builtins.readFile ./aurral_provision.bb);
+  provision =
+    pkgs.writers.writeGuileBin "aurral-provision" {
+      libraries = [pkgs.guile-json];
+    } ''
+      ${builtins.readFile ./aurral_provision.scm}
+      (main (command-line))
+    '';
 
   provisionConfig = pkgs.writeText "aurral-provision.json" (builtins.toJSON {
     api = "http://127.0.0.1:${toString port}/api";

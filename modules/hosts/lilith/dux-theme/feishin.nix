@@ -17,7 +17,12 @@
     primaryShade =
       lib.warnIf (pkgs.feishin.version != "1.17.0")
       "Feishin is past 1.17.0. Check its primary shade ramp against primaryShade in modules/hosts/lilith/dux-theme/feishin.nix."
-      (pkgs.writers.writeBabashkaBin "feishin-primary-shade" {} (builtins.readFile ./feishin_shade.bb));
+      (pkgs.writers.writeGuileBin "feishin-primary-shade" {
+          libraries = [pkgs.guile-json];
+        } ''
+          ${builtins.readFile ./feishin_shade.scm}
+          (main (command-line))
+        '');
 
     theme = variant: let
       inherit (variant) accent base raised surface text dimText error ansi;

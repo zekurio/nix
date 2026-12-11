@@ -6,9 +6,8 @@
   mergeJson = lib.getExe config.agents.mergeJson;
   userdata = "${config.home.homeDirectory}/.t3/userdata";
 
-  # Claude Code and opencode are T3 Code's agents here. The opencode driver
-  # ships disabled, and the default codex instance would otherwise report a
-  # missing binary; pi's entry comes out with pi.
+  # Claude Code, Codex and opencode are T3 Code's agents here. The opencode
+  # driver ships disabled; pi's entry comes out with pi.
   # T3 Code updates a provider with the provider's own updater, which would
   # install a copy beside the Nix build. With update checks off, T3 Code
   # never reports a provider as outdated, and flake.lock moves the CLIs
@@ -26,7 +25,7 @@
     providerInstances = {
       codex = {
         driver = "codex";
-        enabled = false;
+        enabled = true;
       };
       claudeAgent = {
         driver = "claudeAgent";

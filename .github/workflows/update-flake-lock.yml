@@ -40,10 +40,17 @@ jobs:
           done
           exit 1
 
+      # Refresh upstream binary pins for the coding agent CLIs so they do not
+      # lag behind llm-agents' source builds or update cadence.
+      - name: Update agent CLI versions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 modules/home/zekurio/cli/agents/update-versions.py --best-effort
+
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet flake.lock; then
+          if git diff --quiet flake.lock modules/home/zekurio/cli/agents/versions.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -61,5 +68,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(flake): update flake.lock" flake.lock
+          if git diff --quiet modules/home/zekurio/cli/agents/versions.json; then
+            msg="chore(flake): update flake.lock"
+          elif git diff --quiet flake.lock; then
+            msg="chore(agents): update coding agent versions"
+          else
+            msg="chore(flake): update flake.lock and agent versions"
+          fi
+          git commit -m "$msg" flake.lock modules/home/zekurio/cli/agents/versions.json
           git push origin HEAD:main

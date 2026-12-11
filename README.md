@@ -131,9 +131,24 @@ securely; it contains private signing keys. Never commit it.
 
 ## Log in to the agents
 
-Claude Code and opencode use their own logins. Run `claude` and `/login`,
-and `opencode auth login` once per machine; on `adam`, as zekurio, then
-restart `t3code.service` once its sessions can end.
+Claude Code, Codex and opencode use their own logins. Run `claude` and
+`/login`, `codex login`, and `opencode auth login` once per machine; on `adam`,
+as zekurio, then restart `t3code.service` once its sessions can end.
+
+## Update coding agent versions
+
+The daily `flake.lock` workflow refreshes `modules/home/zekurio/cli/agents/versions.json`
+from upstream release manifests automatically. To pull a release as soon as it
+ships without waiting for `llm-agents` or the daily run:
+
+```bash
+python3 modules/home/zekurio/cli/agents/update-versions.py
+# Or pin a single agent or prerelease:
+python3 modules/home/zekurio/cli/agents/update-versions.py codex=0.178.0-alpha.3
+```
+
+Then rebuild normally. Once `llm-agents` catches up to a version, Nix falls
+back to its cached build automatically.
 
 ## Run Android emulators in T3 Code
 
