@@ -31,12 +31,9 @@ in {
       # trusts no upstream proxy, so it replaces X-Forwarded-For with the
       # peer it saw and that header always carries the real client address.
       trustedProxies = ["127.0.0.1"];
-      extraGroups = [
-        "render"
-        "video"
-      ];
+      ffmpegPackage = pkgs.jellyfin-ffmpeg;
+      accelerationDevices = ["/dev/dri/renderD128"];
       environment = {
-        ALLOY_FFMPEG_PATH = "${pkgs.jellyfin-ffmpeg}/bin/ffmpeg";
         LIBVA_DRIVER_NAME = "iHD";
         ALLOY_DEFAULT_STORAGE_QUOTA_BYTES = "16106127360";
       };
@@ -81,10 +78,6 @@ in {
     systemd.services.alloy-server = {
       requires = ["alloy-storage-dirs.service"];
       after = ["alloy-storage-dirs.service"];
-      serviceConfig = {
-        PrivateDevices = lib.mkForce false;
-        DeviceAllow = ["/dev/dri/renderD128"];
-      };
     };
 
     sops.secrets.alloy_env = {
