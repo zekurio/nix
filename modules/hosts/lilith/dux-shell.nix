@@ -111,6 +111,10 @@ in {
       dux-files.enable = true;
     };
 
+    # DMS's VideoWallpaperService runs ffmpeg from PATH to extract a poster
+    # frame for video wallpaper thumbnails, lock-screen stills and matugen.
+    environment.systemPackages = [pkgs.ffmpeg-headless];
+
     home-manager.users.zekurio = {
       config,
       lib,
