@@ -33,6 +33,11 @@
   `lib.warnIf`, naming the file to delete once the version moves on. CI
   evaluates with `abort-on-warn`, so the scheduled flake.lock update fails
   instead of the workaround going inert unnoticed.
+- For temporary version bumps in overlays and package overrides, use
+  `lib.warnIf (lib.versionAtLeast prev.foo.version pinnedVersion)` so the
+  warning fires as soon as nixpkgs matches or exceeds the pin. Compare
+  against the unmodified package (`prev.foo` in an overlay). Include both
+  versions and the file or override to remove in the warning.
 - Never add a README that describes what a module does. Comments next to the
   code carry that. `README.md` only lists manual procedures such as bootstrap,
   rebuilds, and recovery.
