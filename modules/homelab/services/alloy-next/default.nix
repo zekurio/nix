@@ -10,6 +10,8 @@
   next = config.services.alloy-next;
   domain = "clips-next.${config.services.homelab.domains.zekurio}";
   port = 2553;
+  # The module's default, 3003, is Immich's classifier.
+  mlPort = 2554;
   # Same layout as production: clips on the pool, the small files on NVMe.
   storageDirs = {
     clips = "/tank/alloy-next/clips";
@@ -101,6 +103,13 @@ in {
         clipsPath = storageDirs.clips;
         thumbnailsPath = storageDirs.thumbnails;
         assetsPath = storageDirs.assets;
+      };
+
+      # Game suggestions at upload. The model is placed by hand (README:
+      # Install the Alloy game classifier's model).
+      machineLearning = {
+        enable = true;
+        port = mlPort;
       };
     };
 

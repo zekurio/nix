@@ -196,6 +196,16 @@ in {
       };
     };
 
+    # The loaded model takes about 1.1G; it is dropped after five idle minutes.
+    alloy-next-ml = when "alloy-next" {
+      serviceConfig = {
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
+        Nice = 10;
+        IOWeight = 50;
+      };
+    };
+
     blitzcrank = when "blitzcrank" {
       serviceConfig = {
         MemoryHigh = "384M";
