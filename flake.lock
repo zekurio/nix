@@ -47,11 +47,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796997551,
-        "narHash": "sha256-a+jmcof0/eFpeMFy5E0Dl1MNxpKtC9IwBYFQIc9kMvg=",
+        "lastModified": 1797002097,
+        "narHash": "sha256-y0YrGjOnCPbTop7wMwHhFmQGygxHI1k5Cj3ljuQtiI4=",
         "owner": "zekurio",
         "repo": "alloy",
-        "rev": "4afb69e5bfba190f30457ba10af2fe15a3c86aa5",
+        "rev": "402c19c21f29add7f5acca300bcab9073242483a",
         "type": "github"
       },
       "original": {
