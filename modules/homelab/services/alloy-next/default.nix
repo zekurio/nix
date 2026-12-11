@@ -77,7 +77,6 @@ in {
     # production's rows or files.
     services.alloy-next = {
       enable = true;
-      implementation = "go";
       inherit port;
       user = "alloy-next";
       group = "alloy-next";
