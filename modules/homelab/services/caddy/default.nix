@@ -38,8 +38,8 @@ in {
   options.services.homelab.caddy = {
     privateRanges = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = ["10.0.0.0/24" "100.64.0.0/10" "fd7a:115c:a1e0::/48" "127.0.0.1" "::1"];
-      description = "Source ranges allowed private access: the home LAN, Tailscale, and loopback.";
+      default = ["10.0.0.0/24" "10.0.30.2/32" "100.64.0.0/10" "fd7a:115c:a1e0::/48" "127.0.0.1" "::1"];
+      description = "Source ranges allowed private access: the home LAN, Adam's DMZ address, Tailscale, and loopback.";
     };
 
     virtualHosts = lib.mkOption {

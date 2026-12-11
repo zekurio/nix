@@ -12,7 +12,7 @@
   };
 
   services.resolved.settings.Resolve = {
-    DNS = ["10.0.0.1"];
+    DNS = ["10.0.30.1"];
     DNSSEC = false;
     Domains = ["~."];
     FallbackDNS = [];
@@ -23,7 +23,7 @@
     matchConfig.Name = "enp42s0";
     networkConfig = {
       DHCP = "yes";
-      DNS = "10.0.0.1";
+      DNS = "10.0.30.1";
     };
     dhcpV4Config = {
       UseDNS = false;
