@@ -7,7 +7,7 @@
       # systemd-resolved hands /etc/hosts entries to containers, where
       # 127.0.0.1 is the container itself, and Fluxer's SSO validation
       # rejects loopback issuers outright.
-      "10.0.0.2" = ["auth.${config.services.homelab.domains.zekurio}"];
+      "10.0.30.2" = ["auth.${config.services.homelab.domains.zekurio}"];
     };
   };
 
