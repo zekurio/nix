@@ -8,6 +8,8 @@
   cfg = config.services.homelab.alloy;
   domain = "clips.${config.services.homelab.domains.zekurio}";
   port = 2552;
+  # The module's default, 3003, is Immich's classifier.
+  mlPort = 2553;
   storageDirs = {
     clips = "/tank/alloy/clips";
     thumbnails = "/var/lib/alloy/assets/thumbnails";
@@ -43,6 +45,13 @@ in {
         clipsPath = storageDirs.clips;
         thumbnailsPath = storageDirs.thumbnails;
         assetsPath = storageDirs.assets;
+      };
+
+      # Game suggestions at upload. The classifier downloads the model that
+      # Settings → Administration → Game suggestions names from Hugging Face.
+      machineLearning = {
+        enable = true;
+        port = mlPort;
       };
     };
 
