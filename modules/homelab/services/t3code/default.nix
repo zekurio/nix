@@ -13,6 +13,20 @@
   tailscale = lib.getExe config.services.tailscale.package;
   domain = "t3.${config.services.homelab.domains.zekurio}";
   localServer = "127.0.0.1:${toString port}";
+  # Peer linking tries the destination's direct endpoints before saved routes.
+  # Adam binds loopback and Caddy terminates TLS outside T3's discovery.
+  # Patch only the server bundle, keeping the packaged dependencies and UI.
+  server = pkgs.runCommand "t3code-adam-${t3code.version}" {} ''
+    src=${t3code.unwrapped}/libexec/t3code/apps/server
+    mkdir -p "$out/dist"
+    ln -s "$src"/{node_modules,package.json} "$out/"
+    ln -s "$src"/dist/* "$out/dist/"
+    cp --remove-destination "$src"/dist/*.mjs "$out/dist/"
+    substituteInPlace "$out"/dist/server-*.mjs \
+      --replace-fail 'const endpoints = [...resolveBoundEndpoints({' \
+        'const endpoints = [{ kind: "lan", httpBaseUrl: "https://adam.${domain}" }, ...resolveBoundEndpoints({'
+    ${lib.getExe pkgs.nodejs_24} "$out/dist/bin.mjs" --version
+  '';
   site = name: reverseProxy: {
     domain = name;
     inherit reverseProxy;
@@ -39,21 +53,24 @@ in {
       # Home Manager's activation writes the agents' settings.
       after = ["network-online.target" "home-manager-${user}.service"];
       wants = ["network-online.target" "home-manager-${user}.service"];
-      path = [
-        config.home-manager.users.${user}.home.path
-        pkgs.bash
-        pkgs.coreutils
-        pkgs.nix
-      ];
+      path =
+        t3code.providerPackages
+        ++ [
+          config.home-manager.users.${user}.home.path
+          pkgs.bash
+          pkgs.coreutils
+          pkgs.nix
+        ];
       environment = {
         HOME = home;
+        T3CODE_TELEMETRY_ENABLED = "false";
         # Gradle daemons idle for 3 hours by default and keep their Kotlin
         # daemon alive with them. Reparented to PID 1, both stay in this
         # cgroup and hold about 3G of its budget long after the build ends.
         GRADLE_OPTS = "-Dorg.gradle.daemon.idletimeout=600000";
       };
       serviceConfig = {
-        ExecStart = "${lib.getExe' t3code "t3"} serve --host 127.0.0.1 --port ${toString port}";
+        ExecStart = "${lib.getExe pkgs.nodejs_24} ${server}/dist/bin.mjs serve --host 127.0.0.1 --port ${toString port}";
         User = user;
         Group = config.users.users.${user}.group;
         WorkingDirectory = home;
