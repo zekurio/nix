@@ -81,9 +81,8 @@ in {
             User = lib.mkDefault "git";
           };
 
-          # AdGuard on Flint resolves this to Adam's LAN address. Away from
-          # home, Flint's advertised subnet route carries that address over
-          # Tailscale. HostKeyAlias keeps one known-host identity.
+          # Flint and tailnet DNS return different addresses for Adam.
+          # HostKeyAlias keeps the same pinned identity on both paths.
           "adam adam.zekurio.me" = {
             HostName = "adam.zekurio.me";
             HostKeyAlias = "adam";

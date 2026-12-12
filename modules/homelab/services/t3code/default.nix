@@ -15,6 +15,12 @@ in {
   options.services.homelab.t3code.enable = lib.mkEnableOption "T3 Code remote coding server";
 
   config = lib.mkIf cfg.enable {
+    services.homelab.caddy.virtualHosts.t3code = {
+      domain = "t3.${config.services.homelab.domains.zekurio}";
+      reverseProxy = "127.0.0.1:${toString port}";
+      splitDns = true;
+    };
+
     # Agents need the user's repositories, provider credentials and Git config.
     systemd.services.t3code = {
       description = "T3 Code server";
