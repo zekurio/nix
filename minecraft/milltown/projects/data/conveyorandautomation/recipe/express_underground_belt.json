@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "UDU",
+    " G "
+  ],
+  "key": {
+    "U": "conveyorandautomation:fast_underground_belt",
+    "G": "#c:gears/iron",
+    "D": "arcforge:steel_plate"
+  },
+  "result": {
+    "id": "conveyorandautomation:express_underground_belt",
+    "count": 2
+  }
+}

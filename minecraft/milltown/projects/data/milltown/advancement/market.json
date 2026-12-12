@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Market day",
+    "description": "Set up a seed market beside the town square.",
+    "icon": {
+      "id": "farmingforblockheads:market"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmingforblockheads:market"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:root"
+}

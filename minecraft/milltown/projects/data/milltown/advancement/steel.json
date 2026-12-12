@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "First pour",
+    "description": "Turn iron and coke into steel. Six ingots and a stick also make 32 rails.",
+    "icon": {
+      "id": "arcforge:steel_ingot"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:steel_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:book"
+}

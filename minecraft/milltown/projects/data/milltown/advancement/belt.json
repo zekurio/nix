@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "First shift",
+    "description": "Connect two workshops with a short belt.",
+    "icon": {
+      "id": "conveyorandautomation:conveyor_belt"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "conveyorandautomation:conveyor_belt"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:root"
+}

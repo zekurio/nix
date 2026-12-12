@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="milltown"
+version="0.2.0"
+displayName="Milltown Projects"
+description="Town projects and industrial recipes."
+[[dependencies.milltown]]
+modId="improvement_minecarts"
+type="required"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.milltown]]
+modId="arcforge"
+type="required"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.milltown]]
+modId="conveyorandautomation"
+type="required"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.milltown]]
+modId="toms_storage"
+type="required"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.milltown]]
+modId="computercraft"
+type="required"
+ordering="AFTER"
+side="BOTH"

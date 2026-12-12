@@ -1,0 +1,32 @@
+{
+  "display": {
+    "title": "District heating",
+    "description": "Choose a project for the power district.",
+    "icon": {
+      "id": "arcforge:solar_thermal_array_controller"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:solar_thermal_array_controller",
+              "arcforge:diesel_generator_controller",
+              "arcforge:steam_generator_controller"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:cell"
+}

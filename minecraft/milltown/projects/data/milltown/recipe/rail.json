@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "S S",
+    "SWS",
+    "S S"
+  ],
+  "key": {
+    "S": "arcforge:steel_ingot",
+    "W": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:rail",
+    "count": 32
+  }
+}

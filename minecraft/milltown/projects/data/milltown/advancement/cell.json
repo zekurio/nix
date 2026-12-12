@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Portable power",
+    "description": "Prepare a tempered battery for a wireless terminal.",
+    "icon": {
+      "id": "arcforge:tempered_battery"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:tempered_battery"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:grid"
+}

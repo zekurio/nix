@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Factory plastics",
+    "description": "Make plastic sheets to upgrade a basic monitor.",
+    "icon": {
+      "id": "arcforge:plastic_sheet"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:plastic_sheet"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:well"
+}

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "The bait shop",
+    "description": "Open a tackle shop with a tackle box.",
+    "icon": {
+      "id": "aquaculture:tackle_box"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aquaculture:tackle_box"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:wharf"
+}

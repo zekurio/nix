@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Table for two",
+    "description": "Build a kitchen around a cooking table.",
+    "icon": {
+      "id": "cookingforblockheads:cooking_table"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cookingforblockheads:cooking_table"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:market"
+}

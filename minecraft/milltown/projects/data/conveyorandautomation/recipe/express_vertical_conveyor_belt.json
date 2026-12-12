@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "VDV",
+    " G "
+  ],
+  "key": {
+    "V": "conveyorandautomation:fast_vertical_conveyor_belt",
+    "G": "#c:gears/iron",
+    "D": "arcforge:steel_plate"
+  },
+  "result": {
+    "id": "conveyorandautomation:express_vertical_conveyor_belt",
+    "count": 2
+  }
+}

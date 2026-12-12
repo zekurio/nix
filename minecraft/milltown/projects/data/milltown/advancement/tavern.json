@@ -1,0 +1,33 @@
+{
+  "display": {
+    "title": "Open mic night",
+    "description": "Bring an instrument to the inn.",
+    "icon": {
+      "id": "immersive_melodies:lute"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "immersive_melodies:lute",
+              "immersive_melodies:flute",
+              "immersive_melodies:piano",
+              "immersive_melodies:tiny_drum"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:tackle"
+}

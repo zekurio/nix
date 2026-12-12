@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Backup power",
+    "description": "Build a diesel generator for a remote site.",
+    "icon": {
+      "id": "arcforge:diesel_generator_controller"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:diesel_generator_controller"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:district"
+}

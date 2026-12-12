@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Down by the river",
+    "description": "Take a fishing rod to the waterfront.",
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:fishing_rod"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:root"
+}

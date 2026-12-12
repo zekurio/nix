@@ -1,0 +1,33 @@
+{
+  "display": {
+    "title": "After dark",
+    "description": "Light the walk from the inn to the station.",
+    "icon": {
+      "id": "mcwlights:black_lamp"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mcwlights:black_lamp",
+              "mcwlights:blue_lamp",
+              "mcwlights:black_paper_lamp",
+              "minecraft:lantern"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:pantry"
+}

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Command center",
+    "description": "Bring an advanced monitor to the control room.",
+    "icon": {
+      "id": "computercraft:monitor_advanced"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "computercraft:monitor_advanced"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:polymer"
+}

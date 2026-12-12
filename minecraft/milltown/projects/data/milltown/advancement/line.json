@@ -1,0 +1,31 @@
+{
+  "display": {
+    "title": "Factory floor",
+    "description": "Make an autocrafter or a conveyor smelter.",
+    "icon": {
+      "id": "conveyorandautomation:autocrafter"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "conveyorandautomation:autocrafter",
+              "conveyorandautomation:conveyor_smelter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:sort"
+}

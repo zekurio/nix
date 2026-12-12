@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "Press the harvest",
+    "description": "Make an oil press for your farm.",
+    "icon": {
+      "id": "arcforge:oil_press"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcforge:oil_press"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:glass"
+}

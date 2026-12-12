@@ -1,0 +1,30 @@
+{
+  "display": {
+    "title": "The sorting hall",
+    "description": "Build a splitter to divide a shipment.",
+    "icon": {
+      "id": "conveyorandautomation:splitter"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "conveyorandautomation:splitter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:belt"
+}

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "title": "Pull up a chair",
+    "description": "Furnish a common room in the village.",
+    "icon": {
+      "id": "mcwfurnitures:oak_chair"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mcwfurnitures:oak_chair",
+              "mcwfurnitures:oak_bookshelf"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtain"
+    ]
+  ],
+  "parent": "milltown:attic"
+}
