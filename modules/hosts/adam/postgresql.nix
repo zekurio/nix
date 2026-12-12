@@ -5,7 +5,7 @@
 }: {
   # Pinned instead of following stateVersion. A major bump moves dataDir
   # and the module would initdb an empty cluster there, so migrate the old
-  # one by hand first (README: Upgrade adam's PostgreSQL).
+  # one by hand first (docs/postgresql.md).
   services.postgresql = {
     package = pkgs.postgresql_18;
     # Tuned for a shared 16 GiB host backed by NVMe (Immich + vchord, Fluxer,

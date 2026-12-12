@@ -1,0 +1,58 @@
+# Rebuild a host
+
+The [daily workflow](../.github/workflows/update-flake-lock.yml) updates
+`flake.lock` on `main`. Both NixOS hosts build from that branch on a timer.
+For local builds, `nh` finds `~/Git/nix` and shows a package diff before
+activation. Stage new files first so the Git flake includes them.
+
+## adam
+
+The server switches to `main` on Sundays at 03:00. To deploy sooner, push
+the changes to `main` and start the same service over SSH.
+
+```bash
+ssh adam 'sudo systemctl start --no-block nixos-upgrade.service'
+ssh adam 'journalctl -fu nixos-upgrade.service'
+```
+
+Press Ctrl+C to stop following the log. Reboot by hand for a new kernel.
+If the build hits the [unit's resource limits](../modules/hosts/adam/build-safety.nix),
+build on another machine and push the result to the cache.
+
+In an emergency, a direct rebuild bypasses the upgrade unit's limits.
+
+```bash
+ssh adam 'nixos-rebuild switch --flake github:zekurio/nix/main#adam --sudo'
+```
+
+## lilith
+
+To apply local changes now, run `nh os switch`. To wait until the next
+reboot, run `nh os boot`.
+
+The daily build sets `main` as the boot default and leaves the running
+session alone. If it runs after a local switch, the next reboot starts
+`main`. Your unpushed edits stay in the checkout.
+
+If `nh` is unavailable, keep the `path:` prefix so root can read the checkout.
+
+```bash
+sudo nixos-rebuild switch --flake path:/home/zekurio/Git/nix#lilith
+```
+
+## sachiel
+
+Pull the latest changes and switch manually. Skip the pull when testing
+local edits.
+
+```bash
+cd ~/Git/nix
+git pull
+nh darwin switch
+```
+
+If `nh` is unavailable, use the same checkout directly.
+
+```bash
+sudo darwin-rebuild switch --flake path:/Users/zekurio/Git/nix#sachiel
+```

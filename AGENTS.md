@@ -1,71 +1,88 @@
-# Repository guidance
+# Working on this flake
 
-## Structure
+Work directly on `main`. Do not create branches. Check `git status --short`
+before editing and preserve unrelated changes, including staged work.
+Update flake inputs only when the task requires it.
 
-- Every `.nix` file under a directory of `modules/` is a module of the class
-  that directory serves: NixOS, nix-darwin, or Home Manager. `flake.nix`
-  imports the directories with `import-tree`, so there are no import lists.
-  `flake.nix` wires inputs, hosts, and the formatter.
-- `modules/common/` holds modules shared by NixOS and nix-darwin; use only
-  options both platforms define there. `modules/nixos/` and `modules/darwin/`
-  hold each platform's base, `modules/homelab/` the homelab services that only
-  `adam` imports, `modules/hosts/<host>/` one host, and `modules/home/zekurio/`
-  the Home Manager profile, exported as `homeModules.zekurio`.
-- Put configuration in focused modules named after their concern, one concern
-  per file. Never add a catch-all such as `configuration.nix`.
-- `inputs` is a module argument in every class. `flake.nix` passes it through
-  `specialArgs` and the user modules through `extraSpecialArgs`; take it from
-  the module arguments and nowhere else.
-- Never import module files by relative path. Define shared values as options
-  that every consumer reads, as in `modules/homelab/domains.nix`. Relative
-  paths are allowed for `_`-prefixed package expressions used with
-  `callPackage`; `import-tree` ignores these files.
-- Import third-party modules in the file that configures them.
-- Service options use `services.homelab.<name>`; shared host features use
-  `modules.*`. Follow neighbouring modules.
+## Choose where the change belongs
 
-## Nix conventions
+Use the narrowest scope that covers the affected machines. Check a nearby
+module for the local pattern. [flake.nix](flake.nix) defines which hosts
+import each directory.
 
-- Never nest `imports` to control merge order. Use `lib.mkBefore`, `lib.mkAfter`,
-  or `lib.mkDefault` where appropriate and explain why.
-- Comment non-obvious constraints and surprising behavior, not assignments.
-- Tie a workaround for one upstream release to that release with
-  `lib.warnIf`, naming the file to delete once the version moves on. CI
-  evaluates with `abort-on-warn`, so the scheduled flake.lock update fails
-  instead of the workaround going inert unnoticed.
-- For temporary version bumps in overlays and package overrides, use
-  `lib.warnIf (lib.versionAtLeast prev.foo.version pinnedVersion)` so the
-  warning fires as soon as nixpkgs matches or exceeds the pin. Compare
-  against the unmodified package (`prev.foo` in an overlay). Include both
-  versions and the file or override to remove in the warning.
-- Never add a README that describes what a module does. Comments next to the
-  code carry that. `README.md` only lists manual procedures such as bootstrap,
-  rebuilds, and recovery.
-- Add substituters to `flake.nix`'s static `nixConfig` only;
-  `modules/common/nix.nix` reads them from there.
-- Declare service exposure in the service module through
-  `services.homelab.caddy.virtualHosts.<name>`. Vhosts are private by default;
-  set `public = true` deliberately. Private services sharing a public domain
-  restrict their paths with an `@blocked` matcher in `extraConfig`.
+| Scope | Directory |
+| --- | --- |
+| One machine | `modules/hosts/adam/`, `modules/hosts/lilith/` or `modules/hosts/sachiel/` |
+| Homelab services on adam | `modules/homelab/` |
+| Both NixOS hosts | `modules/nixos/` |
+| nix-darwin | `modules/darwin/` |
+| System options available on both platforms | `modules/common/` |
+| Home Manager profile exported as `homeModules.zekurio` | `modules/home/zekurio/` |
 
-## Secrets
+Keep the README as an introduction and index. Put manual procedures in
+`docs/` and link them from the README. Explain surprising behavior next to
+the code. Skip module READMEs and comments that repeat assignments.
 
-- Edit `secrets/<host>.yaml` only through `sops`; never read or write plaintext
-  under `secrets/`. Host age recipients are defined in `.sops.yaml`.
-- Name credentials after their owner, for example `radarr_api_key`, and declare
-  each secret in the module that consumes it.
-- Use raw values for shared credentials or options expecting a value file,
-  `<service>_env` for one service's `EnvironmentFile`, and `sops.templates`
-  to compose secrets into env or config files.
-- Nix secret names must match YAML keys. Rename keys and references together;
-  never hide renames with `key = "..."`.
+## Write a module
 
-## Validation and Git
+- Name each file for one concern. `import-tree` discovers modules automatically.
+  Keep local modules out of `imports` and avoid catch-all files.
+- Take `inputs` from the module arguments. Import a third-party module in the
+  file that configures it. For a local package, use an underscore-prefixed
+  expression such as `pkgs.callPackage ./_foo.nix {}`. The prefix keeps it
+  out of module discovery.
+- Share values through options, as in [domains.nix](modules/homelab/domains.nix).
+  Use `modules.*` for shared host features and `services.homelab.<name>` for
+  homelab services.
+- Use `lib.mkBefore` or `lib.mkAfter` for ordering and `lib.mkDefault` for a
+  fallback. Explain why the override is needed. Avoid nested imports to
+  influence merge order.
+- Add substituters only to the literal `nixConfig` in `flake.nix`.
+  [The system configuration](modules/common/nix.nix) reads it directly.
 
-- Stage new or renamed files before evaluation; flakes only see tracked files.
-- Run `nix fmt` and `nix flake check` before completing code changes.
-  Build a host only when the changes warrant it.
-- Do not update flake inputs unless required by the task.
-- Work directly on `main`. Never create branches; diff against `origin/main`.
-- Commits use `type(scope): summary`, with optional scope.
-  Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.
+## Expose a service
+
+Declare `services.homelab.caddy.virtualHosts.<name>` in the service module.
+Keep the private default unless public access is intended. If a private
+service shares a public domain, restrict its paths with an `@blocked`
+matcher in `extraConfig`.
+
+## Handle secrets
+
+Edit `secrets/<host>.yaml` only with `sops`. Never read or write plaintext
+under `secrets/`. Host recipients live in [`.sops.yaml`](.sops.yaml).
+
+Declare each secret in the consuming module. Name it after its owner, for
+example `radarr_api_key`. Keep YAML keys and Nix names identical. Rename
+both and all references together instead of adding a `key` alias.
+
+- Store a raw value for a shared credential or an option that reads a file.
+- Use `<service>_env` for one service's `EnvironmentFile`.
+- Use `sops.templates` to assemble an environment or config file from secrets.
+
+## Make temporary fixes expire
+
+CI treats evaluation warnings as errors so the scheduled lock update catches
+stale workarounds. Use `lib.warnIf` and name the file or override to remove.
+
+- For a fix tied to one release, warn when the upstream version changes.
+- For a temporary version bump, warn when the unmodified package catches up.
+  In an overlay, use `lib.warnIf (lib.versionAtLeast prev.foo.version pinnedVersion)`.
+  Include both versions in the warning.
+
+## Verify the change
+
+Stage new and renamed files before evaluation. Git flakes omit untracked
+files. For code changes, run the formatter and the [CI check](.github/workflows/check.yml).
+
+```bash
+nix fmt
+nix flake check --accept-flake-config --option abort-on-warn true
+```
+
+Build a host only when the change needs verification beyond evaluation and
+the flake tests. For documentation changes, check local links and examples.
+
+Review `git diff origin/main` for unintended changes. Report which checks ran
+and any failures or gaps. When committing, use `type(scope): summary` with
+an optional scope. Use `feat`, `fix`, `docs`, `chore`, `refactor` or `test`.

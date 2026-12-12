@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 384 88" width="384" height="88" role="img" aria-labelledby="title">
+  <title id="title">zekurio/nix</title>
+  <desc>Nix snowflake by Simon Frankau and Tim Cuthbertson, recolored and centered.
+    https://github.com/NixOS/nixos-artwork/blob/master/logo/nix-snowflake-colours.svg
+    CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  </desc>
+  <defs>
+    <path id="arm" transform="scale(.55) translate(-407.3 715.8)"
+          d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8256 z"/>
+    <g id="pair">
+      <use xlink:href="#arm" fill="#ff542b"/>
+      <use xlink:href="#arm" transform="rotate(60)" fill="#ffac69"/>
+    </g>
+  </defs>
+  <rect width="384" height="88" rx="10" fill="#141213"/>
+  <g transform="translate(330 44) scale(.23)">
+    <use xlink:href="#pair"/>
+    <use xlink:href="#pair" transform="rotate(120)"/>
+    <use xlink:href="#pair" transform="rotate(240)"/>
+  </g>
+  <text x="22" y="56" font-family="DejaVu Sans Mono, monospace" font-size="38"
+        fill="#fff1d7">zekurio<tspan fill="#ff6539">/</tspan>nix</text>
+</svg>

@@ -63,7 +63,7 @@
           autoGenerateKeys = true;
           # Firmware key enrollment is intentionally manual: OEM and both
           # generations of Microsoft keys must be retained for Windows and
-          # Option ROMs. See the Lilith bootstrap notes in README.md.
+          # Option ROMs. See docs/nixos.md.
           autoEnrollKeys.enable = false;
         };
       };
