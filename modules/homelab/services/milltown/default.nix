@@ -88,6 +88,7 @@ in {
         fi
         ln -sfnT loader-${version}/libraries libraries
         ln -sfnT ${pack}/mods mods
+        install -m644 ${../../../../minecraft/milltown/server-icon.png} server-icon.png
         install -m600 ${properties} server.properties
         install -m600 ${whitelist} whitelist.json
         echo eula=${lib.boolToString cfg.eula} > eula.txt

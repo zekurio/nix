@@ -22,6 +22,7 @@
   settings = pkgs.writeText "instance.cfg" ''
     [General]
     InstanceType=OneSix
+    iconKey=milltown
     name=Milltown ${pack.versionId}
     OverrideMemory=true
     MinMemAlloc=1024
@@ -34,11 +35,18 @@ in {
     lib,
     ...
   }: {
+    xdg.dataFile."PrismLauncher/icons/milltown.png".source = ../../../minecraft/milltown/icon.png;
+
     # Prism rewrites its metadata. Seed each release once and leave saves and local edits alone.
     home.activation.milltown = lib.hm.dag.entryAfter ["writeBoundary"] ''
       instances=${lib.escapeShellArg "${config.xdg.dataHome}/PrismLauncher/instances"}
       target="$instances/Milltown-${pack.versionId}"
-      if [ ! -e "$target" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
+      # Instances created before the icon was added may already have a custom one.
+      if [ -f "$target/instance.cfg" ]; then
+        if ! grep -q '^iconKey=' "$target/instance.cfg"; then
+          run sed -i '/^\[General\]$/a iconKey=milltown' "$target/instance.cfg"
+        fi
+      elif [ ! -e "$target" ] && [ -z "''${DRY_RUN_CMD:-}" ]; then
         mkdir -p "$instances"
         tmp=$(mktemp -d "$instances/.milltown.XXXXXX")
         install -m644 ${profile} "$tmp/mmc-pack.json"
