@@ -57,6 +57,18 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    homebrew-core = {
+      url = "github:Homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:Homebrew/homebrew-cask";
+      flake = false;
+    };
+    homebrew-tap = {
+      url = "github:nolight132/homebrew-tap";
+      flake = false;
+    };
     nix-linux-builder.url = "github:input-output-hk/nix-linux-builder";
 
     sops-nix = {

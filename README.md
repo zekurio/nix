@@ -136,6 +136,11 @@ sudo nix --extra-experimental-features 'nix-command flakes' \
     --flake path:/Users/zekurio/Git/nix#sachiel
 ```
 
+On the first switch from mutable Homebrew taps, the old checkout moves to
+`/opt/homebrew/Library/Taps.before-nix`. To refresh the pinned definitions,
+run `nix flake update homebrew-core homebrew-cask homebrew-tap` and switch.
+Use `brew upgrade --cask <name>` to upgrade an installed app.
+
 ## Enroll Lilith's Secure Boot keys
 
 Test NixOS and Windows with Secure Boot disabled, then put the firmware in

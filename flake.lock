@@ -373,6 +373,54 @@
         "type": "github"
       }
     },
+    "homebrew-cask": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797099906,
+        "narHash": "sha256-/PnklpXBXwDjFSRnEylX5CbBoBoMi6ZHr1jW+J45IIs=",
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "rev": "370fc35da573253d07bd8e6e29a1acd0fa0da7db",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "type": "github"
+      }
+    },
+    "homebrew-core": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797101102,
+        "narHash": "sha256-is2eyZBZOPPg+k+ztUmiWgUkfqcmzLYj3RMEeJQBTjY=",
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "rev": "b6bae9b7e3ca319acd06b5db495c0bff106d6024",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "type": "github"
+      }
+    },
+    "homebrew-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797084534,
+        "narHash": "sha256-zw2sTFLy5uk2CBaYaPiLZe+0lG9FHDihUVPXPyN2BeQ=",
+        "owner": "nolight132",
+        "repo": "homebrew-tap",
+        "rev": "821744c0d2b9c0430079c19b0836a2bea98c1226",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nolight132",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -654,6 +702,9 @@
         "fluxer-nix": "fluxer-nix",
         "helium": "helium",
         "home-manager": "home-manager_2",
+        "homebrew-cask": "homebrew-cask",
+        "homebrew-core": "homebrew-core",
+        "homebrew-tap": "homebrew-tap",
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "nix-darwin": "nix-darwin",
