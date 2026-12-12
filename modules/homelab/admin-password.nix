@@ -43,27 +43,11 @@ in {
         "prowlarr"
         "radarr"
         "sabnzbd"
-        "slskd"
         "sonarr"
       ]);
     };
 
-    sops.templates."slskd-admin.env" = lib.mkIf config.services.homelab.slskd.enable {
-      content = ''
-        SLSKD_USERNAME=${adminUsername}
-        SLSKD_PASSWORD=${config.sops.placeholder.admin_password}
-      '';
-      owner = "slskd";
-      group = "slskd";
-      mode = "0400";
-    };
-
     systemd.services = lib.mkMerge [
-      (lib.mkIf config.services.homelab.slskd.enable {
-        slskd.serviceConfig.EnvironmentFile = lib.mkAfter [
-          config.sops.templates."slskd-admin.env".path
-        ];
-      })
       (lib.mkIf config.services.homelab.sonarr.enable {
         sonarr = mkServarrAuth "${config.services.sonarr.dataDir}/sonarr.db";
       })

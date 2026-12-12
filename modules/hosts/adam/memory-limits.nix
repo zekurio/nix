@@ -119,15 +119,6 @@ in {
       };
     };
 
-    aurral = when "aurral" {
-      serviceConfig = {
-        MemoryHigh = "1G";
-        MemoryMax = "1536M";
-        Nice = 5;
-        IOWeight = 50;
-      };
-    };
-
     sonarr = when "sonarr" {
       serviceConfig = {
         MemoryHigh = "384M";
@@ -150,15 +141,6 @@ in {
       serviceConfig = {
         MemoryHigh = "256M";
         MemoryMax = "384M";
-        Nice = 5;
-        IOWeight = 50;
-      };
-    };
-
-    slskd = when "slskd" {
-      serviceConfig = {
-        MemoryHigh = "384M";
-        MemoryMax = "640M";
         Nice = 5;
         IOWeight = 50;
       };

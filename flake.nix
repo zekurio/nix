@@ -26,6 +26,7 @@
 
   inputs = {
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    sonora.url = "github:sonorahq/sonora/stable";
     import-tree.url = "github:vic/import-tree";
 
     disko = {
@@ -209,18 +210,12 @@
             compile_check ${./modules/home/zekurio/cli/agents} test_merge_json.scm
             compile_check ${./modules/homelab} servarr_auth.scm
             compile_check ${./modules/homelab} test_servarr_auth.scm
-            compile_check ${./modules/homelab/services/aurral} aurral_provision.scm
-            compile_check ${./modules/homelab/services/aurral} test_aurral_provision.scm
             compile_check ${./modules/hosts/lilith/hdr} hdr_mode.scm
             compile_check ${./modules/hosts/lilith/hdr} test_hdr_mode.scm
-            compile_check ${./modules/hosts/lilith/dux-theme} feishin_shade.scm
-            compile_check ${./modules/hosts/lilith/dux-theme} test_feishin_shade.scm
 
             guile --no-auto-compile -L ${./modules/home/zekurio/cli/agents} -s ${./modules/home/zekurio/cli/agents}/test_merge_json.scm
             guile --no-auto-compile -L ${./modules/homelab} -s ${./modules/homelab}/test_servarr_auth.scm
-            guile --no-auto-compile -L ${./modules/homelab/services/aurral} -s ${./modules/homelab/services/aurral}/test_aurral_provision.scm
             guile --no-auto-compile -L ${./modules/hosts/lilith/hdr} -s ${./modules/hosts/lilith/hdr}/test_hdr_mode.scm
-            guile --no-auto-compile -L ${./modules/hosts/lilith/dux-theme} -s ${./modules/hosts/lilith/dux-theme}/test_feishin_shade.scm
             touch $out
           '';
 

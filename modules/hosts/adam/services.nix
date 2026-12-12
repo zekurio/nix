@@ -4,7 +4,6 @@
     anvil.enable = true;
     attic.enable = true;
 
-    aurral.enable = true;
     blitzcrank = {
       enable = true;
       fluxer = {
@@ -28,7 +27,6 @@
     radarr.enable = true;
     sabnzbd.enable = true;
     silo.enable = true;
-    slskd.enable = true;
     sonarr.enable = true;
     syncthing.enable = true;
     t3code.enable = true;

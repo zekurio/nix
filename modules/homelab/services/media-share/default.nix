@@ -28,16 +28,13 @@
     walkRoots
     ++ [
       "${usenetDownloadsDir}/complete"
-      "${usenetDownloadsDir}/complete/aurral"
       "${usenetDownloadsDir}/complete/manual"
       "${usenetDownloadsDir}/complete/radarr"
       "${usenetDownloadsDir}/complete/sonarr"
-      "${usenetDownloadsDir}/complete/slskd"
       "${usenetDownloadsDir}/converted"
       "${usenetDownloadsDir}/converted/radarr"
       "${usenetDownloadsDir}/converted/sonarr"
       "${usenetDownloadsDir}/incomplete"
-      "${usenetDownloadsDir}/incomplete/slskd"
     ];
 
   # Create root dirs as setgid + group-writable
@@ -144,7 +141,7 @@ in {
     downloadsRoot = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/downloads";
-      description = "Root directory for the shared download and import tree used by the usenet and soulseek automation.";
+      description = "Root directory for the shared download and import tree used by Usenet automation.";
     };
   };
 

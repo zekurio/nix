@@ -33,9 +33,8 @@ in {
       DOTNET_GCConserveMemory = "9";
     };
 
-    # Pin the API key to the sops value Aurral provisions against. Prowlarr
-    # runs under DynamicUser, so systemd reads the root-owned env file before
-    # dropping privileges.
+    # Prowlarr uses DynamicUser, so systemd reads the root-owned env file
+    # before dropping privileges.
     sops.secrets.prowlarr_api_key = {};
     sops.templates."prowlarr.env" = {
       content = "PROWLARR__AUTH__APIKEY=${config.sops.placeholder.prowlarr_api_key}\n";

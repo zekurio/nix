@@ -4,13 +4,12 @@
     user = "zekurio";
     taps = [
       {
-        name = "kgarner7/feishin";
+        name = "nolight132/tap";
         trusted = true;
       }
     ];
     casks = [
       "1password"
-      "feishin"
       "fluxer"
       "ghostty"
       "helium-browser"
@@ -19,6 +18,7 @@
       "mullvad-vpn"
       "notion"
       "signal"
+      "sonora"
       "steam"
       "t3-code"
       "tailscale-app"
