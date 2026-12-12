@@ -81,7 +81,7 @@ in {
             User = lib.mkDefault "git";
           };
 
-          # Flint and tailnet DNS return different addresses for Adam.
+          # Flint returns Adam's LAN or Tailscale address by DNS client IP.
           # HostKeyAlias keeps the same pinned identity on both paths.
           "adam adam.zekurio.me" = {
             HostName = "adam.zekurio.me";
