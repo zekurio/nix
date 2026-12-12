@@ -11,14 +11,25 @@
   port = 3773;
   servePort = 8443;
   tailscale = lib.getExe config.services.tailscale.package;
+  domain = "t3.${config.services.homelab.domains.zekurio}";
+  localServer = "127.0.0.1:${toString port}";
+  site = name: reverseProxy: {
+    domain = name;
+    inherit reverseProxy;
+    splitDns = true;
+  };
 in {
   options.services.homelab.t3code.enable = lib.mkEnableOption "T3 Code remote coding server";
 
   config = lib.mkIf cfg.enable {
-    services.homelab.caddy.virtualHosts.t3code = {
-      domain = "t3.${config.services.homelab.domains.zekurio}";
-      reverseProxy = "127.0.0.1:${toString port}";
-      splitDns = true;
+    services.homelab.caddy.virtualHosts = {
+      # Existing clients are paired to this origin.
+      t3code = site domain localServer;
+      t3code-adam = site "adam.${domain}" localServer;
+      t3code-lilith = site "lilith.${domain}" "https://lilith.tail8968fc.ts.net";
+      # Sachiel can disconnect from Tailscale at home. Its launch agent
+      # forwards the desktop server to this loopback port over SSH.
+      t3code-sachiel = site "sachiel.${domain}" "127.0.0.1:13773";
     };
 
     # Agents need the user's repositories, provider credentials and Git config.
