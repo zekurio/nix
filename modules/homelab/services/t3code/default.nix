@@ -40,7 +40,17 @@ in {
       # Existing clients are paired to this origin.
       t3code = site domain localServer;
       t3code-adam = site "adam.${domain}" localServer;
-      t3code-lilith = site "lilith.${domain}" "https://lilith.tail8968fc.ts.net";
+      # T3 derives the MCP token audience from Host. Caddy otherwise sends
+      # the HTTPS upstream's tailnet name, which Sachiel can't use off VPN.
+      t3code-lilith = {
+        domain = "lilith.${domain}";
+        splitDns = true;
+        extraConfig = ''
+          reverse_proxy https://lilith.tail8968fc.ts.net {
+            header_up Host {host}
+          }
+        '';
+      };
       # Sachiel can disconnect from Tailscale at home. Its launch agent
       # forwards the desktop server to this loopback port over SSH.
       t3code-sachiel = site "sachiel.${domain}" "127.0.0.1:13773";
