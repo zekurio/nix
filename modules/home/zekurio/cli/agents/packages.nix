@@ -131,6 +131,7 @@
       pkgs.unzip
       pkgs.yq-go
     ]
+    ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap
     ++ lib.optional cfg.browser.enable llmAgents.opencode-browse;
 in {
   options.agents = {
