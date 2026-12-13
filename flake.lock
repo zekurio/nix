@@ -27,15 +27,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797170287,
-        "narHash": "sha256-WThvXnOswBMVamDhFgrbn0QeMkfDDJ1mwXoxqRQ/ScY=",
+        "lastModified": 1797200664,
+        "narHash": "sha256-FdJR2RIpkSeiSRmyRSmL+ZE8gVvnPj6la1jEPsXMCD0=",
         "owner": "zekurio",
         "repo": "alloy",
-        "rev": "9ec922cffcede5d591fecf65d90bc02f0fe572f6",
+        "rev": "c33626fc34c6367034e2ce4d779edce440d2c200",
         "type": "github"
       },
       "original": {
         "owner": "zekurio",
+        "ref": "t3/full-codebase-review",
         "repo": "alloy",
         "type": "github"
       }
