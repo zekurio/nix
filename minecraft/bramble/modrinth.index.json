@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "game": "minecraft",
-  "versionId": "0.1.0",
+  "versionId": "0.1.1",
   "name": "Bramble",
   "summary": "A relaxed Vanilla+ modpack for 26.3 focused on building, decoration, Silent Gear, and steady progression.",
   "files": [
@@ -1431,21 +1431,6 @@
       }
     },
     {
-      "path": "mods/AdvancementPlaques-26.3-neoforge-1.7.3.jar",
-      "hashes": {
-        "sha1": "605036e0b119683009929dbcad3d5d13bef3eedd",
-        "sha512": "a1f9627e6c9a998e42edbd03aac7ae9a38530ed6e96f1cdcd271ae271c377ac207d09810afaabbc768dd48ec9652c97a4afe4e1bceb5c9ea331dc72a981d58bc"
-      },
-      "downloads": [
-        "https://cdn.modrinth.com/data/9NM0dXub/versions/XqQOUqXk/AdvancementPlaques-26.3-neoforge-1.7.3.jar"
-      ],
-      "fileSize": 196492,
-      "env": {
-        "client": "required",
-        "server": "unsupported"
-      }
-    },
-    {
       "path": "mods/DistantHorizons-3.4.1-26.3-fabric-neoforge.jar",
       "hashes": {
         "sha1": "066aca22525e66eb075699419943de51298cf03b",
@@ -1710,21 +1695,6 @@
         "https://cdn.modrinth.com/data/hYykXjDp/versions/FS7j9uST/fzzy_config-0.7.7%2Bfix3%2B26.3%2Bneoforge.jar"
       ],
       "fileSize": 2349016,
-      "env": {
-        "client": "required",
-        "server": "unsupported"
-      }
-    },
-    {
-      "path": "mods/Iceberg-26.3-neoforge-1.4.3.2.jar",
-      "hashes": {
-        "sha1": "f4d07b36d194151479335f952588d119ed951d57",
-        "sha512": "613b90f0a976b5fae2493b7d4502f1fea311738c358762d16b68e8184f0794b722714133f164f3ad22360f29ba55d747d4c6d1fbe778a18fa2a2dbf0b53cbd53"
-      },
-      "downloads": [
-        "https://cdn.modrinth.com/data/5faXoLqX/versions/cMrzvYxJ/Iceberg-26.3-neoforge-1.4.3.2.jar"
-      ],
-      "fileSize": 165630,
       "env": {
         "client": "required",
         "server": "unsupported"

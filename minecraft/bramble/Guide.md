@@ -122,7 +122,6 @@ The dedicated server includes Chunky and seeds a one-time Overworld pregeneratio
 | Atmosphere | [ambientsounds](https://modrinth.com/mod/fM515JnW/version/dCMudV9Z) | 6.3.11 | release | Client |
 | Atmosphere | [particle-rain](https://modrinth.com/mod/nrikgvxm/version/7LQ75TVK) | v4.0.4+26.3-neoforge | release | Client |
 | Atmosphere | [subtle-effects](https://modrinth.com/mod/4q8UOK1d/version/jrMOBGI0) | 1.15.3 | release | Client |
-| Atmosphere | [advancement-plaques](https://modrinth.com/mod/9NM0dXub/version/XqQOUqXk) | 1.7.3 | release | Client |
 | Atmosphere | [distanthorizons](https://modrinth.com/mod/uCdwusMi/version/IhoXrCRh) | 3.4.1-26.3 | release | Client |
 | Library | [puzzles-lib](https://modrinth.com/mod/QAGBst4M/version/CgGKiu2a) | 26.3.19 | release | Both |
 | Library | [supermartijn642s-config-lib](https://modrinth.com/mod/LN9BxssP/version/FWhB6iGJ) | 1.1.8-neoforge-mc26.3 | release | Both |
@@ -141,7 +140,6 @@ The dedicated server includes Chunky and seeds a one-time Overworld pregeneratio
 | Library | [searchables](https://modrinth.com/mod/fuuu3xnx/version/V62qRRhH) | 1.0.3 | release | Client |
 | Library | [creativecore](https://modrinth.com/mod/OsZiaDHq/version/vAuq0QA4) | 2.14.25 | release | Client |
 | Library | [fzzy-config](https://modrinth.com/mod/hYykXjDp/version/FS7j9uST) | 0.7.7+fix3+26.3+neoforge | release | Client |
-| Library | [iceberg](https://modrinth.com/mod/5faXoLqX/version/cMrzvYxJ) | 1.4.3.2 | release | Client |
 | Library | [kotlin-lang-forge](https://modrinth.com/mod/1vrSzlao/version/1rpE7ByS) | 2.20.2-k2.5.0-3.1+neoforge | release | Client |
 
 | Graphics | [Mellow](https://modrinth.com/shader/BUxf36AP/version/PBhzx8fG) | 3.5.1 | release | Client |
