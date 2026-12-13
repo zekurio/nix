@@ -1,5 +1,5 @@
 {
-  services.homelab.bramble = {
+  services.homelab.continuum = {
     enable = true;
     eula = true;
     address = "100.77.212.45";
