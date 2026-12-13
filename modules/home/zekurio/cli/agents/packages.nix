@@ -171,6 +171,24 @@ in {
     };
   };
 
+  # Codex pins the managed app-server separately. Updating from the CLI
+  # restarts a running daemon, so skip matching versions and unconfigured hosts.
+  config.home.activation.codexDaemon = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    if [ -L "''${CODEX_HOME:-$HOME/.codex}/packages/app-server-daemon/current" ]; then
+      if daemonInfo=$(${lib.getExe codex} app-server daemon version); then
+        if ${lib.getExe pkgs.jq} -e '
+          .cliVersion != .managedCodexVersion or
+          (.status == "running" and .cliVersion != .appServerVersion)
+        ' <<< "$daemonInfo" >/dev/null; then
+          run ${lib.getExe codex} app-server daemon update --from-cli --yes ||
+            echo "Could not sync the Codex daemon with the CLI" >&2
+        fi
+      else
+        echo "Could not check the Codex daemon version" >&2
+      fi
+    fi
+  '';
+
   config.home.packages =
     clis
     ++ tools
