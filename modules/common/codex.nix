@@ -15,6 +15,7 @@
       # flake.lock moves the CLI; Codex's own updater cannot replace a store
       # path.
       check_for_update_on_startup = false;
+      approvals_reviewer = "auto_review";
     }
     // lib.optionalAttrs (mcpServers != {}) {mcp_servers = mcpServers;};
 in {
