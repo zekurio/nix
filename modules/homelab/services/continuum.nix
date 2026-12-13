@@ -20,6 +20,7 @@
     online-mode=true
     white-list=true
     enforce-whitelist=true
+    difficulty=normal
     allow-flight=true
     spawn-protection=0
     view-distance=8
@@ -97,6 +98,8 @@ in {
           done
           touch .seeded-${pack.version}
         fi
+        # FTB's Default Server Properties mod replaces server.properties on first boot.
+        install -m600 ${properties} default-server.properties
         install -m600 ${properties} server.properties
         install -m600 ${whitelist} whitelist.json
         echo eula=${lib.boolToString cfg.eula} > eula.txt
