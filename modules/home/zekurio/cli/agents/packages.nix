@@ -180,7 +180,15 @@ in {
           .cliVersion != .managedCodexVersion or
           (.status == "running" and .cliVersion != .appServerVersion)
         ' <<< "$daemonInfo" >/dev/null; then
-          run ${lib.getExe codex} app-server daemon update --from-cli --yes ||
+          # A restarted daemon inherits its parent's PATH and cgroup. Use the
+          # user manager so the next Home Manager restart won't kill it.
+          update=(${lib.getExe codex} app-server daemon update --from-cli --yes)
+          ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      update=(${pkgs.systemd}/bin/systemd-run --user --collect --property=ExitType=cgroup
+        --setenv=CODEX_HOME="''${CODEX_HOME:-$HOME/.codex}" "''${update[@]}")
+    ''}
+          run "''${update[@]}" ||
             echo "Could not sync the Codex daemon with the CLI" >&2
         fi
       else
