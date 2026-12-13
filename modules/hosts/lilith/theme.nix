@@ -7,10 +7,13 @@
       # blue by default; grey stays neutral whatever colours Dux picks.
       (papirus-icon-theme.override {color = "grey";})
       qtengine
+      darkly
     ];
     # DMS rewrites qtengine's colour scheme and icon theme on every theme
     # change, and running Qt 6 apps repaint without a restart.
     sessionVariables.QT_QPA_PLATFORMTHEME = "qtengine";
+    # Keep qtengine as the palette provider, but replace its Fusion widgets.
+    sessionVariables.QT_STYLE_OVERRIDE = "Darkly";
   };
   # Puts the system profile's Qt plugins, qtengine among them, on
   # QT_PLUGIN_PATH.
