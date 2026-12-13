@@ -4,8 +4,8 @@
   pkgs,
   ...
 }: let
-  cfg = config.services.homelab.milltown;
-  pack = pkgs.callPackage ../../../../minecraft/milltown/_pack.nix {side = "server";};
+  cfg = config.services.homelab.bramble;
+  pack = pkgs.callPackage ../../../../minecraft/bramble/_pack.nix {side = "server";};
   version = pack.dependencies.neoforge;
   java = "${pkgs.jdk25_headless}/bin/java";
   installer = pkgs.fetchurl {
@@ -14,7 +14,7 @@
   };
   whitelist = pkgs.writeText "whitelist.json" (builtins.toJSON (lib.mapAttrsToList (name: uuid: {inherit name uuid;}) cfg.players));
   properties = pkgs.writeText "server.properties" ''
-    motd=Milltown - Foundry & Freight
+    motd=Bramble
     server-ip=${cfg.address}
     server-port=25565
     online-mode=true
@@ -22,13 +22,33 @@
     enforce-whitelist=true
     difficulty=easy
     gamemode=survival
-    view-distance=8
-    simulation-distance=5
+    view-distance=${toString cfg.viewDistance}
+    simulation-distance=${toString cfg.simulationDistance}
     use-native-transport=false
   '';
+  chunkyConfig = pkgs.writeText "chunky-config.json" (builtins.toJSON {
+    version = 2;
+    language = "en";
+    continueOnRestart = cfg.pregenRadius > 0;
+    forceLoadExistingChunks = false;
+    silent = false;
+    updateInterval = 30;
+    playerPauseCount = 1;
+  });
+  overworldTask = pkgs.writeText "overworld.properties" ''
+    world=minecraft:overworld
+    cancelled=false
+    center-x=0
+    center-z=0
+    radius=${toString cfg.pregenRadius}
+    shape=square
+    pattern=concentric
+    chunks=0
+    time=0
+  '';
 in {
-  options.services.homelab.milltown = {
-    enable = lib.mkEnableOption "Milltown NeoForge server";
+  options.services.homelab.bramble = {
+    enable = lib.mkEnableOption "Bramble NeoForge server";
     eula = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -42,32 +62,47 @@ in {
       type = lib.types.attrsOf lib.types.str;
       description = "Allowed Java profile names mapped to UUIDs.";
     };
+    viewDistance = lib.mkOption {
+      type = lib.types.ints.between 3 32;
+      default = 12;
+      description = "Chunk view distance sent to players.";
+    };
+    simulationDistance = lib.mkOption {
+      type = lib.types.ints.between 3 32;
+      default = 10;
+      description = "Chunk simulation distance for ticking entities and farms.";
+    };
+    pregenRadius = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 2500;
+      description = "Overworld radius in blocks to pregenerate with Chunky while empty. Set to 0 to disable.";
+    };
   };
   config = lib.mkIf cfg.enable {
     assertions = [
       {
         assertion = cfg.eula;
-        message = "Milltown requires acceptance of the Minecraft EULA.";
+        message = "Bramble requires acceptance of the Minecraft EULA.";
       }
     ];
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [25565];
-    users.groups.milltown = {};
-    users.users.milltown = {
+    users.groups.bramble = {};
+    users.users.bramble = {
       isSystemUser = true;
-      group = "milltown";
-      home = "/var/lib/milltown";
+      group = "bramble";
+      home = "/var/lib/bramble";
     };
-    systemd.services.milltown = {
-      description = "Milltown Minecraft server";
+    systemd.services.bramble = {
+      description = "Bramble Minecraft server";
       after = ["network-online.target" "tailscaled.service"];
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];
       serviceConfig = {
-        User = "milltown";
-        Group = "milltown";
-        StateDirectory = "milltown";
+        User = "bramble";
+        Group = "bramble";
+        StateDirectory = "bramble";
         StateDirectoryMode = "0750";
-        WorkingDirectory = "/var/lib/milltown";
+        WorkingDirectory = "/var/lib/bramble";
         Restart = "on-failure";
         RestartSec = 30;
         TimeoutStartSec = "15min";
@@ -88,9 +123,16 @@ in {
         fi
         ln -sfnT loader-${version}/libraries libraries
         ln -sfnT ${pack}/mods mods
-        install -m644 ${../../../../minecraft/milltown/server-icon.png} server-icon.png
+        install -m644 ${../../../../minecraft/bramble/server-icon.png} server-icon.png
         install -m600 ${properties} server.properties
         install -m600 ${whitelist} whitelist.json
+        install -Dm644 ${chunkyConfig} config/chunky/config.json
+        ${lib.optionalString (cfg.pregenRadius > 0) ''
+          # Seed the Overworld pregeneration task once so restarts preserve Chunky progress.
+          if [ ! -f config/chunky/tasks/minecraft/overworld.properties ]; then
+            install -Dm644 ${overworldTask} config/chunky/tasks/minecraft/overworld.properties
+          fi
+        ''}
         echo eula=${lib.boolToString cfg.eula} > eula.txt
       '';
       script = ''

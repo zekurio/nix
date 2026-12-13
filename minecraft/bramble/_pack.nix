@@ -2,7 +2,6 @@
   lib,
   fetchurl,
   runCommand,
-  unzip,
   side,
 }: let
   index = builtins.fromJSON (builtins.readFile ./modrinth.index.json);
@@ -10,7 +9,7 @@
   install = file: let
     src = fetchurl {
       url = builtins.head file.downloads;
-      name = "milltown-" + lib.strings.sanitizeDerivationName (baseNameOf file.path);
+      name = "bramble-" + lib.strings.sanitizeDerivationName (baseNameOf file.path);
       hash = builtins.convertHash {
         hash = file.hashes.sha512;
         hashAlgo = "sha512";
@@ -19,13 +18,10 @@
     };
   in "install -Dm644 ${src} \"$out\"/${lib.escapeShellArg file.path}";
 in
-  runCommand "milltown-${side}-${index.versionId}" {
-    nativeBuildInputs = [unzip];
+  runCommand "bramble-${side}-${index.versionId}" {
     passthru = {
       inherit (index) dependencies versionId;
     };
   } ''
     ${lib.concatMapStringsSep "\n" install files}
-    unzip -q ${./Milltown.mrpack} 'overrides/mods/*.jar'
-    cp overrides/mods/*.jar "$out/mods/"
   ''
