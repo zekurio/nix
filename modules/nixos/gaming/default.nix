@@ -45,6 +45,17 @@ in {
     users.users.zekurio.extraGroups = ["gamemode"];
 
     home-manager.users.zekurio = {
+      # Symlink compatibility tools into Steam's compatibilitytools.d rather
+      # than using programs.steam.extraCompatPackages, which only sets
+      # STEAM_EXTRA_COMPAT_TOOLS_PATHS in Steam's wrapper and is invisible to
+      # Heroic and Faugus Launcher. Name CachyOS Proton-CachyOS-SLR because
+      # Faugus migrates an exact "Proton-CachyOS" runner to its non-existent
+      # /usr/share system path.
+      xdg.dataFile = {
+        "Steam/compatibilitytools.d/GE-Proton".source = pkgs.proton-ge-bin.steamcompattool;
+        "Steam/compatibilitytools.d/Proton-CachyOS-SLR".source = pkgs.proton-cachyos-bin.steamcompattool;
+      };
+
       programs.mangohud = {
         enable = true;
         enableSessionWide = false;
