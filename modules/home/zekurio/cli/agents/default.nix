@@ -17,6 +17,11 @@
         The login shell is `bash`, so scripts and non-interactive `ssh`
         commands run POSIX bash by default. Interactive human terminals use
         Nushell (`nu`), and `bash` is always available if needed.
+
+        `gh` supports `--attach <file>` on `issue` and `pr` `create`, `edit`,
+        and `comment` to upload images and videos. Pass `<file>#<alt text>`
+        for image alt text; `gh` rewrites matching local paths in the body to
+        the uploaded asset and appends unreferenced files.
       ''
     ]
     ++ lib.optional config.agents.browser.enable ''
