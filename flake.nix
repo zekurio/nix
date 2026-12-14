@@ -83,7 +83,7 @@
     # that pin's Bun, and ours moves on with each flake.lock bump.
     orianna.url = "github:zekurio/orianna";
     alloy = {
-      url = "github:zekurio/alloy/t3/full-codebase-review";
+      url = "github:zekurio/alloy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     anvil = {
