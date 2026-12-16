@@ -172,6 +172,19 @@
     # The user modules of both platforms import this into Home Manager.
     homeModules.zekurio = import-tree ./modules/home/zekurio;
 
+    packages.x86_64-linux.termux-profile = (pkgsFor "x86_64-linux").callPackage ./packages/termux/profile.nix {};
+
+    packages.x86_64-linux.termux = let
+      pkgs = import nixpkgs-unstable {
+        system = "x86_64-linux";
+        config = {
+          allowUnfree = true;
+          android_sdk.accept_license = true;
+        };
+      };
+    in
+      pkgs.callPackage ./packages/termux {};
+
     # `nix flake check` evaluates the NixOS hosts itself; these cover what it
     # skips and test the Guile helper scripts on both platforms.
     checks = forAllSystems (system: let

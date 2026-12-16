@@ -1,0 +1,61 @@
+--- a/app/src/main/java/com/termux/app/terminal/TermuxTerminalSessionActivityClient.java
++++ b/app/src/main/java/com/termux/app/terminal/TermuxTerminalSessionActivityClient.java
+@@ -497,6 +497,19 @@
+             File fontFile = TermuxConstants.TERMUX_FONT_FILE;
+
+             final Properties props = new Properties();
++            // Read Android's wallpaper palette at activity creation and on reload.
++            // Explicit colors.properties entries still take precedence.
++            if (android.os.Build.VERSION.SDK_INT >= 31) {
++                materialColor(props, "background", android.R.color.system_neutral1_900);
++                materialColor(props, "foreground", android.R.color.system_neutral1_50);
++                materialColor(props, "cursor", android.R.color.system_accent3_200);
++                materialColor(props, "color0", android.R.color.system_neutral1_800);
++                materialColor(props, "color4", android.R.color.system_accent1_200);
++                materialColor(props, "color5", android.R.color.system_accent3_200);
++                materialColor(props, "color8", android.R.color.system_neutral2_300);
++                materialColor(props, "color12", android.R.color.system_accent1_100);
++                materialColor(props, "color13", android.R.color.system_accent3_100);
++            }
+             if (colorsFile.isFile()) {
+                 try (InputStream in = new FileInputStream(colorsFile)) {
+                     props.load(in);
+@@ -517,6 +530,11 @@
+         }
+     }
+
++    @android.annotation.TargetApi(31)
++    private void materialColor(Properties props, String key, int resource) {
++        props.setProperty(key, String.format("#%06x", mActivity.getColor(resource) & 0xffffff));
++    }
++
+     public void updateBackgroundColor() {
+         if (!mActivity.isVisible()) return;
+         TerminalSession session = mActivity.getCurrentSession();
+--- a/app/src/main/java/com/termux/app/terminal/io/TerminalToolbarViewPager.java
++++ b/app/src/main/java/com/termux/app/terminal/io/TerminalToolbarViewPager.java
+@@ -46,6 +46,13 @@
+                 ExtraKeysView extraKeysView = (ExtraKeysView) layout;
+                 extraKeysView.setExtraKeysViewClient(mActivity.getTermuxTerminalExtraKeys());
+                 extraKeysView.setButtonTextAllCaps(mActivity.getProperties().shouldExtraKeysTextBeAllCaps());
++                if (android.os.Build.VERSION.SDK_INT >= 31) {
++                    extraKeysView.setButtonColors(
++                        mActivity.getColor(android.R.color.system_accent1_200),
++                        mActivity.getColor(android.R.color.system_accent3_100),
++                        android.graphics.Color.TRANSPARENT,
++                        mActivity.getColor(android.R.color.system_neutral1_700));
++                }
+                 mActivity.setExtraKeysView(extraKeysView);
+                 extraKeysView.reload(mActivity.getTermuxTerminalExtraKeys().getExtraKeysInfo(),
+                     mActivity.getTerminalToolbarDefaultHeight());
+--- a/app/src/main/res/layout/activity_termux.xml
++++ b/app/src/main/res/layout/activity_termux.xml
+@@ -99,7 +99,7 @@
+             android:visibility="gone"
+             android:layout_width="match_parent"
+             android:layout_height="37.5dp"
+-            android:background="@color/black"
++            android:background="@android:color/transparent"
+             android:layout_alignParentBottom="true" />
+
+     </RelativeLayout>

@@ -20,3 +20,4 @@ and a MacBook Air.
 - [Edit secrets, set up Firecrawl or rotate adam's age key](docs/secrets.md)
 - [Renew the GitHub Actions cache tokens](docs/cache.md)
 - [Migrate PostgreSQL before switching to a new major version](docs/postgresql.md)
+- [Build and update Material You Termux on the Pixel](docs/termux.md)
