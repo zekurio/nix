@@ -141,15 +141,16 @@
     # that switch with the system appearance get both variants.
     config.xdg.configFile."matugen/dms/configs/lilith.toml" = lib.mkIf (config.dux.templates != {}) {
       source = (pkgs.formats.toml {}).generate "dux-templates.toml" {
-        templates = lib.mapAttrs' (name: template:
-          lib.nameValuePair "lilith-${name}" ({
-              input_path = "${template.source}";
-              output_path = template.target;
-            }
-            // lib.optionalAttrs (template.postHook != null) {
-              post_hook = template.postHook;
-            }))
-        config.dux.templates;
+        templates =
+          lib.mapAttrs' (name: template:
+            lib.nameValuePair "lilith-${name}" ({
+                input_path = "${template.source}";
+                output_path = template.target;
+              }
+              // lib.optionalAttrs (template.postHook != null) {
+                post_hook = template.postHook;
+              }))
+          config.dux.templates;
       };
     };
   };

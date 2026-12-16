@@ -48,10 +48,10 @@ in {
 
   home.file =
     lib.listToAttrs (map (name:
-      lib.nameValuePair ".claude/skills/${name}" {
-        source = "${config.programs.agent-stuff.package}/skills/${name}";
-      })
-    skills)
+        lib.nameValuePair ".claude/skills/${name}" {
+          source = "${config.programs.agent-stuff.package}/skills/${name}";
+        })
+      skills)
     // {
       ".claude/CLAUDE.md".text = instructions;
       ".codex/AGENTS.md".text = instructions;
