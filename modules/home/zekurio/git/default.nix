@@ -10,6 +10,7 @@
   signingKeysByItem = {
     "zekurio@adam" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOkmYfqv/9dCuR6yLGxao2VqR/gILe8ctZMijsaZ9AH";
     "zekurio@lilith" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPfrsYAgx8QD5Kmic1AfdKC6vEV9v1ZnitfDp/c+PrQ";
+    "zekurio@pixel" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9xfz+oDX0+1cDA1TKAA16Kb7NTr34fG5u9vXfZIQRX";
     "zekurio@sachiel" = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxyfT6gCDvcoUXL6Sln2Gfqihgo4Cx4ggoXFIpxCZpq";
   };
   signingKeys = lib.attrValues signingKeysByItem;

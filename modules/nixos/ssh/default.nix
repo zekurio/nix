@@ -21,6 +21,8 @@ in {
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPfrsYAgx8QD5Kmic1AfdKC6vEV9v1ZnitfDp/c+PrQ"
         # SHA256:Irmy4a5KEHwokp0/d2yCR2O4Hd8SGr56toUQBL00PHA // adam
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOkmYfqv/9dCuR6yLGxao2VqR/gILe8ctZMijsaZ9AH"
+        # SHA256:IpC9uw4iWc3M17qPCgyM5joQopwdWyAgN8pmI7+bvjs // pixel
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9xfz+oDX0+1cDA1TKAA16Kb7NTr34fG5u9vXfZIQRX"
       ];
       description = ''
         SSH public keys accepted for every user in modules.ssh.users. Pinned
