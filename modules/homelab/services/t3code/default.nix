@@ -20,9 +20,11 @@
     ln -s "$src"/{node_modules,package.json} "$out/"
     ln -s "$src"/dist/* "$out/dist/"
     cp --remove-destination "$src"/dist/*.mjs "$out/dist/"
-    substituteInPlace "$out"/dist/server-*.mjs \
-      --replace-fail 'const endpoints = [...resolveBoundEndpoints({' \
-        'const endpoints = [{ kind: "lan", httpBaseUrl: "https://adam.${domain}" }, ...resolveBoundEndpoints({'
+    loopback='function resolveBoundEndpoints(e){if(isLoopbackHost(e.host))return[]'
+    bundle=$(grep -Fl "$loopback" "$out"/dist/*.mjs)
+    substituteInPlace "$bundle" \
+      --replace-fail "$loopback" \
+        'function resolveBoundEndpoints(e){if(isLoopbackHost(e.host))return[{kind:"lan",httpBaseUrl:"https://adam.${domain}"}]'
     ${lib.getExe pkgs.nodejs_24} "$out/dist/bin.mjs" --version
   '';
   site = name: reverseProxy: {
