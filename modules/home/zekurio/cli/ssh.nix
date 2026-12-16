@@ -23,7 +23,6 @@
     HostName = address;
     HostKeyAlias = name;
     KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
-    Port = 2200;
     User = "zekurio";
     SendEnv = ["COLORTERM" "TERM_PROGRAM"];
   };
