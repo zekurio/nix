@@ -79,7 +79,6 @@ local game_patterns = {
 
 local browser_patterns = {
   "helium",
-  "ladybird",
   "firefox",
   "librewolf",
   "zen%-browser",
