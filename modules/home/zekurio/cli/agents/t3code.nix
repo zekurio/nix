@@ -40,8 +40,7 @@
   };
 
   desktopSettings = {
-    serverExposureMode = "network-accessible";
-    tailscaleServeEnabled = true;
+    serverExposureMode = "local-only";
   };
 in {
   home.activation.t3codeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
@@ -51,15 +50,13 @@ in {
       --delete providerInstances.pi
   '';
 
-  # The desktop app's own server is reachable from the tailnet at
-  # https://<host>.<tailnet>.ts.net. The app runs `tailscale serve` as the
-  # user, which needs Tailscale operator rights on Linux. Network exposure
-  # binds 0.0.0.0, and the host firewall keeps that port closed elsewhere.
+  # SSH forwards each desktop server from loopback to Adam.
   home.activation.t3codeDesktopSettings = lib.mkIf config.agents.desktop (
     lib.hm.dag.entryAfter ["writeBoundary"] ''
       run ${mergeJson} \
         --file ${lib.escapeShellArg "${userdata}/desktop-settings.json"} \
-        --settings ${lib.escapeShellArg (builtins.toJSON desktopSettings)}
+        --settings ${lib.escapeShellArg (builtins.toJSON desktopSettings)} \
+        --delete tailscaleServeEnabled
     ''
   );
 }

@@ -9,8 +9,6 @@
   home = config.users.users.${user}.home;
   inherit (config.home-manager.users.${user}.agents) t3code;
   port = 3773;
-  servePort = 8443;
-  tailscale = lib.getExe config.services.tailscale.package;
   domain = "t3.${config.services.homelab.domains.zekurio}";
   localServer = "127.0.0.1:${toString port}";
   # Peer linking tries the destination's direct endpoints before saved routes.
@@ -40,19 +38,8 @@ in {
       # Existing clients are paired to this origin.
       t3code = site domain localServer;
       t3code-adam = site "adam.${domain}" localServer;
-      # T3 derives the MCP token audience from Host. Caddy otherwise sends
-      # the HTTPS upstream's tailnet name, which Sachiel can't use off VPN.
-      t3code-lilith = {
-        domain = "lilith.${domain}";
-        splitDns = true;
-        extraConfig = ''
-          reverse_proxy https://lilith.tail8968fc.ts.net {
-            header_up Host {host}
-          }
-        '';
-      };
-      # Sachiel can disconnect from Tailscale at home. Its launch agent
-      # forwards the desktop server to this loopback port over SSH.
+      # Each desktop forwards its loopback server to a separate port on Adam.
+      t3code-lilith = site "lilith.${domain}" "127.0.0.1:13774";
       t3code-sachiel = site "sachiel.${domain}" "127.0.0.1:13773";
     };
 
@@ -114,30 +101,5 @@ in {
     };
 
     sops.secrets.opencode_api_key = {};
-
-    # Tailscale Serve publishes the server at
-    # https://adam.<tailnet>.ts.net:8443 with a tailnet certificate. Root sets
-    # it up instead of `t3 serve --tailscale-serve`, which would need zekurio
-    # as Tailscale operator and let every agent the server runs reconfigure
-    # the node. tailscaled binds the serve port on its tailnet addresses, and
-    # Caddy already holds 443 on every address.
-    systemd.services.t3code-tailscale-serve = {
-      description = "Expose T3 Code on the tailnet";
-      wantedBy = ["multi-user.target"];
-      after = ["tailscaled.service" "tailscaled-autoconnect.service"];
-      wants = ["tailscaled.service"];
-      # Default StartLimitIntervalSec (10s) matches RestartSec below, which
-      # would retry forever instead of tripping the burst limit into failed.
-      unitConfig.StartLimitIntervalSec = 120;
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = "${tailscale} serve --bg --https=${toString servePort} http://127.0.0.1:${toString port}";
-        ExecStop = "${tailscale} serve --https=${toString servePort} off";
-        # The node may still be logging in at boot.
-        Restart = "on-failure";
-        RestartSec = 10;
-      };
-    };
   };
 }

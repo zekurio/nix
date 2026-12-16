@@ -81,10 +81,8 @@ in {
             User = lib.mkDefault "git";
           };
 
-          # Flint returns Adam's LAN or Tailscale address by DNS client IP.
-          # HostKeyAlias keeps the same pinned identity on both paths.
           "adam adam.zekurio.me" = {
-            HostName = "adam.zekurio.me";
+            HostName = "10.0.30.2";
             HostKeyAlias = "adam";
             KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
             # Matches modules/hosts/adam/ssh.nix; HostKeyAlias keeps the

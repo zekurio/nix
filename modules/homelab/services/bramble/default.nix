@@ -56,7 +56,7 @@ in {
     };
     address = lib.mkOption {
       type = lib.types.str;
-      description = "Tailscale IPv4 address to bind.";
+      description = "Private IPv4 address to bind.";
     };
     players = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
@@ -85,7 +85,11 @@ in {
         message = "Bramble requires acceptance of the Minecraft EULA.";
       }
     ];
-    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [25565];
+    # Adam also serves public traffic on this interface. Only accept game
+    # connections from the home LAN and retain the player whitelist.
+    networking.firewall.extraCommands = ''
+      iptables -A nixos-fw -s 10.0.0.0/24 -d ${cfg.address} -p tcp --dport 25565 -j nixos-fw-accept
+    '';
     users.groups.bramble = {};
     users.users.bramble = {
       isSystemUser = true;
@@ -94,7 +98,7 @@ in {
     };
     systemd.services.bramble = {
       description = "Bramble Minecraft server";
-      after = ["network-online.target" "tailscaled.service"];
+      after = ["network-online.target"];
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];
       serviceConfig = {

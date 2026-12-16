@@ -71,7 +71,7 @@ in {
       restartUnits = ["papra.service"];
     };
 
-    # Private: documents are only reachable from the LAN and tailnet.
+    # Private: documents are only reachable from the LAN and WireGuard.
     services.homelab.caddy.virtualHosts.papra = {
       inherit domain;
       reverseProxy = "127.0.0.1:${toString port}";

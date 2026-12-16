@@ -1,32 +1,63 @@
-# Add a private hostname on adam
+# Private access through Flint
 
-Use the full hostname in both DNS settings. The example uses `t3.zekurio.me`.
+Flint's AdGuard Home wildcard sends private `zekurio.me` hostnames to
+Adam at `10.0.30.2`. Keep new Caddy virtual hosts private. Only add an
+[AdGuard exception](http://10.0.0.1:3000/#custom_rules) for a name
+that should resolve elsewhere.
 
-1. Keep the Caddy virtual host private. The AdGuard Home wildcard on Flint
-   already sends LAN clients to `10.0.30.2`.
-2. In [AdGuard Home](http://10.0.0.1:3000/#custom_rules), copy the rule
-   below and replace `t3` with the new name.
+## Connect a device
 
-   ```text
-   |t3.zekurio.me^$client=100.64.0.0/10,dnsrewrite=NOERROR;A;100.77.212.45
-   ```
+In [WireGuard Server](https://10.0.0.1/#/wgserver), open Profiles.
+Scan the Pixel profile with the WireGuard app on the phone. For Sachiel,
+import its own configuration file. Keep the QR codes and files private.
+The endpoint uses the current WAN IPv4 address. If that address changes,
+refresh the endpoint on each client.
 
-3. In [Tailscale DNS](https://login.tailscale.com/admin/dns), add Flint
-   (`100.107.245.33`) as a custom nameserver restricted to the full hostname.
-   Leave global DNS override off. Connected clients use the restricted
-   resolver even at home.
-4. From home, query both paths. Expect `10.0.30.2` first and
-   `100.77.212.45` second.
+The two profiles route Flint DNS (`10.1.0.1`), Adam (`10.0.30.2`) and
+Lilith (`10.0.0.3`) through WireGuard. Leave server masquerading off so
+Adam sees the individual peers. When replacing a device, keep Flint's
+firewall rules and [Caddy's allowlist](../modules/homelab/services/caddy/default.nix)
+in sync with the assignments. Revoke the old profile before reusing its IP.
 
-   ```bash
-   dig +short @10.0.0.1 t3.zekurio.me
-   dig +short @100.107.245.33 t3.zekurio.me
-   ```
+| Device | Tunnel address |
+| --- | --- |
+| Pixel | `10.1.0.2` |
+| Sachiel | `10.1.0.3` |
 
-## If the tailnet query returns the LAN address
+With Wi-Fi off on the phone, activate WireGuard and check for a recent
+handshake on Flint. Open `https://t3.zekurio.me`. From Sachiel on an
+external network with WireGuard enabled, check DNS, HTTPS and SSH separately.
 
-If AdGuard logs the second query as `127.0.0.1`, check Flint's LuCI port
-forward `Tailnet DNS to AdGuard`. Redirect TCP and UDP from zone
-`tailscale0` addressed to `100.107.245.33:53` to local port `3053`.
-Keep subnet route acceptance off on home clients to avoid routing
-adam's LAN address back through Flint's tunnel.
+```bash
+dig +short @10.1.0.1 t3.zekurio.me
+curl --fail --head https://t3.zekurio.me
+ssh adam
+```
+
+Expect `10.0.30.2` from DNS. At home, use `10.0.0.1` as the resolver.
+SSH to Adam uses its address directly so it also works during a DNS outage.
+
+## Wake Lilith from home
+
+Open [LuCI Wake on LAN](https://10.0.0.1:8443/cgi-bin/luci/admin/services/wol)
+on the LAN. Select `br-lan` and Lilith (`18:C0:4D:0C:2B:25`), enable
+broadcast and click **Wake up host**. Waking from shutdown requires the
+motherboard to keep the Ethernet controller powered. The T3 desktop
+server becomes available after login and starting the app.
+
+## Restore the desktop tunnel after reinstalling Lilith
+
+Lilith's [system service](../modules/hosts/lilith/t3code-tunnel.nix)
+loads a dedicated key outside the Nix store. On a fresh install, generate
+the key once and copy only its public part into
+[Adam's restricted account](../modules/hosts/adam/t3code-tunnel.nix).
+
+```bash
+sudo install -d -m 0700 /var/lib/t3code-tunnel
+sudo ssh-keygen -t ed25519 -N '' -C lilith-t3 -f /var/lib/t3code-tunnel/id_ed25519
+sudo cat /var/lib/t3code-tunnel/id_ed25519.pub
+```
+
+Keep the key restrictions intact. After deploying Adam's change, restart
+`t3code-tunnel.service` on Lilith. If Adam is reinstalled, verify its new
+Ed25519 host key at the console before updating Lilith's pinned key.

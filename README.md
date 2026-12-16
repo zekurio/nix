@@ -16,7 +16,7 @@ and a MacBook Air.
 
 ## Notes for future me
 
-- [Give a private service the same hostname at home and on Tailscale](docs/dns.md)
+- [Give a private service the same hostname at home and on WireGuard](docs/dns.md)
 - [Edit secrets, set up Firecrawl or rotate adam's age key](docs/secrets.md)
 - [Renew the GitHub Actions cache tokens](docs/cache.md)
 - [Migrate PostgreSQL before switching to a new major version](docs/postgresql.md)

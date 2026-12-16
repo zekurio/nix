@@ -107,7 +107,7 @@ in {
       silo_oidc_client_secret.restartUnits = ["silo.service"];
     };
 
-    # Public: native apps and browsers outside the tailnet stream through it.
+    # Public: native apps and browsers outside the home network stream through it.
     services.homelab.caddy.virtualHosts.silo = {
       inherit domain;
       public = true;

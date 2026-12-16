@@ -23,12 +23,17 @@ in {
   # kernel syncs the hard NFS mount. networkd keeps eno1 configured through
   # that sync; the kernel suspends the NIC afterwards. NM still owns Wi-Fi.
   systemd.network = {
+    # Match before udev assigns eno1. This link replaces the default naming policy.
+    links."10-lan" = {
+      matchConfig.PermanentMACAddress = "18:c0:4d:0c:2b:25";
+      linkConfig = {
+        Name = "eno1";
+        WakeOnLan = "magic";
+      };
+    };
     # NetworkManager handles Wi-Fi. Its connection cannot satisfy networkd's
     # Ethernet wait when eno1 has no carrier.
     wait-online.enable = false;
-    # Keep networkd from deleting Tailscale's routing policy rules whenever it
-    # reconfigures an interface.
-    config.networkConfig.ManageForeignRoutingPolicyRules = false;
     networks."10-lan" = {
       matchConfig.Name = "eno1";
       networkConfig = {

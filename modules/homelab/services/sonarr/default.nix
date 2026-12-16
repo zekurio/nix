@@ -22,7 +22,7 @@ in {
       settings = {
         server.urlBase = "/sonarr";
         # App-native login is provisioned from the shared admin password;
-        # the vhost is LAN/tailnet-only, so no forward auth layer in front.
+        # the vhost is LAN/WireGuard-only, so no forward auth layer in front.
         auth.method = "Forms";
       };
     };

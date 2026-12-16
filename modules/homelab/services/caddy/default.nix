@@ -23,10 +23,11 @@
       reverseProxies =
         map (host: host.reverseProxy)
         (lib.filter (host: host.reverseProxy != null && host.pathPrefix == null) hosts);
-      extraConfigs = lib.concatMap (host:
-        lib.optional (host.extraConfig != "") (builtins.replaceStrings ["@blocked"] ["@blocked_${host.name}"] host.extraConfig)
-        ++ lib.optional (host.pathPrefix != null) (prefixBlock host))
-      hosts;
+      extraConfigs =
+        lib.concatMap (host:
+          lib.optional (host.extraConfig != "") (builtins.replaceStrings ["@blocked"] ["@blocked_${host.name}"] host.extraConfig)
+          ++ lib.optional (host.pathPrefix != null) (prefixBlock host))
+        hosts;
       # One public entry makes the whole domain public; a private service
       # sharing the domain must restrict its own paths in extraConfig with
       # a `@blocked` matcher.
@@ -39,8 +40,16 @@ in {
   options.services.homelab.caddy = {
     privateRanges = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = ["10.0.0.0/24" "10.0.30.2/32" "100.64.0.0/10" "fd7a:115c:a1e0::/48" "127.0.0.1" "::1"];
-      description = "Source ranges allowed private access: the home LAN, Adam's DMZ address, Tailscale, and loopback.";
+      default = [
+        "10.0.0.0/24"
+        "10.0.30.2/32"
+        "127.0.0.1"
+        "::1"
+        # Flint routes WireGuard without masquerading. Keep these in sync with its peer assignments.
+        "10.1.0.2/32" # Pixel
+        "10.1.0.3/32" # Sachiel
+      ];
+      description = "Source ranges allowed to access private sites.";
     };
 
     virtualHosts = lib.mkOption {
@@ -72,8 +81,8 @@ in {
               default = false;
               description = ''
                 Serve this domain to the internet. Private by default:
-                without this flag the domain answers only the LAN and
-                tailnet source ranges, everything else gets a 404.
+                without this flag only clients in privateRanges can
+                access the domain. Other clients get a 404.
               '';
             };
           };

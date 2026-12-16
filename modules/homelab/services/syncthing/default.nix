@@ -41,7 +41,7 @@ in {
       StateDirectoryMode = "0700";
     };
 
-    # Private: Syncthing's web UI is only reachable from the LAN and tailnet.
+    # Private: Syncthing's web UI is only reachable from the LAN and WireGuard.
     services.homelab.caddy.virtualHosts.syncthing = {
       inherit domain;
       reverseProxy = "127.0.0.1:${toString port}";
