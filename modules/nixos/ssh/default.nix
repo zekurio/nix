@@ -41,6 +41,8 @@ in {
   config = lib.mkIf cfg.enable {
     services.openssh = {
       enable = true;
+      # Flint permits LAN and WireGuard access without forwarding this port from WAN.
+      ports = [2200];
       # Drop the default 4096-bit RSA host key; keep the PQ-hybrid host key
       # alongside Ed25519 for clients whose OpenSSH predates ML-DSA.
       hostKeys = [

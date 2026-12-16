@@ -19,6 +19,14 @@
       "sntrup761x25519-sha512"
       "sntrup761x25519-sha512@openssh.com"
     ];
+  nixosHost = name: address: {
+    HostName = address;
+    HostKeyAlias = name;
+    KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
+    Port = 2200;
+    User = "zekurio";
+    SendEnv = ["COLORTERM" "TERM_PROGRAM"];
+  };
   hostKeyAlgorithms =
     lib.optionals (!isDarwin) [
       "ssh-mldsa44-ed25519"
@@ -81,17 +89,8 @@ in {
             User = lib.mkDefault "git";
           };
 
-          "adam adam.zekurio.me" = {
-            HostName = "10.0.30.2";
-            HostKeyAlias = "adam";
-            KexAlgorithms = lib.concatStringsSep "," pqKexAlgorithms;
-            # Matches modules/hosts/adam/ssh.nix; HostKeyAlias keeps the
-            # known-host entry free of the port.
-            Port = 2200;
-            User = "zekurio";
-            # Pass terminal capabilities to remote CLI tools.
-            SendEnv = ["COLORTERM" "TERM_PROGRAM"];
-          };
+          "adam adam.zekurio.me 10.0.30.2" = nixosHost "adam" "10.0.30.2";
+          "lilith 10.0.0.3" = nixosHost "lilith" "10.0.0.3";
 
           flint = {
             HostName = "10.0.0.1";

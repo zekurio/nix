@@ -3,8 +3,6 @@ let
 in {
   # sshd itself (hardened defaults + pinned keys) comes from modules.ssh.
   services.openssh.settings.AllowAgentForwarding = true;
-  # Flint permits LAN and WireGuard access without forwarding this port from WAN.
-  services.openssh.ports = [2200];
 
   home-manager.users.zekurio = {
     programs.keychain = {
