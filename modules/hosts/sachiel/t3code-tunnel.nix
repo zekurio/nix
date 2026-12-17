@@ -20,7 +20,7 @@
         "-o"
         "ConnectTimeout=10"
         "-o"
-        "ServerAliveInterval=15"
+        "ServerAliveInterval=60"
         "-o"
         "ServerAliveCountMax=2"
         "-R"
