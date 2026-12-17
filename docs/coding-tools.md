@@ -13,6 +13,28 @@ Run each login as `zekurio`.
 On `adam`, wait until you can end active T3 Code sessions, then run
 `sudo systemctl restart t3code.service`.
 
+## Control desktop apps
+
+The [computer-use module](../modules/home/zekurio/cli/agents/computer-use.nix)
+registers Zavora over local stdio for Codex, Claude Code, OpenCode 2 and
+Antigravity on `lilith` and `sachiel`. The agent controls the desktop where
+it runs. Use `browse` for Helium tabs.
+
+After [rebuilding](rebuild.md), start a new agent session on the desktop.
+
+- On `lilith`, log out and back in first so the session picks up the
+  `ydotool` group and `YDOTOOL_SOCKET`. Run `id -nG` and
+  `systemctl is-active ydotoold` to check the group and service.
+  Any process in that group can inject keyboard and mouse input.
+- On `sachiel`, run `xcode-select -p` to check for the Command Line Tools.
+  If missing, run `xcode-select --install` so Zavora can compile its helpers.
+  Ask the agent to run the `computer-use` server's `doctor` tool. In System
+  Settings → Privacy & Security, grant Screen Recording and Accessibility
+  to the process it identifies. Different launchers may need separate grants.
+
+Ask the agent to list displays and windows before trying a click. Only let
+one agent drive the desktop at a time.
+
 ## Update the agent CLIs
 
 The [daily workflow](../.github/workflows/update-flake-lock.yml) checks upstream
