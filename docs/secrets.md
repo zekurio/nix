@@ -17,6 +17,33 @@ Create a key at [Firecrawl](https://firecrawl.dev) and set
 `blitzcrank_env`. The [Blitzcrank module](../modules/homelab/services/blitzcrank/default.nix)
 adds it to the environment and restarts the service on deployment.
 
+## Connect Purelymail to a Dot
+
+Keep the [OpenAI tunnel](https://platform.openai.com/settings/organization/tunnels)
+private. Anyone who can use it can read and send mail from the same
+mailbox. The [mail server](../modules/homelab/services/mail-mcp/default.nix)
+disables message and folder deletion. Sending has no separate approval
+step on adam.
+
+Set `mail_mcp_env` in the SOPS editor. Use a runtime API key with tunnel
+read and use permissions and [Purelymail app passwords](https://support.purelymail.com/support/solutions/articles/159000412945-how-to-create-and-scope-app-passwords-imap-smtp-only-dav-)
+without grouping spaces. If one app password covers IMAP and SMTP, omit
+`SMTP_PASSWORD` to reuse `IMAP_PASSWORD`.
+
+```yaml
+mail_mcp_env: |
+    CONTROL_PLANE_TUNNEL_ID=tunnel_...
+    CONTROL_PLANE_API_KEY=sk-...
+    IMAP_USER=you@example.com
+    IMAP_PASSWORD=imap-app-password
+    SMTP_PASSWORD=smtp-only-app-password
+```
+
+Stop any trial client using this tunnel before switching adam. Check
+`systemctl status mail-mcp` and refresh the plugin's tools in ChatGPT.
+Test with a draft and verify it appears in Drafts. The server records
+mailbox changes in the IMAP folder `MCP Log`.
+
 ## Rotate the age key
 
 Back up the old key in 1Password. Keep both recipients until the server

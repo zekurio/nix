@@ -18,6 +18,7 @@
     coolercontrol.enable = true;
     fluxer.enable = true;
     immich.enable = true;
+    mail-mcp.enable = true;
     mediaShare.enable = true;
     orianna.enable = true;
     papra.enable = true;

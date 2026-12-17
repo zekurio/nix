@@ -195,6 +195,13 @@ in {
       };
     };
 
+    mail-mcp = when "mail-mcp" {
+      serviceConfig = {
+        MemoryHigh = "512M";
+        MemoryMax = "1G";
+      };
+    };
+
     # OCR runs tesseract in-process during uploads.
     papra = when "papra" {
       serviceConfig = {
