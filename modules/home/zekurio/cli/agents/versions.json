@@ -12,10 +12,10 @@
   },
   "claude-code": {
     "hashes": {
-      "aarch64-darwin": "sha256-qV2x54xryMhVT1uI89uIdrCZD2CUe/w5S/1qqyN97fw=",
-      "x86_64-linux": "sha256-S52RxDn+YTZ9BseXqJSlmDi4K4s4FCVmA2HPBM/MUlc="
+      "aarch64-darwin": "sha256-DxmoQe6yhwbUJkQhZV/fKkVtJW7C86FU7n8LzgFxY0w=",
+      "x86_64-linux": "sha256-z9Znw8EeXYZ4vCIwppVTvTlBMy+xY7IB3KcYdYRECFA="
     },
-    "version": "2.1.348"
+    "version": "2.1.351"
   },
   "codex": {
     "hashes": {
@@ -26,9 +26,9 @@
   },
   "opencode2": {
     "hashes": {
-      "aarch64-darwin": "sha512-MrYv7MmRl4WB5o2Vo/B4JrfRMR1pvb7ModuSb0uWBngZ8nS0ZxNKMsrTgKv/mcZEtIwAOXzNq6amQILneAsxVQ==",
-      "x86_64-linux": "sha512-U0NG5ofVscMnoZoDas9NUfZ+6dDc26Tm1yhBBpcR2LioteLzy4dyKjxYVFTFjS0UinqiKLn0iJfbDzG4XUONjg=="
+      "aarch64-darwin": "sha512-U9hnDXtOTCYrWQU9MB+YkgLIuu5nj2WXSN9wNPEG1R5h9OOGfU0UWnkT1PRFsJ90dfg3PXzPfAgBA7wkZshAkQ==",
+      "x86_64-linux": "sha512-J5nVlcxo8kR3qcL4t+IsIXgU6v1MM3bPahQpxb3givsaXzQJsNpIp+ugYxfii8FHtDM+SheFCd0ZzMVw3A1+Qg=="
     },
-    "version": "2.5.1"
+    "version": "2.6.0"
   }
 }
