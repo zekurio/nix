@@ -18,6 +18,6 @@ and a MacBook Air.
 
 - [Give a private service the same hostname at home and on WireGuard](docs/dns.md)
 - [Edit secrets, set up Firecrawl or rotate adam's age key](docs/secrets.md)
-- [Renew the GitHub Actions cache tokens](docs/cache.md)
+- [Manage the Cloudflare R2 binary cache](docs/cache.md)
 - [Migrate PostgreSQL before switching to a new major version](docs/postgresql.md)
 - [Build and update Material You Termux on the Pixel](docs/termux.md)
