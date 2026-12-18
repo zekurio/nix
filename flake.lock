@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795966986,
-        "narHash": "sha256-Cp1u0fFVM6zjdTPPbx8zPYj7SpNGbROJNDih/yAsbcE=",
+        "lastModified": 1797546229,
+        "narHash": "sha256-ZraVj5wwUwZacF7AxTAu1629fo4eUHvPYezwBLVN9iw=",
         "owner": "zekurio",
         "repo": "agent-stuff",
-        "rev": "bf0a721711822a978802f9cae7dd443b3d915124",
+        "rev": "3e891d267e781b975f64dfc209f6f83b1101cce7",
         "type": "github"
       },
       "original": {
@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797538373,
-        "narHash": "sha256-WnCi8DM9Kg3fQNINtB79KzBZOTT4VMsWNDb1/BlikNE=",
+        "lastModified": 1797544189,
+        "narHash": "sha256-ZtxRMpHegJpB7cgDKF2rAKpAk0F0crEWb2xUyGqarmM=",
         "owner": "zekurio",
         "repo": "alloy",
-        "rev": "904aedbb18fd425f618b69921ce14715ab6d9cc5",
+        "rev": "1ccd04e0f11b3e7026ad8792e24cc4ab34e9bfa6",
         "type": "github"
       },
       "original": {
@@ -47,11 +47,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797289401,
-        "narHash": "sha256-kQi93klKmo9KC1LeQp5h+QZTIliB7SAfyNjYnLobKXw=",
+        "lastModified": 1797546241,
+        "narHash": "sha256-4XEbnzCY0gJT16+NCky1pN9cuaw5dDJj1kEHnmjbUl4=",
         "owner": "zekurio",
         "repo": "anvil",
-        "rev": "52f02f7ee75322cccc85344ebccabd20b373621b",
+        "rev": "fc9605c9bc26a571a7711174dda49b7642b381e3",
         "type": "github"
       },
       "original": {
@@ -298,11 +298,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797521009,
-        "narHash": "sha256-iE1ow+00hOoCLVZZCwdABgE35L1EvMEKGpyFhO3kEz8=",
+        "lastModified": 1797539443,
+        "narHash": "sha256-FdZ91XpZl5Cm75P6hwhUn7Buo516x9WZwva3jm0p9I0=",
         "owner": "zekurio",
         "repo": "fluxer-nix",
-        "rev": "1a66d39b20510a78f35b01f32c746a3230f7ce0a",
+        "rev": "996673328e94e09326452b5ee955d250fb8424f1",
         "type": "github"
       },
       "original": {
@@ -376,11 +376,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797537136,
-        "narHash": "sha256-1QXnRAUcimc30/u/PhOQyQPdqaGit4GezYztxn/opqw=",
+        "lastModified": 1797582141,
+        "narHash": "sha256-qTOxA6XVmxBseKytapDT4J2TiPjzjlv8aLISxJQXmr0=",
         "owner": "Homebrew",
         "repo": "homebrew-cask",
-        "rev": "e81bef43ad3147b9f50f5676e8d1540313299a63",
+        "rev": "0975cea68e15454882552bcb73eff7ccecc63525",
         "type": "github"
       },
       "original": {
@@ -392,11 +392,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797538292,
-        "narHash": "sha256-RpGKKvZ3glCRw0A+mg70Bq+5UwiTNl0Cx38rejlqwjk=",
+        "lastModified": 1797582138,
+        "narHash": "sha256-BDHyymvVxsYuceiIE4qN7xFxf/XDEgfi7lmAUdcOBT8=",
         "owner": "Homebrew",
         "repo": "homebrew-core",
-        "rev": "d5171eccd2c6511293903ea624adac786aaa3296",
+        "rev": "f5e1af52f9be82223a0143373a581a28785c9195",
         "type": "github"
       },
       "original": {
@@ -408,11 +408,11 @@
     "homebrew-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1797504584,
-        "narHash": "sha256-kKZWLEprtDToGbZbnKTkWoT7+SkAUqIh7TNI5FNkCqQ=",
+        "lastModified": 1797589729,
+        "narHash": "sha256-8OBzwkgBTXt3AdGejYDWxGM+9n5oX70QZFJZDSG0X4M=",
         "owner": "nolight132",
         "repo": "homebrew-tap",
-        "rev": "a77d02fdfb3b5a60fa71313024e8673b5b61f69e",
+        "rev": "d2009fd98e0579921b5a41eca9010803af7d185d",
         "type": "github"
       },
       "original": {
@@ -444,11 +444,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1797499250,
-        "narHash": "sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x+XtvEjAAg00S4=",
+        "lastModified": 1797584685,
+        "narHash": "sha256-8NEhrU9XeZYhNfsnbfZ5djAUqGS66b8W/Cv6XLm0X70=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9a7d0a883d1da85d420eb58839fba7b857b213c7",
+        "rev": "ec24f2a6de37e3cefb6f186d2e7fed62376e01d0",
         "type": "github"
       },
       "original": {

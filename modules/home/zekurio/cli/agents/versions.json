@@ -1,34 +1,34 @@
 {
   "antigravity-cli": {
     "hashes": {
-      "aarch64-darwin": "sha512-3rN3143zEMKgPfqTCSvFbyDbQVKhTZ7an4FhUzSigI84aeJ7TdxjmF3KvCPogWn1tKc9uaom+bk6OjBp3KCexg==",
-      "x86_64-linux": "sha512-9q2acert9EMn6ZIzNrWZdWbSxCqWCHG33JALOP1qgIezf10qadFV74hSksdt5lXNcNDEwpyeD1WSu39olRJVRQ=="
+      "aarch64-darwin": "sha512-JsZGfMs1+X2LI7Qv1Koq/mXZ36kIEmv7e44+9fWyDtTBm6pHGpwHjI6pz09oC5H6WqYUFLgl3L6B6VUFSz5qTQ==",
+      "x86_64-linux": "sha512-IT7EdlxtNKVwpldVq2f/s/ZIiL50geI1mHOqqoKKmb2iPouYI3WlYNBQJrUvoSpHUOeRsSm3hlmjWk/AZpyoQw=="
     },
     "urls": {
-      "aarch64-darwin": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/darwin-arm/cli_mac_arm64.tar.gz",
-      "x86_64-linux": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz"
+      "aarch64-darwin": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.0-6289397793030144/darwin-arm/cli_mac_arm64.tar.gz",
+      "x86_64-linux": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.0-6289397793030144/linux-x64/cli_linux_x64.tar.gz"
     },
-    "version": "1.5.32"
+    "version": "1.6.0"
   },
   "claude-code": {
     "hashes": {
-      "aarch64-darwin": "sha256-DxmoQe6yhwbUJkQhZV/fKkVtJW7C86FU7n8LzgFxY0w=",
-      "x86_64-linux": "sha256-z9Znw8EeXYZ4vCIwppVTvTlBMy+xY7IB3KcYdYRECFA="
+      "aarch64-darwin": "sha256-NmvqGphFhEpUuSj5n7dGocGSTD6s6saEufYB56ZdUUg=",
+      "x86_64-linux": "sha256-i8lKhG02U1HFicPiSbPBXeD0+nsX4yuQOtE32c/fovo="
     },
-    "version": "2.1.351"
+    "version": "2.1.352"
   },
   "codex": {
     "hashes": {
-      "aarch64-darwin": "sha256-oDlSBiTukFEXPBHYjEajYj2IIOFzFRdlhlc7LTtlH4o=",
-      "x86_64-linux": "sha256-STYm1hi6SGyTItJz9HXSirVdRTAcSCfxSLcCo5N3qE0="
+      "aarch64-darwin": "sha256-9d2vfUYHnAEpyWp/M4qqRXINwB/wwnNUwhHnvu7MkzM=",
+      "x86_64-linux": "sha256-QVvdEVKZm21Uw2mG+48Lb88O1t/R/eq28xNyc88es88="
     },
-    "version": "0.178.0"
+    "version": "0.179.0"
   },
   "opencode2": {
     "hashes": {
-      "aarch64-darwin": "sha512-U9hnDXtOTCYrWQU9MB+YkgLIuu5nj2WXSN9wNPEG1R5h9OOGfU0UWnkT1PRFsJ90dfg3PXzPfAgBA7wkZshAkQ==",
-      "x86_64-linux": "sha512-J5nVlcxo8kR3qcL4t+IsIXgU6v1MM3bPahQpxb3givsaXzQJsNpIp+ugYxfii8FHtDM+SheFCd0ZzMVw3A1+Qg=="
+      "aarch64-darwin": "sha512-HMwReamduDfxdEVGklFtbM1qa8IuqgccgEnmgQjdV+1TDNOvPHCpKtip08YB2/6R0WhvmVEoNoHx8vTwnGY9og==",
+      "x86_64-linux": "sha512-pho2iWSpTXJkGqN8Ink1x5U3s2nQ7e1sMNoLEvB7N/KgmFYuoBPkRsu/oj6w5QvzwlRjuBmAymRef/fxQzJWhA=="
     },
-    "version": "2.6.0"
+    "version": "2.6.3"
   }
 }
