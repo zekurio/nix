@@ -8,12 +8,14 @@
   # key and wins over it, so the v1 key comes out.
   settings.update = "disable";
 in {
-  # opencode may write its config itself, so merge the keys in instead of
-  # owning the file.
-  home.activation.opencodeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    run ${lib.getExe config.agents.mergeJson} \
-      --file ${lib.escapeShellArg "${config.xdg.configHome}/opencode/opencode.json"} \
-      --settings ${lib.escapeShellArg (builtins.toJSON settings)} \
-      --delete autoupdate
-  '';
+  config = lib.mkIf config.agents.enable {
+    # opencode may write its config itself, so merge the keys in instead of
+    # owning the file.
+    home.activation.opencodeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      run ${lib.getExe config.agents.mergeJson} \
+        --file ${lib.escapeShellArg "${config.xdg.configHome}/opencode/opencode.json"} \
+        --settings ${lib.escapeShellArg (builtins.toJSON settings)} \
+        --delete autoupdate
+    '';
+  };
 }

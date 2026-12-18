@@ -8,8 +8,8 @@
   # one by hand first (docs/postgresql.md).
   services.postgresql = {
     package = pkgs.postgresql_18;
-    # Tuned for a shared 16 GiB host backed by NVMe (Immich + vchord, Fluxer,
-    # Alloy): keep the buffer pool modest while dropping HDD planner defaults.
+    # Tuned for a shared 16 GiB host backed by NVMe (Immich + vchord, Alloy):
+    # keep the buffer pool modest while dropping HDD planner defaults.
     settings = {
       shared_buffers = "384MB";
       effective_cache_size = "4GB";
@@ -19,9 +19,7 @@
       checkpoint_completion_target = 0.9;
       random_page_cost = 1.1;
       effective_io_concurrency = 200;
-      # Fluxer's pools take up to ~90 connections; 150 leaves comfortable room
-      # for Immich and Alloy without per-slot overhead for unused connections.
-      max_connections = lib.mkDefault 150;
+      max_connections = lib.mkDefault 100;
     };
   };
 

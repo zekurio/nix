@@ -229,7 +229,7 @@ in {
                   - name: "${animeUhdProfile}"
                     score: 0
 
-            # Anvil scores with VMAF. Keep 720p out so it need not upscale.
+            # Keep 720p out; target 1080p and up.
             quality_profiles:
               - name: "${normalProfile}"
                 qualities:

@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  pkgs,
   ...
 }: let
   cfg = config.services.homelab.fluxer;
@@ -24,11 +23,6 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    # fluxer-nix defaults every Redis server on the host to Valkey, Immich's
-    # included. Immich's dump is in Redis 8's RDB format, which Valkey
-    # cannot load. Fluxer only needs the protocol, so both stay on Redis.
-    services.redis.package = pkgs.redis;
-
     services.fluxer = {
       enable = true;
       inherit domain;
@@ -39,8 +33,8 @@ in {
         FLUXER_ACCOUNT_IDENTITY = "username";
         # One community only; discovery has nothing to list.
         FLUXER_DISCOVERY_ENABLED = false;
-        # Pocket ID's issuer resolves to adam's LAN address.
-        FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES = true;
+        # Needed only when Pocket ID resolves to a LAN address on the same host.
+        FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES = lib.mkIf config.services.homelab.pocket-id.enable true;
         # The homelab Caddy sets this header; fluxer-nix trusts it only
         # with its own edge.
         FLUXER_TRUST_CLIENT_IP_HEADER = true;
@@ -60,7 +54,9 @@ in {
     };
 
     systemd.services = {
-      fluxer-seaweedfs.environment.GOMEMLIMIT = "256MiB";
+      fluxer-seaweedfs = lib.mkIf config.services.fluxer.s3.seaweedfs.enable {
+        environment.GOMEMLIMIT = "256MiB";
+      };
       livekit.environment.GOMEMLIMIT = "256MiB";
       nats.environment.GOMEMLIMIT = "128MiB";
     };

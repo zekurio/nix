@@ -27,36 +27,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797544189,
-        "narHash": "sha256-ZtxRMpHegJpB7cgDKF2rAKpAk0F0crEWb2xUyGqarmM=",
+        "lastModified": 1797612140,
+        "narHash": "sha256-DwN6R2CpDLYGC5LKY01FqwXq1tMoAW7nLFRvMA8o/0c=",
         "owner": "zekurio",
         "repo": "alloy",
-        "rev": "1ccd04e0f11b3e7026ad8792e24cc4ab34e9bfa6",
+        "rev": "61cd9ad76d96b67f130d5fd8c305b7a3cb6e9200",
         "type": "github"
       },
       "original": {
         "owner": "zekurio",
         "repo": "alloy",
-        "type": "github"
-      }
-    },
-    "anvil": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797546241,
-        "narHash": "sha256-4XEbnzCY0gJT16+NCky1pN9cuaw5dDJj1kEHnmjbUl4=",
-        "owner": "zekurio",
-        "repo": "anvil",
-        "rev": "fc9605c9bc26a571a7711174dda49b7642b381e3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zekurio",
-        "repo": "anvil",
         "type": "github"
       }
     },
@@ -692,7 +672,6 @@
       "inputs": {
         "agent-stuff": "agent-stuff",
         "alloy": "alloy",
-        "anvil": "anvil",
         "autoaspm": "autoaspm",
         "blitzcrank": "blitzcrank",
         "chaotic": "chaotic",

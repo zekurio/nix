@@ -25,6 +25,22 @@ In an emergency, a direct rebuild bypasses the upgrade unit's limits.
 ssh adam 'nixos-rebuild switch --flake github:zekurio/nix/main#adam --sudo'
 ```
 
+## shamshel
+
+Like `adam`, `shamshel` switches to `main` on Sundays at 03:00. Push changes
+to `main` and trigger the upgrade unit to deploy sooner.
+
+```bash
+ssh shamshel 'sudo systemctl start --no-block nixos-upgrade.service'
+ssh shamshel 'journalctl -fu nixos-upgrade.service'
+```
+
+For an immediate switch bypassing the upgrade unit's limits:
+
+```bash
+ssh shamshel 'nixos-rebuild switch --flake github:zekurio/nix/main#shamshel --sudo'
+```
+
 ## lilith
 
 To apply local changes now, run `nh os switch`. To wait until the next

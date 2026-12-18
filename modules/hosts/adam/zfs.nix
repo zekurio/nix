@@ -24,23 +24,7 @@
       ${ensureDataset "tank/media" "6700G"}
       # Large files read sequentially. Applies only to newly written data.
       zfs set recordsize=1M tank/media
-      ${ensureDataset "tank/immich" "50G"}
-      ${lib.optionalString config.services.homelab.fluxer.enable ''
-        ${ensureDataset "tank/fluxer" "100G"}
-        # Keep attachment storage on tank; /var/lib/fluxer stays on the SSD
-        # for search indexes, queues, and cache state.
-        if [ "$(zfs get -H -o value mountpoint tank/fluxer)" != /tank/fluxer ]; then
-          zfs set mountpoint=/tank/fluxer tank/fluxer
-        fi
-        if [ "$(zfs get -H -o value mounted tank/fluxer)" != yes ]; then
-          zfs mount tank/fluxer
-        fi
-        # SeaweedFS reaches this directory through a bind mount (see the
-        # Fluxer storage module), whose owner systemd sets for its dynamic
-        # user. Keep the parent dataset root-only.
-        mkdir -p /tank/fluxer/seaweedfs
-        chmod 0700 /tank/fluxer
-      ''}
+      ${ensureDataset "tank/immich" "100G"}
       ${lib.optionalString config.services.homelab.papra.enable ''
         ${ensureDataset "tank/papra" "20G"}
         # The dataset root mounts as root:root 0755, shadowing Papra's
@@ -59,7 +43,7 @@
           ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/wallpapers"} \
           ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/avatars"}
       ''}
-      ${ensureDataset "tank/alloy" "20G"}
+      ${ensureDataset "tank/alloy" "200G"}
       zfs set recordsize=1M tank/alloy
     '';
   };
@@ -102,9 +86,6 @@ in {
     };
     datasets = {
       "tank/immich".useTemplate = ["precious"];
-      "tank/fluxer" = lib.mkIf config.services.homelab.fluxer.enable {
-        useTemplate = ["precious"];
-      };
       "tank/papra" = lib.mkIf config.services.homelab.papra.enable {
         useTemplate = ["precious"];
       };
@@ -112,7 +93,7 @@ in {
         useTemplate = ["precious"];
       };
       # A week of dailies, so deleted clips give their space back to the
-      # 20G quota within a week.
+      # 200G quota within a week.
       "tank/alloy" = {
         hourly = 0;
         daily = 7;
@@ -137,11 +118,6 @@ in {
       RemainAfterExit = true;
       ExecStart = lib.getExe ensureDatasetsScript;
     };
-  };
-
-  systemd.services.fluxer-seaweedfs = lib.mkIf config.services.homelab.fluxer.enable {
-    requires = ["tank-datasets.service"];
-    after = ["tank-datasets.service"];
   };
 
   # Papra's unit lists the documents directory in ReadWritePaths, so it

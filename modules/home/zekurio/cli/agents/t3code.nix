@@ -43,20 +43,22 @@
     serverExposureMode = "local-only";
   };
 in {
-  home.activation.t3codeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    run ${mergeJson} \
-      --file ${lib.escapeShellArg "${userdata}/settings.json"} \
-      --settings ${lib.escapeShellArg (builtins.toJSON settings)} \
-      --delete providerInstances.pi
-  '';
-
-  # SSH forwards each desktop server from loopback to Adam.
-  home.activation.t3codeDesktopSettings = lib.mkIf config.agents.desktop (
-    lib.hm.dag.entryAfter ["writeBoundary"] ''
+  config = lib.mkIf config.agents.enable {
+    home.activation.t3codeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
       run ${mergeJson} \
-        --file ${lib.escapeShellArg "${userdata}/desktop-settings.json"} \
-        --settings ${lib.escapeShellArg (builtins.toJSON desktopSettings)} \
-        --delete tailscaleServeEnabled
-    ''
-  );
+        --file ${lib.escapeShellArg "${userdata}/settings.json"} \
+        --settings ${lib.escapeShellArg (builtins.toJSON settings)} \
+        --delete providerInstances.pi
+    '';
+
+    # SSH forwards each desktop server from loopback to Adam.
+    home.activation.t3codeDesktopSettings = lib.mkIf config.agents.desktop (
+      lib.hm.dag.entryAfter ["writeBoundary"] ''
+        run ${mergeJson} \
+          --file ${lib.escapeShellArg "${userdata}/desktop-settings.json"} \
+          --settings ${lib.escapeShellArg (builtins.toJSON desktopSettings)} \
+          --delete tailscaleServeEnabled
+      ''
+    );
+  };
 }

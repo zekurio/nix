@@ -21,6 +21,7 @@ in
   runCommand "bramble-${side}-${index.versionId}" {
     passthru = {
       inherit (index) dependencies versionId;
+      paths = map (file: file.path) files;
     };
   } ''
     ${lib.concatMapStringsSep "\n" install files}

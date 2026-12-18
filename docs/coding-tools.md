@@ -28,7 +28,7 @@ After [rebuilding](rebuild.md), start a new agent session on the desktop.
   Any process in that group can inject keyboard and mouse input.
 - On `sachiel`, run `xcode-select -p` to check for the Command Line Tools.
   If missing, run `xcode-select --install` so Zavora can compile its helpers.
-  Ask the agent to run the `computer-use` server's `doctor` tool. In System
+  Ask the agent to run the `zavora` server's `doctor` tool. In System
   Settings → Privacy & Security, grant Screen Recording and Accessibility
   to the process it identifies. Different launchers may need separate grants.
 

@@ -7,6 +7,14 @@
   adminGroup = "homelab-admin";
   adminUsername = config.services.homelab.adminUsername;
   adminPassword = config.sops.secrets.admin_password.path;
+  consumers = [
+    "prowlarr"
+    "qbittorrent"
+    "radarr"
+    "sabnzbd"
+    "sonarr"
+  ];
+  needsAdminPassword = lib.any (name: config.services.homelab.${name}.enable) consumers;
 
   provisionServarrAuth =
     pkgs.writers.writeGuileBin "servarr-provision-admin-auth" {
@@ -32,14 +40,13 @@ in {
     description = "Admin account provisioned in each service's web UI with the shared admin password.";
   };
 
-  config = {
+  config = lib.mkIf needsAdminPassword {
     users.groups.homelab-admin = {};
 
     sops.secrets.admin_password = {
       group = adminGroup;
       mode = "0440";
       restartUnits = map (name: "${name}.service") (lib.filter (name: config.services.homelab.${name}.enable) [
-        "anvil"
         "prowlarr"
         "radarr"
         "sabnzbd"

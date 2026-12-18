@@ -44,19 +44,21 @@
 in {
   imports = [inputs.agent-stuff.homeManagerModules.default];
 
-  programs.agent-stuff.enable = true;
+  config = lib.mkIf config.agents.enable {
+    programs.agent-stuff.enable = true;
 
-  home.file =
-    lib.listToAttrs (map (name:
-        lib.nameValuePair ".claude/skills/${name}" {
-          source = "${config.programs.agent-stuff.package}/skills/${name}";
-        })
-      skills)
-    // {
-      ".claude/CLAUDE.md".text = instructions;
-      ".codex/AGENTS.md".text = instructions;
-      ".gemini/AGENTS.md".text = instructions;
-    };
+    home.file =
+      lib.listToAttrs (map (name:
+          lib.nameValuePair ".claude/skills/${name}" {
+            source = "${config.programs.agent-stuff.package}/skills/${name}";
+          })
+        skills)
+      // {
+        ".claude/CLAUDE.md".text = instructions;
+        ".codex/AGENTS.md".text = instructions;
+        ".gemini/AGENTS.md".text = instructions;
+      };
 
-  xdg.configFile."opencode/AGENTS.md".text = instructions;
+    xdg.configFile."opencode/AGENTS.md".text = instructions;
+  };
 }

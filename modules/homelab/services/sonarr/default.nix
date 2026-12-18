@@ -40,7 +40,7 @@ in {
       };
     };
 
-    # Pin the API key to the sops value Configarr, Blitzcrank and Anvil read.
+    # Pin the API key to the sops value Configarr, Blitzcrank and media-cleanup read.
     # Without it Sonarr uses the key it generated into config.xml.
     services.sonarr.environmentFiles = [config.sops.templates."sonarr.env".path];
     sops.secrets.sonarr_api_key = {};

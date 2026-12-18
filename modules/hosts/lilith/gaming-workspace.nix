@@ -15,7 +15,7 @@
   modules.hyprland.extraConfig = ''
     hl.window_rule({ match = { workspace = "name:gaming" }, float = true })
     hl.window_rule({
-      match = { class = [[(?i)^(steam|heroic|com\.heroicgameslauncher\.hgl|io\.github\.faugus\.faugus-launcher|r2modman)$]] },
+      match = { class = [[(?i)^(steam|heroic|com\.heroicgameslauncher\.hgl|io\.github\.faugus\.faugus-launcher|r2modman|(org\.prismlauncher\.)?prismlauncher)$]] },
       workspace = "name:gaming",
       float = true,
     })

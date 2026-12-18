@@ -86,10 +86,6 @@
       url = "github:zekurio/alloy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    anvil = {
-      url = "github:zekurio/anvil";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     configarr = {
       # v1.30.2 pins the recyclarr config-templates repo to the last
       # includes/-compatible revision; upstream v8 removed them and crashed
@@ -153,6 +149,18 @@
             ./modules/common
             ./modules/nixos
             ./modules/hosts/lilith
+          ])
+        ];
+      };
+
+      shamshel = nixpkgs-unstable.lib.nixosSystem {
+        inherit specialArgs;
+        modules = [
+          (import-tree [
+            ./modules/common
+            ./modules/nixos
+            ./modules/hosts/shamshel
+            ./modules/homelab
           ])
         ];
       };
@@ -250,6 +258,20 @@
           } ''
             export PYTHONDONTWRITEBYTECODE=1
             python3 ${./modules/home/zekurio/cli/agents}/test-update-versions.py
+            touch $out
+          '';
+
+        media-cleanup =
+          pkgs.runCommand "media-cleanup-test" {
+            nativeBuildInputs = [
+              (pkgs.python3.withPackages (ps: [ps.pycountry]))
+              pkgs.ffmpeg-headless
+              pkgs.mkvtoolnix-cli
+              pkgs.coreutils
+            ];
+          } ''
+            export PYTHONDONTWRITEBYTECODE=1
+            python3 ${./modules/homelab/services/media-cleanup}/test-clean-import.py
             touch $out
           '';
       });

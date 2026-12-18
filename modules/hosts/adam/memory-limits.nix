@@ -17,15 +17,6 @@ in {
   };
 
   systemd.slices = {
-    system-fluxer = when "fluxer" {
-      sliceConfig = {
-        MemoryHigh = "2G";
-        MemoryMax = "3G";
-        MemorySwapMax = "1G";
-        ManagedOOMMemoryPressure = "kill";
-      };
-    };
-
     system-immich = when "immich" {
       sliceConfig = {
         MemoryHigh = "2G";
@@ -52,32 +43,6 @@ in {
       };
     };
 
-    # fluxer-nix passes --max-old-space-size-percentage=60/55, which scales to
-    # the cgroup MemoryMax once set here instead of the full 16 GiB host.
-    fluxer-api = when "fluxer" {
-      serviceConfig = {
-        MemoryHigh = "768M";
-        MemoryMax = "1G";
-      };
-    };
-
-    fluxer-worker = when "fluxer" {
-      serviceConfig = {
-        MemoryHigh = "512M";
-        MemoryMax = "768M";
-        Nice = 5;
-        IOWeight = 50;
-      };
-    };
-
-    fluxer-seaweedfs = when "fluxer" {
-      serviceConfig = {
-        MemoryHigh = "384M";
-        MemoryMax = "512M";
-        IOWeight = 50;
-      };
-    };
-
     immich-server = when "immich" {
       serviceConfig = {
         MemoryHigh = "1G";
@@ -97,17 +62,6 @@ in {
 
     # Background batch workloads yield CPU and disk I/O to live playback,
     # voice, and interactive sessions.
-    anvil = when "anvil" {
-      serviceConfig = {
-        MemoryHigh = "1536M";
-        MemoryMax = "2G";
-        Nice = 15;
-        IOSchedulingClass = "idle";
-        CPUWeight = 15;
-        IOWeight = 15;
-      };
-    };
-
     sabnzbd = when "sabnzbd" {
       serviceConfig = {
         MemoryHigh = "1G";

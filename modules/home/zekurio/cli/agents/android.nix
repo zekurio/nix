@@ -66,7 +66,7 @@ in {
   options.agents.android.enable =
     lib.mkEnableOption "an Android SDK, emulator and virtual device for T3 Code's Device panel"
     // {
-      default = true;
+      default = config.agents.enable;
     };
 
   config = lib.mkIf cfg.enable {

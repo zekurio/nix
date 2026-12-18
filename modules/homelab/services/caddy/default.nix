@@ -45,11 +45,21 @@ in {
         "10.0.30.2/32"
         "127.0.0.1"
         "::1"
-        # Flint routes WireGuard without masquerading. Keep these in sync with its peer assignments.
+        # shamshel WireGuard hub peers (keep shamshel itself, 10.1.0.1, out of this list).
         "10.1.0.2/32" # Pixel
         "10.1.0.3/32" # Sachiel
       ];
       description = "Source ranges allowed to access private sites.";
+    };
+
+    trustedProxies = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      description = ''
+        Upstream reverse proxies whose X-Forwarded-For headers Caddy trusts for
+        client IP logging and backends. Does not grant access to private sites,
+        which match on the direct peer via remote_ip.
+      '';
     };
 
     virtualHosts = lib.mkOption {
@@ -128,6 +138,7 @@ in {
         # slow clients hold connections open on the public sites. Body and
         # write timeouts stay unset for uploads and streams.
         servers {
+          ${lib.optionalString (cfg.trustedProxies != []) "trusted_proxies static ${lib.concatStringsSep " " cfg.trustedProxies}"}
           timeouts {
             read_header 30s
           }
@@ -160,6 +171,16 @@ in {
             header {
               Strict-Transport-Security "max-age=31536000"
               X-Robots-Tag "noindex, nofollow"
+              ?X-Content-Type-Options "nosniff"
+              ?Referrer-Policy "strict-origin-when-cross-origin"
+              -Server
+            }
+            # Drop common exploit scanner probes at the edge before proxying.
+            # Wrap in `handle` so it precedes site-level `handle` catch-alls
+            # (such as Fluxer's appProxy) in Caddy's directive order.
+            @scanner path /.env /.env.* /.git /.git/* /.aws /.aws/* /wp-admin /wp-admin/* /wp-login.php /wp-includes/* /xmlrpc.php /phpmyadmin /phpmyadmin/* /cgi-bin/* *.php *.asp *.aspx *.jsp
+            handle @scanner {
+              respond 404
             }
             # Caddy has no global encode, so every site gets it here. Its
             # default matcher compresses only text-like types, leaving media

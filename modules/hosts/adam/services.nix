@@ -1,7 +1,6 @@
 {
   services.homelab = {
     alloy.enable = true;
-    anvil.enable = true;
 
     blitzcrank = {
       enable = true;
@@ -16,9 +15,9 @@
     blitzcrank-mcp.enable = true;
     configarr.enable = true;
     coolercontrol.enable = true;
-    fluxer.enable = true;
     immich.enable = true;
     mail-mcp.enable = true;
+    mediaCleanup.enable = true;
     mediaShare.enable = true;
     orianna.enable = true;
     papra.enable = true;

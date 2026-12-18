@@ -31,9 +31,6 @@
       "${usenetDownloadsDir}/complete/manual"
       "${usenetDownloadsDir}/complete/radarr"
       "${usenetDownloadsDir}/complete/sonarr"
-      "${usenetDownloadsDir}/converted"
-      "${usenetDownloadsDir}/converted/radarr"
-      "${usenetDownloadsDir}/converted/sonarr"
       "${usenetDownloadsDir}/incomplete"
     ];
 

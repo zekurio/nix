@@ -21,8 +21,12 @@ in {
     # on the homelab vhost instead of double-proxying through a Unix socket.
     # Keep these routes in step with fluxer-nix's modules/edge.nix.
     services.fluxer.edge.enable = false;
-    # fluxer-nix turns voice on only with its own edge serving /livekit.
-    services.fluxer.livekit.url = "${fluxer.publicOrigin}/livekit";
+    # fluxer-nix turns voice on only with its own edge serving /livekit, and
+    # binds LiveKit's signalling port on all interfaces when edge is off.
+    services.fluxer.livekit = {
+      url = "${fluxer.publicOrigin}/livekit";
+      bindAddresses = lib.mkDefault ["127.0.0.1"];
+    };
 
     services.homelab.caddy.virtualHosts.fluxer = {
       domain = fluxer.domain;

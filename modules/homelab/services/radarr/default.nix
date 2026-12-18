@@ -40,7 +40,7 @@ in {
       };
     };
 
-    # Pin the API key to the sops value Configarr, Blitzcrank and Anvil read.
+    # Pin the API key to the sops value Configarr, Blitzcrank and media-cleanup read.
     # Without it Radarr uses the key it generated into config.xml.
     services.radarr.environmentFiles = [config.sops.templates."radarr.env".path];
     sops.secrets.radarr_api_key = {};

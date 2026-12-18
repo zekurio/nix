@@ -34,6 +34,11 @@ in {
       };
     };
 
+    # Immich's dump is in Redis 8's RDB format, which Valkey cannot load.
+    # Pin Redis explicitly so modules that default to Valkey (such as
+    # fluxer-nix) cannot switch the host's Redis package out from under it.
+    services.redis.package = pkgs.redis;
+
     # BullMQ requires noeviction; cap Redis memory so a queue burst cannot grow
     # unboundedly.
     services.redis.servers.immich.settings = {

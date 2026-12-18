@@ -7,29 +7,36 @@ that should resolve elsewhere.
 
 ## Connect a device
 
-In [WireGuard Server](https://10.0.0.1/#/wgserver), open Profiles.
-Scan the Pixel profile with the WireGuard app on the phone. For Sachiel,
-import its own configuration file. Keep the QR codes and files private.
-The endpoint uses the current WAN IPv4 address. If that address changes,
-refresh the endpoint on each client.
+`shamshel` acts as the WireGuard hub (`10.1.0.1/24`, UDP `51820`) configured in
+[shamshel/wireguard.nix](../modules/hosts/shamshel/wireguard.nix) and
+[adam/wireguard.nix](../modules/hosts/adam/wireguard.nix). `adam` dials out to
+`shamshel` with `PersistentKeepalive = 25`, so home WAN IP changes never break
+connectivity and no inbound ports need to stay open on Flint.
 
-The two profiles route Flint DNS (`10.1.0.1`), Adam (`10.0.30.2`) and
-Lilith (`10.0.0.3`) through WireGuard. Leave server masquerading off so
-Adam sees the individual peers. When replacing a device, keep Flint's
-firewall rules and [Caddy's allowlist](../modules/homelab/services/caddy/default.nix)
-in sync with the assignments. Revoke the old profile before reusing its IP.
+Import the generated `pixel.conf` (via QR code in the WireGuard app) and
+`sachiel.conf` profiles (backed up in 1Password). Keep the profiles and keys
+private.
+
+The profiles route Flint DNS (`10.0.30.1`), Adam (`10.0.30.2`) and Lilith
+(`10.0.0.3`) through `shamshel` → `adam` without masquerading, so Adam sees the
+individual peers. Keep [Caddy's allowlist](../modules/homelab/services/caddy/default.nix)
+and Flint's static route (`10.1.0.0/24 → 10.0.30.2`) in sync with these
+assignments. Never add `shamshel` (`10.1.0.1`) to `privateRanges`: it only
+proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`) to Adam.
 
 | Device | Tunnel address |
 | --- | --- |
+| Shamshel (hub) | `10.1.0.1` |
 | Pixel | `10.1.0.2` |
 | Sachiel | `10.1.0.3` |
+| Adam (home peer) | `10.1.0.4` |
 
 With Wi-Fi off on the phone, activate WireGuard and check for a recent
-handshake on Flint. Open `https://t3.zekurio.me`. From Sachiel on an
-external network with WireGuard enabled, check DNS, HTTPS and SSH separately.
+handshake. Open `https://t3.zekurio.me`. From Sachiel on an external network
+with WireGuard enabled, check DNS, HTTPS and SSH separately.
 
 ```bash
-dig +short @10.1.0.1 t3.zekurio.me
+dig +short @10.0.30.1 t3.zekurio.me
 curl --fail --head https://t3.zekurio.me
 ssh adam
 ```

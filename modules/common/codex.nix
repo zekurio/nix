@@ -4,11 +4,20 @@
   pkgs,
   ...
 }: let
+  enabled =
+    config.modules.homeManager.enable
+    && config.home-manager.users.zekurio.agents.enable;
   mcpServers =
-    lib.mapAttrs (_: srv: {
-      inherit (srv) command args;
-    })
-    config.home-manager.users.zekurio.agents.mcpServers;
+    lib.mapAttrs (_: srv:
+      {
+        inherit (srv) command args;
+      }
+      // lib.optionalAttrs (srv.envVars != []) {env_vars = srv.envVars;})
+    (
+      if enabled
+      then config.home-manager.users.zekurio.agents.mcpServers
+      else {}
+    );
 
   settings =
     {
@@ -23,6 +32,7 @@ in {
   # Linux and macOS, so Nix owns shared defaults and MCP servers as a read-only
   # store file while Codex keeps writing trusted projects and /model choices to
   # ~/.codex/config.toml.
-  environment.etc."codex/config.toml".source =
-    (pkgs.formats.toml {}).generate "codex-config.toml" settings;
+  environment.etc."codex/config.toml" = lib.mkIf enabled {
+    source = (pkgs.formats.toml {}).generate "codex-config.toml" settings;
+  };
 }

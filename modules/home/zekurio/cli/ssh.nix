@@ -90,6 +90,7 @@ in {
 
           "adam adam.zekurio.me 10.0.30.2" = nixosHost "adam" "10.0.30.2";
           "lilith 10.0.0.3" = nixosHost "lilith" "10.0.0.3";
+          "shamshel shamshel.zekurio.me" = nixosHost "shamshel" "shamshel.zekurio.me";
 
           flint = {
             HostName = "10.0.0.1";
