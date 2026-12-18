@@ -30,7 +30,6 @@
   site = name: reverseProxy: {
     domain = name;
     inherit reverseProxy;
-    splitDns = true;
   };
 in {
   options.services.homelab.t3code.enable = lib.mkEnableOption "T3 Code remote coding server";

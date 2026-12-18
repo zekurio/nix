@@ -1,9 +1,17 @@
 # Private access through Flint
 
-Flint's AdGuard Home wildcard sends private `zekurio.me` hostnames to
-Adam at `10.0.30.2`. Keep new Caddy virtual hosts private. Only add an
+Flint's AdGuard Home wildcard (`||*.zekurio.me^$dnstype=A|AAAA|HTTPS,dnsrewrite=NOERROR;A;10.0.30.2`)
+sends private `zekurio.me` hostnames to Adam at `10.0.30.2` while keeping
+`AAAA`/`HTTPS` suppressed locally and letting `TXT`, `SOA` and other records
+resolve upstream. Keep new Caddy virtual hosts private. Only add an
 [AdGuard exception](http://10.0.0.1:3000/#custom_rules) for a name
 that should resolve elsewhere.
+
+Flint's `/etc/firewall.dns_order` exempts `10.0.30.2` from forced port-53
+redirection so Caddy's `tls_resolvers` and authoritative DNS-01 checks reach
+Cloudflare directly without hitting AdGuard's cache, while Adam's OS resolver
+still points at `10.0.30.1`. Re-check that exemption after a Flint firmware
+upgrade.
 
 ## Connect a device
 
