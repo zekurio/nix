@@ -39,8 +39,8 @@ in {
     };
     triageModel = lib.mkOption {
       type = lib.types.nonEmptyStr;
-      example = "opencode/jev-1.13";
-      description = "Classifier model as provider/model; chat models are not supported.";
+      example = "openai/gpt-6-luna";
+      description = "Classifier as provider/model. Fluxer resolves OpenAI Luna through the Decisions API.";
     };
   };
 

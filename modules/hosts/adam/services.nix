@@ -9,7 +9,7 @@
         # #support in the single community.
         channels = ["1564016936159805440"];
         adminUsers = ["1563624022032252928"];
-        triageModel = "opencode/jev-1.13";
+        triageModel = "openai/gpt-6-luna";
       };
     };
     blitzcrank-mcp.enable = true;
