@@ -17,6 +17,7 @@ and a MacBook Air.
 
 ## Notes for future me
 
+- [Unlock SSH and sign commits on Lilith and Sachiel](docs/ssh.md)
 - [Give a private service the same hostname at home and on WireGuard](docs/dns.md)
 - [Edit secrets, set up Firecrawl or rotate adam's age key](docs/secrets.md)
 - [Manage the Cloudflare R2 binary cache](docs/cache.md)

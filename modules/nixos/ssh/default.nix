@@ -15,10 +15,10 @@ in {
     authorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        # SHA256:0SptJB/dEKnGpQECOo+XhbFIl6O5AlCI0VQ+pxTqAkg // sachiel
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxyfT6gCDvcoUXL6Sln2Gfqihgo4Cx4ggoXFIpxCZpq"
-        # SHA256:FL+rSaV0v9JKGs9IhZ5lP1upFEYqUGSEajWllGMgXvk // lilith
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMPfrsYAgx8QD5Kmic1AfdKC6vEV9v1ZnitfDp/c+PrQ"
+        # SHA256:AEqqtfleK9oyDp4rR39lzPK7n8baHs/JpAAPmxrZX6s // sachiel
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOouTDCWmX0uzw4yUOnopze4G50YjhgNV2Qv5mIF0XYQ"
+        # SHA256:veNcDCLvAuY0DhyROsIplsxZG+R6ugEGDOWg3EX/0YA // lilith
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILk8mZtDghBxWKvcZAPoGu9bIMK2c2ClBRD5yIeEpfAJ"
         # SHA256:Irmy4a5KEHwokp0/d2yCR2O4Hd8SGr56toUQBL00PHA // adam
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOkmYfqv/9dCuR6yLGxao2VqR/gILe8ctZMijsaZ9AH"
         # SHA256:IpC9uw4iWc3M17qPCgyM5joQopwdWyAgN8pmI7+bvjs // pixel

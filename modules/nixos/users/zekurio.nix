@@ -9,6 +9,30 @@ in {
 
   modules.ssh.users = [username];
 
+  # Retire only the temporary link from the SSH key rotation, once sshd's
+  # managed file has both keys. Drop this after all three hosts have switched.
+  systemd.services.retire-ssh-migration-link = {
+    description = "Retire the temporary SSH key rotation link";
+    wantedBy = ["multi-user.target"];
+    unitConfig.ConditionPathIsSymbolicLink = "/home/${username}/.ssh/authorized_keys";
+    serviceConfig = {
+      Type = "oneshot";
+      User = username;
+    };
+    path = [pkgs.gawk];
+    script = ''
+      link="$HOME/.ssh/authorized_keys"
+      if [ "$(readlink "$link" || true)" = "$HOME/.local/state/ssh-migration/authorized_keys" ]; then
+        managed=/etc/ssh/authorized_keys.d/${username}
+        if [ -r "$managed" ] && [ -s "$link" ] && \
+          awk 'FILENAME == ARGV[1] { keys[$1 FS $2] = 1; next }
+               !(($1 FS $2) in keys) { exit 1 }' "$managed" "$link"; then
+          unlink "$link"
+        fi
+      fi
+    '';
+  };
+
   security.sudo.extraRules = [
     {
       users = [username];

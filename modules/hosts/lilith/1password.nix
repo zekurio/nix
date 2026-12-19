@@ -48,8 +48,6 @@ in {
   };
 
   home-manager.users.${username} = {config, ...}: {
-    ssh.onePasswordItem = "zekurio@lilith";
-
     # 1Password only installs its native-messaging manifest for known
     # Chromium variants; Helium uses its own profile directory.
     home.file.".config/net.imput.helium/NativeMessagingHosts/com.1password.1password.json" = {
