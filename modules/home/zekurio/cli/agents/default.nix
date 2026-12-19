@@ -14,11 +14,10 @@
         `nix shell nixpkgs#<pkg> -c <cmd>`. In a project with a `flake.nix`,
         `nix develop -c <cmd>` provides its toolchain.
 
-        The login shell is `bash`, so scripts and non-interactive `ssh`
-        commands run POSIX bash by default. Interactive human terminals use
-        Nushell (`nu`), and `bash` is always available if needed.
-        For interactive authentication on macOS, launch Bash explicitly in
-        Ghostty so the user can enter credentials directly in the terminal.
+        The login shell is `bash`, which also handles non-interactive `ssh`
+        commands. Interactive terminals use Nushell (`nu`). Launch commands
+        directly when possible. For scripts, explicitly invoke the interpreter
+        that matches the script's syntax.
 
         A Nix switch can restart the Codex daemon and interrupt the session.
         If the user authorized a commit and push, finish both before switching.
