@@ -89,3 +89,21 @@ sudo sbctl status
 Enable Secure Boot and reboot. `sudo sbctl status` should report Secure Boot
 enabled and Setup Mode disabled. Test both systems again. Back up `/var/lib/sbctl`
 securely. It contains private signing keys. Never commit it.
+
+## Root impermanence on lilith
+
+`lilith` rotates its root Btrfs subvolume (`@`) into `old_roots/<mtime>` on
+every boot and keeps the last three roots as a rollback safety net (see
+[impermanence.nix](../modules/hosts/lilith/impermanence.nix)). `/home` stays
+persistent on `@home`, and declared system state under `/etc` and `/var` lives
+on `@persist` (`/persist`).
+
+To inspect or recover a file from a previous boot, mount the top-level Btrfs
+tree (`subvolid=5`):
+
+```bash
+sudo mount -o subvolid=5 /dev/disk/by-partlabel/disk-system-root /mnt
+ls -la /mnt/old_roots
+# ... copy what you need ...
+sudo umount /mnt
+```

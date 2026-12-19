@@ -52,6 +52,10 @@
                   mountpoint = "/nix";
                   inherit mountOptions;
                 };
+                "@persist" = {
+                  mountpoint = "/persist";
+                  inherit mountOptions;
+                };
                 # Keep swap outside snapshotted subvolumes. Disko disables
                 # copy-on-write for the file before allocating it.
                 "@swap" = {
@@ -66,6 +70,8 @@
       };
     };
   };
+
+  fileSystems."/persist".neededForBoot = true;
 
   services.btrfs.autoScrub = {
     enable = true;
