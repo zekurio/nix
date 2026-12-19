@@ -17,6 +17,14 @@
         The login shell is `bash`, so scripts and non-interactive `ssh`
         commands run POSIX bash by default. Interactive human terminals use
         Nushell (`nu`), and `bash` is always available if needed.
+        For interactive authentication on macOS, launch Bash explicitly in
+        Ghostty so the user can enter credentials directly in the terminal.
+
+        A Nix switch can restart the Codex daemon and interrupt the session.
+        If the user authorized a commit and push, finish both before switching.
+        Run the switch independently of Codex and save its output and exit
+        status. After reconnecting, check the log, exit status, and active
+        system generation before retrying.
 
         `gh` supports `--attach <file>` on `issue` and `pr` `create`, `edit`,
         and `comment` to upload images and videos. Pass `<file>#<alt text>`
