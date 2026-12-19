@@ -94,10 +94,26 @@ securely. It contains private signing keys. Never commit it.
 
 `lilith` rotates its root Btrfs subvolume (`@`) into `old_roots/<mtime>` on
 every boot and keeps the last three roots as a rollback safety net (see
-[impermanence.nix](../modules/hosts/lilith/impermanence.nix)). `/home` stays
-persistent on `@home`, and declared system state under `/etc` and `/var` lives
-on `@persist` (`/persist`). Each boot recreates `/tmp` on its own `@tmp`
-subvolume, so files written there are excluded from retained roots.
+[impermanence.nix](../modules/hosts/lilith/impermanence.nix)). Declared system
+state lives on `@persist` (`/persist`). Each boot recreates `/tmp` on its own
+`@tmp` subvolume, so files written there are excluded from retained roots.
+
+`/home` starts fresh with the root. The original `@home` is mounted at
+`/persist/home`. Only paths in the [user allowlist](../modules/hosts/lilith/home-persistence.nix)
+are restored from there. Home Manager recreates its managed files. Use
+`nixos-rebuild boot` and reboot for the initial migration. Switching live
+would change mounts under running applications.
+
+Before rebooting after setting up a new app, close it, copy any new state
+you want to keep into the matching path under `/persist/home/zekurio`,
+and add the path relative to home to the allowlist. Check for older data
+at the destination before copying. Use a directory for apps that replace
+their files by renaming them. Preserve private permissions.
+
+Unlisted pre-migration files remain in `/persist/home/zekurio`. This is
+live storage, so changes to listed paths also affect older generations
+that mount `@home` directly. Recover newer unlisted files from
+`old_roots/<mtime>/home/zekurio` within three boots.
 
 To inspect or recover a file from a previous boot, mount the top-level Btrfs
 tree (`subvolid=5`):

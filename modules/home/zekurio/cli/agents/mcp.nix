@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.agents.mcpServers;
@@ -67,8 +68,13 @@ in {
 
   config = lib.mkIf (cfg != {}) {
     home.activation.agentMcp = lib.hm.dag.entryAfter ["writeBoundary" "opencodeSettings"] ''
+      # merge-json uses atomic rename. Keep the persistence symlink in place.
+      claudeFile=${lib.escapeShellArg "${config.home.homeDirectory}/.claude.json"}
+      if [[ -L "$claudeFile" ]]; then
+        claudeFile=$(${pkgs.coreutils}/bin/realpath -m "$claudeFile")
+      fi
       run ${mergeJson} \
-        --file ${lib.escapeShellArg "${config.home.homeDirectory}/.claude.json"} \
+        --file "$claudeFile" \
         --settings ${lib.escapeShellArg (builtins.toJSON claudeMcp)} \
         ${deleteRetired "mcpServers"}
       run ${mergeJson} \

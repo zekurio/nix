@@ -11,8 +11,7 @@ in {
   imports = [inputs.preservation.nixosModules.preservation];
 
   # Rotate `@` into `old_roots/<mtime>` on every boot and keep the 3 most recent
-  # previous roots as a rollback safety net. `@home` remains its own persistent
-  # subvolume; only root state declared under `/persist` survives a reboot.
+  # previous roots, including unlisted files under /home, for recovery.
   boot.initrd.systemd.services.wipe-root = lib.mkIf wipeRoot {
     description = "Rotate Btrfs root subvolume for impermanence";
     wantedBy = ["initrd.target"];

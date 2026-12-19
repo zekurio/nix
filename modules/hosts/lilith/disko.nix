@@ -49,7 +49,8 @@
                   inherit mountOptions;
                 };
                 "@home" = {
-                  mountpoint = "/home";
+                  # Reuse the original home as the backing store for selected paths.
+                  mountpoint = "/persist/home";
                   inherit mountOptions;
                 };
                 "@nix" = {
@@ -77,6 +78,7 @@
 
   fileSystems."/tmp".neededForBoot = true;
   fileSystems."/persist".neededForBoot = true;
+  fileSystems."/persist/home".neededForBoot = true;
 
   services.btrfs.autoScrub = {
     enable = true;
