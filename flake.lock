@@ -29,13 +29,13 @@
       "locked": {
         "lastModified": 1797642657,
         "narHash": "sha256-gErCfxA4VIRZssQZCT180AVFjAwJBD8eK2av1lZRC0U=",
-        "owner": "zekurio",
+        "owner": "elster-works",
         "repo": "alloy",
         "rev": "7807ca4189b5fb46feda2f52c11dd37d4c7e132e",
         "type": "github"
       },
       "original": {
-        "owner": "zekurio",
+        "owner": "elster-works",
         "repo": "alloy",
         "type": "github"
       }
@@ -372,11 +372,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797673424,
-        "narHash": "sha256-gyKXWkxVTSauUpeAcoeL+/AQS/JCUHj6YJPKEcD9F9w=",
+        "lastModified": 1797674548,
+        "narHash": "sha256-nIcOV1qfn6Ynl0Dou06QJ4YEYmMJmAu76vI0HtZwUPg=",
         "owner": "Homebrew",
         "repo": "homebrew-core",
-        "rev": "06de80c4b642bfa8cac7cf7418010ff65fd26442",
+        "rev": "66682fcfcb119af8f3b24b7c950d8ad4435b16c7",
         "type": "github"
       },
       "original": {

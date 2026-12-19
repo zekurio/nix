@@ -84,7 +84,7 @@
     # that pin's Bun, and ours moves on with each flake.lock bump.
     orianna.url = "github:zekurio/orianna";
     alloy = {
-      url = "github:zekurio/alloy";
+      url = "github:elster-works/alloy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     configarr = {
