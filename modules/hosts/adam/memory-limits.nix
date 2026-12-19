@@ -171,6 +171,20 @@ in {
       };
     };
 
+    invidious = when "invidious" {
+      serviceConfig = {
+        MemoryHigh = "384M";
+        MemoryMax = "768M";
+      };
+    };
+
+    invidious-companion = when "invidious" {
+      serviceConfig = {
+        MemoryHigh = "512M";
+        MemoryMax = "1G";
+      };
+    };
+
     syncthing = when "syncthing" {
       serviceConfig = {
         MemoryHigh = "256M";

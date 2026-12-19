@@ -416,6 +416,22 @@
         "type": "github"
       }
     },
+    "invidious-companion": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795790980,
+        "narHash": "sha256-ga0MrxYDGmdgZHTrFW3oYttZKPCi11E/FUJ4EGVL4XE=",
+        "owner": "iv-org",
+        "repo": "invidious-companion",
+        "rev": "2476628b772d7a91322fe0a903ce577ba830e289",
+        "type": "github"
+      },
+      "original": {
+        "owner": "iv-org",
+        "repo": "invidious-companion",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -700,6 +716,7 @@
         "homebrew-core": "homebrew-core",
         "homebrew-tap": "homebrew-tap",
         "import-tree": "import-tree",
+        "invidious-companion": "invidious-companion",
         "llm-agents": "llm-agents",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
