@@ -46,6 +46,13 @@ in {
         btrfs subvolume delete -R "/wipe/old_roots/$old"
       done
 
+      # Keep temporary files out of the three retained roots.
+      if [ -e /wipe/@tmp ]; then
+        btrfs subvolume delete -R /wipe/@tmp
+      fi
+      btrfs subvolume create /wipe/@tmp
+      chmod 1777 /wipe/@tmp
+
       btrfs subvolume create /wipe/@
       if [ ! -e /wipe/@persist ]; then
         btrfs subvolume create /wipe/@persist

@@ -44,6 +44,10 @@
                   mountpoint = "/";
                   inherit mountOptions;
                 };
+                "@tmp" = {
+                  mountpoint = "/tmp";
+                  inherit mountOptions;
+                };
                 "@home" = {
                   mountpoint = "/home";
                   inherit mountOptions;
@@ -71,6 +75,7 @@
     };
   };
 
+  fileSystems."/tmp".neededForBoot = true;
   fileSystems."/persist".neededForBoot = true;
 
   services.btrfs.autoScrub = {

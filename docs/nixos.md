@@ -96,7 +96,8 @@ securely. It contains private signing keys. Never commit it.
 every boot and keeps the last three roots as a rollback safety net (see
 [impermanence.nix](../modules/hosts/lilith/impermanence.nix)). `/home` stays
 persistent on `@home`, and declared system state under `/etc` and `/var` lives
-on `@persist` (`/persist`).
+on `@persist` (`/persist`). Each boot recreates `/tmp` on its own `@tmp`
+subvolume, so files written there are excluded from retained roots.
 
 To inspect or recover a file from a previous boot, mount the top-level Btrfs
 tree (`subvolid=5`):
