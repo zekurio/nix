@@ -30,7 +30,7 @@ The profiles route Flint DNS (`10.0.30.1`), Adam (`10.0.30.2`) and Lilith
 individual peers. Keep [Caddy's allowlist](../modules/homelab/services/caddy/default.nix)
 and Flint's static route (`10.1.0.0/24 → 10.0.30.2`) in sync with these
 assignments. Never add `shamshel` (`10.1.0.1`) to `privateRanges`: it only
-proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`, `yt`) to Adam.
+proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`) to Adam.
 
 | Device | Tunnel address |
 | --- | --- |

@@ -167,10 +167,8 @@ in {
       ];
     };
 
-    # Public: proxied via shamshel so web and third-party clients work away from home.
     services.homelab.caddy.virtualHosts.invidious = {
       inherit domain;
-      public = true;
       extraConfig = ''
         reverse_proxy /companion/* 127.0.0.1:${toString companionPort}
       '';
