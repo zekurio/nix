@@ -127,7 +127,6 @@ in {
           mode = "0700";
         }
         "/etc/mullvad-vpn"
-        "/etc/lact"
         "/etc/coolercontrol"
         {
           directory = "/var/lib/coolercontrol";
