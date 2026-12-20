@@ -50,22 +50,27 @@
     p_type = "Default"
     function_uid = "0"
 
+    # Keep the AIO pump flat at 30% (~1300-1450 real RPM) during normal and
+    # moderate loads to stay below its audible hum, and cap at 80% where the
+    # Liquid Freezer III pump physically tops out.
     [[profiles]]
     uid = "${profiles.pumpe}"
     name = "Pumpe"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 60], [55.0, 60], [75.0, 80], [85.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 30], [78.0, 30], [84.0, 50], [89.0, 80], [100.0, 80]]
     temp_source = { temp_name = "sensor1", device_uid = "${devices.customSensors}" }
     temp_min = 0.0
     temp_max = 100.0
 
+    # Stay at or below 34% (~810 RPM) up to 74 C to keep radiator fans under
+    # the 900-1150 RPM resonant hum band during typical loads.
     [[profiles]]
     uid = "${profiles.radiator}"
     name = "Radiator"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 25], [48.0, 25], [62.0, 40], [74.0, 65], [84.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [62.0, 25], [74.0, 34], [82.0, 58], [88.0, 85], [90.0, 100], [100.0, 100]]
     temp_source = { temp_name = "sensor1", device_uid = "${devices.customSensors}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -75,7 +80,7 @@
     name = "VRM (CPU)"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 50], [55.0, 50], [72.0, 75], [84.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [74.0, 25], [84.0, 45], [90.0, 70], [100.0, 70]]
     temp_source = { temp_name = "sensor1", device_uid = "${devices.customSensors}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -85,7 +90,7 @@
     name = "VRM (NVMe)"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 50], [48.0, 50], [58.0, 75], [68.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [62.0, 25], [72.0, 50], [78.0, 75], [100.0, 75]]
     temp_source = { temp_name = "temp1", device_uid = "${devices.nvme0}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -103,7 +108,7 @@
     name = "Intake (CPU)"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 25], [55.0, 25], [70.0, 45], [82.0, 75], [90.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [70.0, 25], [80.0, 38], [88.0, 65], [92.0, 90], [100.0, 100]]
     temp_source = { temp_name = "sensor1", device_uid = "${devices.customSensors}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -113,7 +118,7 @@
     name = "Intake (GPU)"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 25], [50.0, 25], [65.0, 50], [75.0, 80], [85.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [60.0, 25], [72.0, 42], [82.0, 70], [88.0, 100], [100.0, 100]]
     temp_source = { temp_name = "temp1", device_uid = "${devices.gpu}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -123,7 +128,7 @@
     name = "Intake (NVMe)"
     p_type = "Graph"
     function_uid = "smooth-down"
-    speed_profile = [[0.0, 25], [52.0, 25], [62.0, 50], [70.0, 85], [75.0, 100], [100.0, 100]]
+    speed_profile = [[0.0, 25], [60.0, 25], [70.0, 45], [78.0, 75], [84.0, 100], [100.0, 100]]
     temp_source = { temp_name = "temp1", device_uid = "${devices.nvme0}" }
     temp_min = 0.0
     temp_max = 100.0
@@ -146,9 +151,9 @@
     name = "Smooth Hysteresis"
     f_type = "Standard"
     duty_minimum = 2
-    duty_maximum = 10
+    duty_maximum = 4
     deviance = 2.0
-    response_delay = 2
+    response_delay = 3
     only_downward = true
     threshold_hopping = true
 
@@ -162,12 +167,12 @@
     compress_payload = true
     drivetemp_suspend = false
 
-    # 8s EMA of CPU Tctl smooths brief Zen 3 boost spikes while tracking real
-    # load quickly enough for the AIO radiator and pump.
+    # 15s EMA of CPU Tctl smooths brief Zen 3 boost spikes while tracking
+    # sustained load in line with the AIO loop's thermal mass.
     [[custom_sensors]]
     id = "sensor1"
     cs_type = "ExponentialMovingAvg"
-    time_window_seconds = 8
+    time_window_seconds = 15
 
     [[custom_sensors.sources]]
     temp_source = { temp_name = "temp1", device_uid = "${devices.cpu}" }
