@@ -48,14 +48,22 @@ in {
       (private ".local/state/ssh-migration")
 
       # Desktop, audio and sync
+      (private ".cache/dms")
       (private ".config/dconf")
       ".config/dms"
       ".config/dfiles"
+      ".config/gtk-3.0"
+      ".config/gtk-4.0"
+      ".config/hypr"
+      ".config/kitty"
       ".config/OpenRGB"
       (private ".config/gpu-screen-recorder")
       (private ".config/Mullvad VPN")
+      ".config/qtengine"
       ".local/share/applications"
+      ".local/share/color-schemes"
       ".local/share/icons"
+      ".local/share/themes"
       (private ".local/share/xdg-desktop-portal")
       (private ".local/state/dms")
       ".local/state/dfiles"

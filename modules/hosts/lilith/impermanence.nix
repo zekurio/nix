@@ -136,6 +136,12 @@ in {
         "/var/lib/OpenRGB"
         "/var/lib/cups"
         {
+          directory = "/var/lib/dms-greeter";
+          user = "dms-greeter";
+          group = "dms-greeter";
+          mode = "0750";
+        }
+        {
           directory = "/var/lib/fwupd";
           user = "fwupd-refresh";
           group = "fwupd-refresh";
