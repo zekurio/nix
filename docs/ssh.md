@@ -6,8 +6,11 @@ choose the key in the agent. Keep both files when moving a home directory.
 
 ## Unlock Lilith after a cold boot
 
-From Sachiel or the Pixel, run this once and enter Lilith's key passphrase
-in the terminal.
+Local `greetd` and TTY logins unlock `~/.ssh/id_ed25519` into the user agent
+automatically via PAM when its passphrase matches the login password.
+
+To unlock headless from Sachiel or the Pixel before a local login, run this
+once and enter Lilith's key passphrase in the terminal.
 
 ```bash
 ssh -t lilith .ssh/unlock
