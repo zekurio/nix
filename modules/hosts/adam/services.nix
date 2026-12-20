@@ -13,6 +13,7 @@
       };
     };
     blitzcrank-mcp.enable = true;
+    bridgerr.enable = true;
     configarr.enable = true;
     coolercontrol.enable = true;
     immich.enable = true;
