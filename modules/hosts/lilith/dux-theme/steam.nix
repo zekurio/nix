@@ -91,12 +91,28 @@
       ${cssVars vars}}
     '';
 
+    # Atomically swap custom.css when the current store build is already
+    # installed so a running Steam client never hits a missing directory while
+    # matugen updates the palette. Run the full installer on first install,
+    # package updates, or after a Steam client update overwrites index.html.
     applyScript = pkgs.writeShellScript "adwaita-for-steam-apply" ''
       set -eu
       if [ ! -f "${steamIndex}" ] || [ ! -f "${cssTarget}" ]; then
         exit 0
       fi
-      exec ${adwaitaForSteam}/bin/adwaita-for-steam \
+      skinDir="${steamDir}/steamui/adwaita"
+      stamp="$skinDir/.nix-drv"
+      customCss="$skinDir/custom.css"
+      if ${pkgs.gnugrep}/bin/grep -q '/adwaita/config.css' "${steamIndex}" \
+        && [ -f "$stamp" ] && [ "$(${pkgs.coreutils}/bin/cat "$stamp")" = "${adwaitaForSteam}" ] \
+        && [ -f "$customCss" ]; then
+        tmp=$(${pkgs.coreutils}/bin/mktemp "$skinDir/.custom.css.XXXXXX")
+        ${pkgs.coreutils}/bin/cp "${cssTarget}" "$tmp"
+        ${pkgs.coreutils}/bin/chmod 644 "$tmp"
+        ${pkgs.coreutils}/bin/mv -f "$tmp" "$customCss"
+        exit 0
+      fi
+      ${adwaitaForSteam}/bin/adwaita-for-steam \
         --target "${steamDir}" \
         --color-scheme auto \
         --accent-color theme \
@@ -104,6 +120,7 @@
         --windowcontrols-theme adwaita \
         --windowcontrols-layout gnome \
         --custom-css "${cssTarget}"
+      printf '%s\n' "${adwaitaForSteam}" > "$stamp"
     '';
 
     # Steam client updates replace steamui/index.html. Only re-run when the
@@ -128,6 +145,10 @@
       target = cssTarget;
       postHook = "${applyScript}";
     };
+
+    home.activation.adwaitaForSteam = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      run ${applyScript}
+    '';
 
     systemd.user.services.adwaita-for-steam-repatch = {
       Unit.Description = "Reapply Adwaita-for-Steam after Steam client updates";
