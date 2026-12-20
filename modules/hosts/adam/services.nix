@@ -16,6 +16,7 @@
     configarr.enable = true;
     coolercontrol.enable = true;
     immich.enable = true;
+    invidious.enable = true;
     mail-mcp.enable = true;
     mediaCleanup.enable = true;
     mediaShare.enable = true;

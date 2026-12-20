@@ -15,6 +15,7 @@
     adam-silo = "media.${zekurio}";
     adam-alloy = "clips.${zekurio}";
     adam-orianna = "ori.${zekurio}";
+    adam-invidious = "yt.${zekurio}";
   };
 
   mkAdamProxy = domain: {
