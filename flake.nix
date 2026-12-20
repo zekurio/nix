@@ -98,11 +98,6 @@
     # their CI publishes to the binary cache, especially Fluxer's LTO builds and FFmpeg.
     fluxer-nix.url = "github:zekurio/fluxer-nix";
     silo-nix.url = "github:zekurio/silo-nix";
-    bridgerr.url = "github:zekurio/bridgerr";
-    invidious-companion = {
-      url = "github:iv-org/invidious-companion";
-      flake = false;
-    };
     autoaspm = {
       url = "git+https://git.notthebe.ee/notthebee/AutoASPM";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
