@@ -194,8 +194,8 @@
     in
       pkgs.callPackage ./packages/termux {};
 
-    # `nix flake check` evaluates the NixOS hosts itself; these cover what it
-    # skips and test the Guile helper scripts on both platforms.
+    # These cover what `nix flake check` skips and test the helper scripts on
+    # both platforms.
     checks = forAllSystems (system: let
       pkgs = pkgsFor system;
       guileEnv = pkgs.buildEnv {
@@ -208,14 +208,17 @@
         ];
       };
     in
-      nixpkgs-unstable.lib.optionalAttrs (system == "x86_64-linux") {
-        # darwinConfigurations is not a standard output, so the check would
-        # never evaluate sachiel. Its derivation path is enough; building it
-        # needs a Mac.
-        sachiel =
-          pkgs.writeText "sachiel-drv-path" (builtins.unsafeDiscardStringContext
-            self.darwinConfigurations.sachiel.system.drvPath);
-      }
+      # The check ignores darwinConfigurations and only confirms that a NixOS
+      # toplevel is a derivation, which misses warnings and errors in lazy
+      # options such as boot.extraModulePackages. Computing the derivation path
+      # evaluates each host in full without building it.
+      nixpkgs-unstable.lib.optionalAttrs (system == "x86_64-linux") (
+        builtins.mapAttrs (name: toplevel:
+          pkgs.writeText "${name}-drv-path" (builtins.unsafeDiscardStringContext
+            toplevel.drvPath))
+        (builtins.mapAttrs (_: host: host.config.system.build.toplevel) self.nixosConfigurations
+          // builtins.mapAttrs (_: host: host.system) self.darwinConfigurations)
+      )
       // {
         guile-scripts =
           pkgs.runCommand "guile-scripts-test" {
