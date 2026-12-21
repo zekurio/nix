@@ -28,6 +28,7 @@
           lib.optional (host.extraConfig != "") (builtins.replaceStrings ["@blocked"] ["@blocked_${host.name}"] host.extraConfig)
           ++ lib.optional (host.pathPrefix != null) (prefixBlock host))
         hosts;
+      allowTLS12 = lib.all (host: host.allowTLS12) hosts;
       # One public entry makes the whole domain public; a private service
       # sharing the domain must restrict its own paths in extraConfig with
       # a `@blocked` matcher.
@@ -84,6 +85,7 @@ in {
               default = "";
               description = "Extra Caddy configuration for this virtual host";
             };
+            allowTLS12 = lib.mkEnableOption "TLS 1.2 for older clients (all services sharing the domain must opt in)";
             public = lib.mkOption {
               type = lib.types.bool;
               default = false;
@@ -136,6 +138,8 @@ in {
         # slow clients hold connections open on the public sites. Body and
         # write timeouts stay unset for uploads and streams.
         servers {
+          # Prevent a TLS 1.2 connection from switching to a TLS 1.3-only host.
+          ${lib.optionalString (lib.any (site: site.allowTLS12) (lib.attrValues sites)) "strict_sni_host"}
           ${lib.optionalString (cfg.trustedProxies != []) "trusted_proxies static ${lib.concatStringsSep " " cfg.trustedProxies}"}
           timeouts {
             read_header 30s
@@ -154,10 +158,9 @@ in {
             }
           '';
           extraConfig = ''
-            # TLS 1.2 has no post-quantum key exchange; drop it so peers
-            # cannot be downgraded off TLS 1.3 + X25519MLKEM768.
+            # Require TLS 1.3 by default for hybrid post-quantum key exchange.
             tls {
-              protocols tls1.3
+              protocols ${lib.optionalString site.allowTLS12 "tls1.2 "}tls1.3
             }
             header {
               Strict-Transport-Security "max-age=31536000"

@@ -17,9 +17,11 @@
     adam-orianna = "ori.${zekurio}";
   };
 
-  mkAdamProxy = domain: {
+  mkAdamProxy = name: domain: {
     inherit domain;
     public = true;
+    # Android TV 9 lacks native TLS 1.3 support. Keep the upstream on TLS 1.3.
+    allowTLS12 = name == "adam-silo";
     extraConfig = ''
       reverse_proxy https://10.1.0.4:443 {
         header_up Host {host}
@@ -33,5 +35,5 @@
     '';
   };
 in {
-  services.homelab.caddy.virtualHosts = lib.mapAttrs (_: mkAdamProxy) adamPublicHosts;
+  services.homelab.caddy.virtualHosts = lib.mapAttrs mkAdamProxy adamPublicHosts;
 }
