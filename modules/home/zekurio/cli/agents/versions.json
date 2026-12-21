@@ -12,10 +12,10 @@
   },
   "claude-code": {
     "hashes": {
-      "aarch64-darwin": "sha256-xLWWXdvFoEjwMOSk/8ev5XLIXeET7K8m8e0dvisSXeU=",
-      "x86_64-linux": "sha256-bIu/QfaTYuhKtiv8JhzW0ZHejIwAT+TEqTd05MCN85k="
+      "aarch64-darwin": "sha256-JJIwxSP8IChPCeX5RFEXacxGYqDleZs32+VFvY2Idhg=",
+      "x86_64-linux": "sha256-kN5PMn45t1DZWS9cUlSzmPQ7XbxvqpHcaItwBpZu1+U="
     },
-    "version": "2.1.353"
+    "version": "2.1.354"
   },
   "codex": {
     "hashes": {
