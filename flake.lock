@@ -30,13 +30,14 @@
         "lastModified": 1797808744,
         "narHash": "sha256-y5e979RBjvLOCAykpUHgPFQFvHbJLys/iUBejQEC2JE=",
         "owner": "elster-works",
-        "repo": "alloy",
+        "repo": "funkbild",
         "rev": "26cc1f0de804ab4950beea431c911c3b8849d40c",
         "type": "github"
       },
       "original": {
         "owner": "elster-works",
-        "repo": "alloy",
+        "repo": "funkbild",
+        "rev": "26cc1f0de804ab4950beea431c911c3b8849d40c",
         "type": "github"
       }
     },
