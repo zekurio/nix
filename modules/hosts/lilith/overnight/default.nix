@@ -3,7 +3,14 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  # OpenRGB does not support the EVO75. The keyboard stays lit in monitor
+  # standby, since the monitor's USB hub keeps powering it.
+  evo75Light = pkgs.writers.writeGuile "evo75-light" {} ''
+    ${builtins.readFile ./evo75_light.scm}
+    (main (command-line))
+  '';
+in {
   # Overnight mode is on while this unit runs. It darkens the RGB LEDs and
   # blocks sleep, because DMS suspends after its idle timeout even while
   # agents work. Stopping it, also by logging out, undoes both. The widget
@@ -17,7 +24,12 @@
     serviceConfig = {
       # Black instead of the Off mode, which the motherboard does not have.
       # LEDs that fail to switch should not keep the run from starting.
-      ExecStartPre = "-${lib.getExe pkgs.openrgb} --mode Static --color 000000";
+      ExecStartPre = [
+        "-${lib.getExe pkgs.openrgb} --mode Static --color 000000"
+        "-${evo75Light} off %t/overnight/evo75"
+      ];
+      # Holds the keyboard's brightness until ExecStopPost has restored it.
+      RuntimeDirectory = "overnight";
       ExecStart = lib.escapeShellArgs [
         "${config.systemd.package}/bin/systemd-inhibit"
         "--what=sleep"
@@ -27,7 +39,10 @@
         "${pkgs.coreutils}/bin/sleep"
         "infinity"
       ];
-      ExecStopPost = "-${config.systemd.package}/bin/systemctl --user start openrgb-apply.service";
+      ExecStopPost = [
+        "-${evo75Light} restore %t/overnight/evo75"
+        "-${config.systemd.package}/bin/systemctl --user start openrgb-apply.service"
+      ];
     };
   };
 

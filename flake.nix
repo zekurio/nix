@@ -249,10 +249,13 @@
             compile_check ${./modules/homelab} test_servarr_auth.scm
             compile_check ${./modules/hosts/lilith/hdr} hdr_mode.scm
             compile_check ${./modules/hosts/lilith/hdr} test_hdr_mode.scm
+            compile_check ${./modules/hosts/lilith/overnight} evo75_light.scm
+            compile_check ${./modules/hosts/lilith/overnight} test_evo75_light.scm
 
             guile --no-auto-compile -L ${./modules/home/zekurio/cli/agents} -s ${./modules/home/zekurio/cli/agents}/test_merge_json.scm
             guile --no-auto-compile -L ${./modules/homelab} -s ${./modules/homelab}/test_servarr_auth.scm
             guile --no-auto-compile -L ${./modules/hosts/lilith/hdr} -s ${./modules/hosts/lilith/hdr}/test_hdr_mode.scm
+            guile --no-auto-compile -L ${./modules/hosts/lilith/overnight} -s ${./modules/hosts/lilith/overnight}/test_evo75_light.scm
             touch $out
           '';
 
