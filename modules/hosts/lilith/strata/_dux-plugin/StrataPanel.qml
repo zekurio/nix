@@ -221,15 +221,6 @@ Item {
                         }
 
                         DButton {
-                            text: "Sync pi"
-                            iconName: "link"
-                            variant: "outlined"
-                            buttonHeight: Theme.buttonHeightXS
-                            enabled: panel.state === "ready" && !panel.widgetRoot.busy
-                            onClicked: panel.widgetRoot.connectPi()
-                        }
-
-                        DButton {
                             text: "Terminal setup"
                             iconName: "tune"
                             variant: "outlined"

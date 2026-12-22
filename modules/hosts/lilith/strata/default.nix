@@ -11,12 +11,16 @@
 in {
   # Keep pi scoped to Lilith for local Strata inference; T3 Code's global
   # settings intentionally drop its pi driver.
-  home-manager.users.zekurio.home = {
-    packages = [
-      inputs.llm-agents.packages.${system}.pi
-    ];
-    sessionVariables = {
-      PI_SKIP_VERSION_CHECK = "1";
+  home-manager.users.zekurio = {
+    programs.agent-stuff.pi.enable = true;
+
+    home = {
+      packages = [
+        inputs.llm-agents.packages.${system}.pi
+      ];
+      sessionVariables = {
+        PI_SKIP_VERSION_CHECK = "1";
+      };
     };
   };
 

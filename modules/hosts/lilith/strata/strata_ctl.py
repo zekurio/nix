@@ -310,14 +310,6 @@ def cmd_delete_preset(name: str) -> int:
     return proc.returncode
 
 
-def cmd_connect_pi() -> int:
-    proc = subprocess.run(
-        [str(STRATA_BIN), "connect", "pi", "--write", "--yes"],
-        check=False,
-    )
-    return proc.returncode
-
-
 def slugify_preset(family: str, model: str) -> str:
     short_family = {
         "qwen4-35b-a3b": "qwen4",
@@ -476,7 +468,7 @@ def cmd_clear_download_error() -> int:
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
-        print("usage: strata-ctl <status|inventory|serve|start|stop|switch|delete-preset|download|cancel-download|clear-download|connect-pi>", file=sys.stderr)
+        print("usage: strata-ctl <status|inventory|serve|start|stop|switch|delete-preset|download|cancel-download|clear-download>", file=sys.stderr)
         return 2
     cmd = argv[1]
     if cmd == "status":
@@ -501,8 +493,6 @@ def main(argv: list[str]) -> int:
         return cmd_cancel_download()
     if cmd == "clear-download":
         return cmd_clear_download_error()
-    if cmd == "connect-pi":
-        return cmd_connect_pi()
     print(f"unknown command: {cmd}", file=sys.stderr)
     return 2
 

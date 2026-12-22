@@ -109,10 +109,6 @@ PluginComponent {
         runAction(["clear-download"], "Could not clear download status", "", false);
     }
 
-    function connectPi() {
-        runAction(["connect-pi"], "Could not sync pi config", "Synced pi to running Strata model", false);
-    }
-
     ccWidgetIcon: "layers"
     ccWidgetPrimaryText: "Strata"
     ccWidgetSecondaryText: {
