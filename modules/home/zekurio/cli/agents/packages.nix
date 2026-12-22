@@ -37,85 +37,11 @@
       (main (command-line))
     '';
 
-  pinned = builtins.fromJSON (builtins.readFile ./versions.json);
-
-  # Nix's builtins.compareVersions sorts `-alpha`/`-beta` ahead of the matching
-  # final release. Compare core segments first and treat a missing prerelease
-  # suffix as newer than any prerelease suffix.
-  versionNewer = a: b: let
-    split = v: let
-      m = builtins.match "([^+-]+)(-([^+]+))?.*" v;
-    in {
-      core = builtins.elemAt m 0;
-      pre = builtins.elemAt m 2;
-    };
-    va = split a;
-    vb = split b;
-    coreCmp = builtins.compareVersions va.core vb.core;
-  in
-    if coreCmp != 0
-    then coreCmp > 0
-    else if va.pre == vb.pre
-    then false
-    else if va.pre == null
-    then true
-    else if vb.pre == null
-    then false
-    else builtins.compareVersions va.pre vb.pre > 0;
-
-  # Override an llm-agents CLI only while versions.json is strictly ahead;
-  # once llm-agents catches up, fall back to its cached build.
-  preferNewer = pkg: pin: buildOverride:
-    if versionNewer pin.version pkg.version
-    then buildOverride pin
-    else pkg;
-
-  nodePlatforms = {
-    x86_64-linux = "linux-x64";
-    aarch64-darwin = "darwin-arm64";
-  };
-  nodePlatform = nodePlatforms.${system};
-
-  antigravityCli = preferNewer llmAgents.antigravity-cli pinned.antigravity-cli (pin:
-    llmAgents.antigravity-cli.overrideAttrs {
-      inherit (pin) version;
-      src = pkgs.fetchurl {
-        url = pin.urls.${system};
-        hash = pin.hashes.${system};
-      };
-    });
-
-  claudeCode = preferNewer llmAgents.claude-code pinned.claude-code (pin:
-    llmAgents.claude-code.overrideAttrs {
-      inherit (pin) version;
-      src = pkgs.fetchurl {
-        url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/${pin.version}/${nodePlatform}/claude";
-        hash = pin.hashes.${system};
-      };
-    });
-
-  # llm-agents builds Codex from Rust source (with a ~12 GiB peak), which lags
-  # behind upstream and exceeds adam's build cgroup; fetch upstream's prebuilt
-  # package tarball instead whenever versions.json is ahead.
-  codex = preferNewer llmAgents.codex pinned.codex (pin:
-    pkgs.callPackage ./_codex.nix {
-      inherit (pin) version hashes;
-    });
-
-  opencode2 = preferNewer llmAgents.opencode2 pinned.opencode2 (pin:
-    llmAgents.opencode2.overrideAttrs {
-      inherit (pin) version;
-      src = pkgs.fetchurl {
-        url = "https://registry.npmjs.org/@opencode/cli-${nodePlatform}/-/cli-${nodePlatform}-${pin.version}.tgz";
-        hash = pin.hashes.${system};
-      };
-    });
-
   clis = [
-    antigravityCli
-    claudeCode
-    codex
-    opencode2
+    llmAgents.antigravity-cli
+    llmAgents.claude-code
+    llmAgents.codex
+    llmAgents.opencode2
   ];
 
   # Tools agents reach for first; without them they fail and retry via `nix run`.
@@ -182,14 +108,14 @@ in {
   config = lib.mkIf cfg.enable {
     home.activation.codexDaemon = lib.hm.dag.entryAfter ["writeBoundary"] ''
       if [ -L "''${CODEX_HOME:-$HOME/.codex}/packages/app-server-daemon/current" ]; then
-        if daemonInfo=$(${lib.getExe codex} app-server daemon version); then
+        if daemonInfo=$(${lib.getExe llmAgents.codex} app-server daemon version); then
           if ${lib.getExe pkgs.jq} -e '
             .cliVersion != .managedCodexVersion or
             (.status == "running" and .cliVersion != .appServerVersion)
           ' <<< "$daemonInfo" >/dev/null; then
             # A restarted daemon inherits its parent's PATH and cgroup. Use the
             # user manager so the next Home Manager restart won't kill it.
-            update=(${lib.getExe codex} app-server daemon update --from-cli --yes)
+            update=(${lib.getExe llmAgents.codex} app-server daemon update --from-cli --yes)
             ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
         export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
         update=(${pkgs.systemd}/bin/systemd-run --user --collect --property=ExitType=cgroup

@@ -259,15 +259,6 @@
             touch $out
           '';
 
-        agent-versions =
-          pkgs.runCommand "agent-versions-test" {
-            nativeBuildInputs = [pkgs.python3];
-          } ''
-            export PYTHONDONTWRITEBYTECODE=1
-            python3 ${./modules/home/zekurio/cli/agents}/test-update-versions.py
-            touch $out
-          '';
-
         media-cleanup =
           pkgs.runCommand "media-cleanup-test" {
             nativeBuildInputs = [

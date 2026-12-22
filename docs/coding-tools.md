@@ -37,23 +37,13 @@ one agent drive the desktop at a time.
 
 ## Update the agent CLIs
 
-The [daily workflow](../.github/workflows/update-flake-lock.yml) checks upstream
-release manifests and updates [versions.json](../modules/home/zekurio/cli/agents/versions.json).
-To pick up a release sooner, run the updater from the repository root.
+The [daily workflow](../.github/workflows/update-flake-lock.yml) updates
+`llm-agents` in [flake.lock](../flake.lock). To pick up a newer build sooner,
+bump that input from the repository root and [rebuild the host](rebuild.md).
 
 ```bash
-python3 modules/home/zekurio/cli/agents/update-versions.py
+nix flake update llm-agents
 ```
-
-To select one version, pass its name and version instead. This example
-pins a Codex prerelease.
-
-```bash
-python3 modules/home/zekurio/cli/agents/update-versions.py codex=0.178.0-alpha.3
-```
-
-[Rebuild the host](rebuild.md) to use the new version. Once `llm-agents`
-catches up, Nix uses its cached build again.
 
 ## Run the Android emulator
 
