@@ -391,13 +391,14 @@ def cmd_download_worker(family: str, model: str, context: str, preset: str) -> i
         context,
         "--vram-reserve-mib",
         "1280",
-        "--set",
-        "ple-io=mmap",
         "--save-preset",
         preset,
         "--yes",
         "--no-tui",
     ]
+    # Only PLE-backed model families accept --ple-io.
+    if family in ("qwen4-35b-a3b", "qwen", "swift", "coder", "unsloth", "gyro", "nvfp4"):
+        cmd += ["--set", "ple-io=mmap"]
     if family == "qwen4-35b-a3b":
         cmd += ["--set", "STRATA_Q8_INPLACE=1"]
 
