@@ -1,0 +1,22 @@
+{
+    "id": "overnight",
+    "name": "Overnight",
+    "description": "Turn off the monitor and RGB LEDs and stay awake while agents run",
+    "version": "1.0.0",
+    "author": "zekurio",
+    "type": "composite",
+    "capabilities": [
+        "daemon",
+        "dankbar-widget",
+        "control-center"
+    ],
+    "components": {
+        "daemon": "./Daemon.qml",
+        "widget": "./Widget.qml"
+    },
+    "icon": "bedtime",
+    "requires_dms": ">=1.7.0",
+    "permissions": [
+        "settings_read"
+    ]
+}
