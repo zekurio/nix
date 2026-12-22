@@ -20,27 +20,6 @@
         "type": "github"
       }
     },
-    "alloy": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797808744,
-        "narHash": "sha256-y5e979RBjvLOCAykpUHgPFQFvHbJLys/iUBejQEC2JE=",
-        "owner": "elster-works",
-        "repo": "funkbild",
-        "rev": "26cc1f0de804ab4950beea431c911c3b8849d40c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "elster-works",
-        "repo": "funkbild",
-        "rev": "26cc1f0de804ab4950beea431c911c3b8849d40c",
-        "type": "github"
-      }
-    },
     "autoaspm": {
       "inputs": {
         "nixpkgs": [
@@ -289,6 +268,26 @@
       "original": {
         "owner": "zekurio",
         "repo": "fluxer-nix",
+        "type": "github"
+      }
+    },
+    "funkbild": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797952423,
+        "narHash": "sha256-1ay6Iep+fCUHX56WDDF3Oxep60MI5f6QOmTk5B6jY8U=",
+        "owner": "elster-works",
+        "repo": "funkbild",
+        "rev": "3e2cdcfa81064ff847ae1deb12c201752b1f3eeb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "elster-works",
+        "repo": "funkbild",
         "type": "github"
       }
     },
@@ -687,7 +686,6 @@
     "root": {
       "inputs": {
         "agent-stuff": "agent-stuff",
-        "alloy": "alloy",
         "autoaspm": "autoaspm",
         "blitzcrank": "blitzcrank",
         "chaotic": "chaotic",
@@ -695,6 +693,7 @@
         "cpu-microcodes": "cpu-microcodes",
         "disko": "disko",
         "fluxer-nix": "fluxer-nix",
+        "funkbild": "funkbild",
         "helium": "helium",
         "home-manager": "home-manager_2",
         "homebrew-cask": "homebrew-cask",

@@ -20,7 +20,7 @@ the Cloudflare R2 bucket `nix-cache` under the `zekurio/` prefix.
 
 ## Rotate GitHub Actions cache credentials
 
-CI workflows in `silo-nix`, `fluxer-nix` and `alloy` push directly to R2 with
+CI workflows in `silo-nix`, `fluxer-nix` and `elster-works/funkbild` push directly to R2 with
 `nix copy` over S3 multipart upload. Keep write credentials out of pull
 requests.
 
@@ -30,12 +30,12 @@ item, push the new values to all three repositories and revoke the old token:
 
 ```bash
 set -euo pipefail
-for repo in silo-nix fluxer-nix alloy; do
+for repo in zekurio/silo-nix zekurio/fluxer-nix elster-works/funkbild; do
   op read 'op://Personal/Nix Binary Cache R2/access_key_id' |
-    tr -d '\r\n' | gh secret set R2_ACCESS_KEY_ID --repo "zekurio/$repo"
+    tr -d '\r\n' | gh secret set R2_ACCESS_KEY_ID --repo "$repo"
   op read 'op://Personal/Nix Binary Cache R2/secret_access_key' |
-    tr -d '\r\n' | gh secret set R2_SECRET_ACCESS_KEY --repo "zekurio/$repo"
+    tr -d '\r\n' | gh secret set R2_SECRET_ACCESS_KEY --repo "$repo"
   op read 'op://Personal/Nix Binary Cache R2/signing_key' |
-    tr -d '\r\n' | gh secret set NIX_SIGNING_KEY --repo "zekurio/$repo"
+    tr -d '\r\n' | gh secret set NIX_SIGNING_KEY --repo "$repo"
 done
 ```

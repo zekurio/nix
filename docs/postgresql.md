@@ -26,7 +26,7 @@ Stop the database clients and PostgreSQL. The old cluster had checksums
 disabled, so the new cluster needs the same setting.
 
 ```bash
-sudo systemctl stop immich-server immich-machine-learning alloy-server fluxer.target atticd postgresql
+sudo systemctl stop immich-server immich-machine-learning funkbild-server fluxer.target atticd postgresql
 sudo install -d -m 0700 -o postgres -g postgres "$NEWDATA"
 sudo -u postgres "$NEW/bin/initdb" -U postgres --no-data-checksums -D "$NEWDATA"
 sudo -u postgres env -C "$NEWDATA" "$NEW/bin/pg_upgrade" -U postgres \
@@ -44,5 +44,5 @@ and refresh the planner statistics.
 sudo -u postgres vacuumdb --all --analyze-in-stages
 ```
 
-Check that Immich, Fluxer, Alloy and Attic can read their existing data
+Check that Immich, Fluxer, Funkbild and Attic can read their existing data
 before removing the old directory in `$OLDDATA`.

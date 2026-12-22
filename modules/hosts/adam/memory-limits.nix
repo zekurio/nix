@@ -114,7 +114,7 @@ in {
       };
     };
 
-    alloy-server = when "alloy" {
+    funkbild-server = when "funkbild" {
       serviceConfig = {
         MemoryHigh = "512M";
         MemoryMax = "1G";
@@ -124,7 +124,7 @@ in {
     };
 
     # The loaded model takes about 1.1G; it is dropped after five idle minutes.
-    alloy-server-ml = when "alloy" {
+    funkbild-server-ml = when "funkbild" {
       serviceConfig = {
         MemoryHigh = "1536M";
         MemoryMax = "2G";

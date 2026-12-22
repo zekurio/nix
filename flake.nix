@@ -83,10 +83,8 @@
     # Keep Orianna's own nixpkgs pin. Its node_modules hash only holds for
     # that pin's Bun, and ours moves on with each flake.lock bump.
     orianna.url = "github:zekurio/orianna";
-    alloy = {
-      # Pinned to the last pre-Funkbild commit. elster-works/funkbild#560
-      # renamed services.alloy-server; unpin once adam migrates to Funkbild.
-      url = "github:elster-works/funkbild/26cc1f0de804ab4950beea431c911c3b8849d40c";
+    funkbild = {
+      url = "github:elster-works/funkbild";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     configarr = {

@@ -13,7 +13,7 @@
     adam-pocket-id = "auth.${zekurio}";
     adam-immich = "photos.${zekurio}";
     adam-silo = "media.${zekurio}";
-    adam-alloy = "clips.${zekurio}";
+    adam-funkbild = "clips.${zekurio}";
     adam-orianna = "ori.${zekurio}";
   };
 

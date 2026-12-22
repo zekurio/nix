@@ -43,8 +43,8 @@
           ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/wallpapers"} \
           ${lib.escapeShellArg "${config.services.homelab.syncthing.dataDir}/avatars"}
       ''}
-      ${ensureDataset "tank/alloy" "200G"}
-      zfs set recordsize=1M tank/alloy
+      ${ensureDataset "tank/funkbild" "200G"}
+      zfs set recordsize=1M tank/funkbild
     '';
   };
 in {
@@ -94,7 +94,7 @@ in {
       };
       # A week of dailies, so deleted clips give their space back to the
       # 200G quota within a week.
-      "tank/alloy" = {
+      "tank/funkbild" = {
         hourly = 0;
         daily = 7;
         monthly = 0;

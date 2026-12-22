@@ -1,7 +1,5 @@
 {
   services.homelab = {
-    alloy.enable = true;
-
     blitzcrank = {
       enable = true;
       fluxer = {
@@ -15,6 +13,7 @@
     blitzcrank-mcp.enable = true;
     configarr.enable = true;
     coolercontrol.enable = true;
+    funkbild.enable = true;
     immich.enable = true;
     mail-mcp.enable = true;
     mediaCleanup.enable = true;

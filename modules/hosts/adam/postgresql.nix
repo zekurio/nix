@@ -8,7 +8,7 @@
   # one by hand first (docs/postgresql.md).
   services.postgresql = {
     package = pkgs.postgresql_18;
-    # Tuned for a shared 16 GiB host backed by NVMe (Immich + vchord, Alloy):
+    # Tuned for a shared 16 GiB host backed by NVMe (Immich + vchord, Funkbild):
     # keep the buffer pool modest while dropping HDD planner defaults.
     settings = {
       shared_buffers = "384MB";
