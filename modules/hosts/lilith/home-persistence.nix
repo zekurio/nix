@@ -132,16 +132,19 @@ in {
       ".config/browse"
       (private ".config/github-copilot")
       ".config/opencode"
+      ".config/strata"
       (private ".config/t3code-v2")
       ".config/zed"
       (private ".local/share/browse")
       ".local/share/claude"
       ".local/share/opencode"
+      ".local/share/strata"
       ".local/share/zed"
       (private ".local/state/browse")
       ".local/state/claude"
       ".local/state/codex"
       ".local/state/opencode"
+      ".local/state/strata"
 
       # SDKs, build tools and expensive downloads
       {
@@ -160,6 +163,7 @@ in {
       ".cache/codex-runtimes"
       ".cache/ms-playwright"
       ".cache/nix"
+      ".cache/strata"
       ".cache/umu"
       ".cache/winetricks"
 

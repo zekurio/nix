@@ -1,0 +1,22 @@
+{
+    "id": "strata",
+    "name": "Strata",
+    "description": "Start or stop the local Strata inference server",
+    "version": "1.0.0",
+    "author": "zekurio",
+    "type": "composite",
+    "capabilities": [
+        "daemon",
+        "dankbar-widget",
+        "control-center"
+    ],
+    "components": {
+        "daemon": "./Daemon.qml",
+        "widget": "./Widget.qml"
+    },
+    "icon": "layers",
+    "requires_dms": ">=1.7.0",
+    "permissions": [
+        "settings_read"
+    ]
+}
