@@ -304,3 +304,110 @@ SimpleEventHook {
     end
   end,
 }:register()
+
+-- DMS exposes channel volume sliders on the loopback playback streams
+-- (loopback_output.channel-*), which sit downstream of each virtual sink's
+-- monitor ports. Mirror each playback leg's volume and mute onto its paired
+-- sink's monitorVolumes and monitorMute so captures like GPU Screen Recorder
+-- match the mix heard on the physical output.
+local function sync_monitor_volume(playback_node, sink_node)
+  if not playback_node or not sink_node then
+    return
+  end
+
+  local volume = 1.0
+  local mute = nil
+  local channel_volumes = nil
+
+  for p in playback_node:iterate_params("Props") do
+    local props = cutils.parseParam(p, "Props")
+    if props then
+      if props.volume ~= nil then
+        volume = props.volume
+      end
+      if props.mute ~= nil then
+        mute = props.mute
+      end
+      if type(props.channelVolumes) == "table" and #props.channelVolumes > 0 then
+        channel_volumes = props.channelVolumes
+      end
+    end
+  end
+
+  local out_props = {
+    "Spa:Pod:Object:Param:Props", "Props",
+  }
+  local has_any = false
+
+  if mute ~= nil then
+    out_props.monitorMute = mute
+    has_any = true
+  end
+
+  if channel_volumes then
+    local scaled = { "Spa:Float" }
+    for i = 1, #channel_volumes do
+      scaled[i + 1] = channel_volumes[i] * volume
+    end
+    out_props.monitorVolumes = Pod.Array(scaled)
+    has_any = true
+  end
+
+  if has_any then
+    sink_node:set_param("Props", Pod.Object(out_props))
+  end
+end
+
+SimpleEventHook {
+  name = "node/audio-channels-sync-monitor-volume",
+  after = {
+    "node/restore-stream",
+  },
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "node-params-changed" },
+      Constraint { "event.subject.param-id", "=", "Props" },
+      Constraint { "audio.channel.playback", "=", "true" },
+    },
+    EventInterest {
+      Constraint { "event.type", "=", "node-added" },
+      Constraint { "audio.channel.playback", "=", "true" },
+    },
+    EventInterest {
+      Constraint { "event.type", "=", "node-added" },
+      Constraint { "audio.channel.virtual", "=", "true" },
+    },
+  },
+  execute = function(event)
+    local node = event:get_subject()
+    if not node then
+      return
+    end
+    local node_props = node.properties
+    local source = event:get_source()
+    local nodes_om = source:call("get-object-manager", "node")
+    if not nodes_om then
+      return
+    end
+
+    if cutils.parseBool(node_props["audio.channel.playback"]) then
+      local sink_name = node_props["audio.channel.sink"]
+      if not sink_name then
+        return
+      end
+      local sink_node = nodes_om:lookup {
+        Constraint { "node.name", "=", sink_name, type = "pw" },
+      }
+      sync_monitor_volume(node, sink_node)
+    elseif cutils.parseBool(node_props["audio.channel.virtual"]) then
+      local playback_name = node_props["audio.channel.playback-node"]
+      if not playback_name then
+        return
+      end
+      local playback_node = nodes_om:lookup {
+        Constraint { "node.name", "=", playback_name, type = "pw" },
+      }
+      sync_monitor_volume(playback_node, node)
+    end
+  end,
+}:register()

@@ -41,7 +41,12 @@
         # Stay below physical sinks (Wave3 Sink is 1000) so the real output
         # stays the default master sink for volume keys and output switching.
         "priority.session" = 500;
+        # Apply sink volume to monitor ports as well; audio-channels.lua also
+        # mirrors the playback leg's volume and mute onto monitorVolumes and
+        # monitorMute so recorders (GSR) hear the same channel mix as DMS.
+        "monitor.channel-volumes" = true;
         "audio.channel.virtual" = true;
+        "audio.channel.playback-node" = "loopback_output.${ch.nodeName}";
       };
       "playback.props" = {
         "node.name" = "loopback_output.${ch.nodeName}";
@@ -50,6 +55,7 @@
         "node.passive" = true;
         "node.linger" = true;
         "audio.channel.playback" = true;
+        "audio.channel.sink" = ch.nodeName;
       };
     };
   };
@@ -80,8 +86,10 @@ in {
   };
 
   # Reload PipeWire (and WirePlumber via BindsTo) when the virtual channel
-  # definitions change so switches pick them up without a manual restart.
+  # definitions change, and reload WirePlumber when the Lua routing/sync script
+  # changes, so switches pick them up without a manual restart.
   systemd.user.services.pipewire.restartTriggers = [
     ((pkgs.formats.json {}).generate "52-audio-channels.conf" channelsConfig)
   ];
+  systemd.user.services.wireplumber.restartTriggers = [audioChannelsScript];
 }
