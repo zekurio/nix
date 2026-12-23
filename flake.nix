@@ -97,6 +97,7 @@
     # Keep each project's nixpkgs pin so the store paths match the builds
     # their CI publishes to the binary cache, especially Fluxer's LTO builds and FFmpeg.
     fluxer-nix.url = "github:zekurio/fluxer-nix";
+    lumen.url = "github:zekurio/lumen";
     silo-nix.url = "github:zekurio/silo-nix";
     autoaspm = {
       url = "git+https://git.notthebe.ee/notthebee/AutoASPM";

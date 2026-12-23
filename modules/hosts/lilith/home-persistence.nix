@@ -87,6 +87,7 @@ in {
       ".config/sonora"
       ".local/share/sonora"
       ".local/state/sonora"
+      (private ".config/lumen")
       ".config/alloysync"
       ".local/share/alloysync"
       (private ".config/dev.zekurio.alloy")
