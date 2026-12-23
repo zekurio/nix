@@ -136,4 +136,9 @@ in {
     requires = ["tank-datasets.service"];
     after = ["tank-datasets.service"];
   };
+
+  systemd.services.funkbild-server = lib.mkIf config.services.homelab.funkbild.enable {
+    requires = ["tank-datasets.service"];
+    after = ["tank-datasets.service"];
+  };
 }

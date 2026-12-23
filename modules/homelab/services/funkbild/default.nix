@@ -10,11 +10,6 @@
   port = 2552;
   # The module's default, 3003, is Immich's classifier.
   mlPort = 2553;
-  storageDirs = {
-    clips = "/tank/funkbild/clips";
-    thumbnails = "/var/lib/funkbild/assets/thumbnails";
-    assets = "/var/lib/funkbild/assets/users";
-  };
 in {
   imports = [
     inputs.funkbild.nixosModules.default
@@ -42,9 +37,9 @@ in {
       environmentFile = config.sops.secrets.funkbild_env.path;
 
       storage.fs = {
-        clipsPath = storageDirs.clips;
-        thumbnailsPath = storageDirs.thumbnails;
-        assetsPath = storageDirs.assets;
+        clipsPath = "/tank/funkbild/clips";
+        thumbnailsPath = "/var/lib/funkbild/assets/thumbnails";
+        assetsPath = "/var/lib/funkbild/assets/users";
       };
 
       # Game suggestions at upload. The classifier downloads the model that
@@ -53,40 +48,6 @@ in {
         enable = true;
         port = mlPort;
       };
-    };
-
-    systemd.services.funkbild-storage-dirs = let
-      user = config.services.funkbild-server.user;
-      group = config.services.funkbild-server.group;
-      dirs = [
-        "/tank/funkbild"
-        storageDirs.clips
-        "/var/lib/funkbild/assets"
-        storageDirs.thumbnails
-        storageDirs.assets
-      ];
-      createDirs = pkgs.writeShellApplication {
-        name = "funkbild-storage-dirs";
-        runtimeInputs = [pkgs.coreutils];
-        text = ''
-          install -d -m 0750 -o ${lib.escapeShellArg user} -g ${lib.escapeShellArg group} ${lib.escapeShellArgs dirs}
-        '';
-      };
-    in {
-      description = "Create Funkbild storage directories";
-      requires = ["tank-datasets.service"];
-      after = ["tank-datasets.service"];
-      before = ["funkbild-server.service"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = lib.getExe createDirs;
-      };
-    };
-
-    systemd.services.funkbild-server = {
-      requires = ["funkbild-storage-dirs.service"];
-      after = ["funkbild-storage-dirs.service"];
     };
 
     sops.secrets.funkbild_env = {
