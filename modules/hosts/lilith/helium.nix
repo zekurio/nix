@@ -47,4 +47,16 @@ in {
   modules.hyprland.extraConfig = ''
     hl.window_rule({ match = { class = [[^helium$]] }, no_auto_hdr = true })
   '';
+
+  # With an impermanent home, ~/.config/mimeapps.list starts empty on each
+  # boot and xdg-open falls back to mimeinfo.cache, where dms-open.desktop
+  # sorts ahead of helium.desktop. Pin the browser defaults in /etc/xdg so
+  # DMS's browser picker stops taking over while ~/.config/mimeapps.list
+  # stays writable for runtime URL handlers.
+  xdg.mime.defaultApplications = {
+    "text/html" = "helium.desktop";
+    "application/xhtml+xml" = "helium.desktop";
+    "x-scheme-handler/http" = "helium.desktop";
+    "x-scheme-handler/https" = "helium.desktop";
+  };
 }
