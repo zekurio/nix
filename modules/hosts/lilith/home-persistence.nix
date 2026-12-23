@@ -28,10 +28,6 @@ in {
       "go"
 
       # Credentials and device identities
-      (private ".1password")
-      ".aws"
-      (private ".gnupg")
-      (private ".pki")
       (private ".ssh")
       ".config/1Password"
       (private ".config/op")
@@ -40,12 +36,8 @@ in {
         mode = "0751";
       }
       ".config/sops"
-      ".config/cloudflare"
       ".config/.wrangler"
       (private ".local/share/keyrings")
-      ".local/share/kwalletd"
-      (private ".local/share/pki")
-      (private ".local/state/ssh-migration")
 
       # Desktop, audio and sync
       (private ".cache/dms")
@@ -73,38 +65,17 @@ in {
       (private ".local/state/syncthing")
 
       # Browsers and desktop apps
-      (private ".mozilla")
       ".config/net.imput.helium"
-      (private ".config/net.imput.helium-headless")
-      (private ".config/chromium")
-      (private ".config/google-chrome")
-      (private ".config/BraveSoftware")
-      ".config/mozilla"
       (private ".config/fluxer")
       ".config/legcord"
-      (private ".config/vesktop")
-      ".config/feishin"
       ".config/sonora"
       ".local/share/sonora"
       ".local/state/sonora"
       (private ".config/lumen")
-      ".config/alloysync"
-      ".local/share/alloysync"
-      (private ".config/dev.zekurio.alloy")
-      ".local/share/dev.zekurio.alloy"
-      ".config/matinee-desktop"
-      ".local/share/matinee-desktop"
-      ".local/share/io.github.zekurio.matinee"
-      ".local/share/local-mail"
-      ".local/share/contacts"
 
       # Shell history, profiles and installed tools
-      (private ".atuin")
-      ".nix-defexpr"
       ".local/bin"
-      (private ".config/atuin")
       ".config/nushell"
-      (private ".local/share/atuin")
       ".local/share/nushell"
       ".local/share/zoxide"
       ".local/share/direnv"
@@ -124,11 +95,9 @@ in {
       ".claude"
       ".codex"
       (private ".computer-use-mcp")
-      (private ".copilot")
       ".gemini"
       ".pi"
       ".t3"
-      (private ".config/Codex")
       (private ".config/antigravity")
       ".config/browse"
       (private ".config/github-copilot")
@@ -137,13 +106,10 @@ in {
       (private ".config/t3code-v2")
       ".config/zed"
       (private ".local/share/browse")
-      ".local/share/claude"
       ".local/share/opencode"
       ".local/share/strata"
       ".local/share/zed"
       (private ".local/state/browse")
-      ".local/state/claude"
-      ".local/state/codex"
       ".local/state/opencode"
       ".local/state/strata"
 
@@ -152,17 +118,11 @@ in {
         directory = ".android";
         mode = "0750";
       }
-      ".aspnet"
       ".bun"
       ".cargo"
-      ".dotnet"
       ".gradle"
-      ".nuget"
-      ".pub-cache"
       (private ".local/share/pixel-termux")
       (private ".local/state/pixel-termux")
-      ".cache/codex-runtimes"
-      ".cache/ms-playwright"
       ".cache/nix"
       ".cache/strata"
       ".cache/umu"
@@ -170,8 +130,6 @@ in {
 
       # Games, launchers, saves and creative tools
       ".steam"
-      ".var"
-      ".config/blender"
       ".config/godot"
       (private ".config/heroic")
       ".config/faugus-launcher"
