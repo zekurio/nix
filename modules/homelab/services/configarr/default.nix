@@ -197,6 +197,19 @@ in {
                     score: -10000
                   - name: "${animeUhdProfile}"
                     score: -10000
+              # Soft-penalize 2160p SDR instead of TRaSH's -35000 hard block.
+              # -3000 clears the highest German release-group tier (+2900) so
+              # any 2160p HDR/DV release beats any 2160p SDR release, including
+              # untagged scene rips, while keeping 2160p SDR as a fallback when
+              # no HDR release exists and leaving English 2160p vs German 1080p
+              # untouched.
+              - trash_ids:
+                  - 2016d1676f5ee13a5b7257ff86ac9a93 # SDR
+                assign_scores_to:
+                  - name: "${normalUhdProfile}"
+                    score: -3000
+                  - name: "${animeUhdProfile}"
+                    score: -3000
               # Of TRaSH's two mutually exclusive x265 blockers, only
               # "x265 (HD)" is scored: penalize HEVC at HD resolutions for
               # live action, where x264 is preferred. Anime stays neutral on
@@ -362,6 +375,16 @@ in {
                     score: -10000
                   - name: "${animeUhdProfile}"
                     score: -10000
+              # Soft-penalize 2160p SDR so any 2160p HDR/DV release beats any
+              # 2160p SDR release without blocking 4K SDR fallbacks. See the
+              # Sonarr block above for the scoring rationale.
+              - trash_ids:
+                  - 9c38ebb7384dada637be8899efa68e6f # SDR
+                assign_scores_to:
+                  - name: "${normalUhdProfile}"
+                    score: -3000
+                  - name: "${animeUhdProfile}"
+                    score: -3000
               # Only "x265 (HD)" is penalized on the non-anime profiles;
               # "x265 (no HDR/DV)" is explicitly neutral because the German
               # templates otherwise assign it -35000 everywhere. See the
