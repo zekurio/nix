@@ -25,7 +25,7 @@ PluginComponent {
 
     // Poll faster while a model is loading or downloading.
     Timer {
-        interval: (root.lastState === "loading" || root.wasDownloading) ? 2000 : 5000
+        interval: (root.lastState === "loading" || root.wasDownloading) ? 1000 : 5000
         running: true
         repeat: true
         triggeredOnStart: true

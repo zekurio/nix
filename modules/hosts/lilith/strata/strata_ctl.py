@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import codecs
+import fcntl
 import json
 import os
+import pty
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+import termios
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -336,7 +342,11 @@ def cmd_download(family: str, model: str, context: str) -> int:
             "model": model,
             "context": context,
             "preset": preset,
-            "percent": 0,
+            "phase": "preparing",
+            "phaseLabel": "Preparing",
+            "percent": None,
+            "doneGb": None,
+            "totalGb": None,
             "detail": f"Starting {model}...",
             "error": "",
         },
@@ -363,14 +373,120 @@ def cmd_download(family: str, model: str, context: str) -> int:
     return proc.returncode
 
 
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+PCT_RE = re.compile(r"(?:^|\s|\()(\d{1,3})\s*%(?:\)|$|\s)")
+TRAILING_PCT_RE = re.compile(r"(?:\s+\d{1,3}%)+$")
+SIZE_PROGRESS_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(?:of|/)\s*(\d+(?:\.\d+)?)\s*(GB|GiB|MB|MiB)\b",
+    re.I,
+)
+LOADING_RE = re.compile(r"\bloading the model\b")
+MONOTONIC_PHASES = {"engine", "download", "pictures", "draft"}
+
+
+def classify_launch_line(
+    cleaned: str,
+    cur_phase: str,
+    cur_label: str,
+) -> tuple[str, str, int | None, float | None, float | None, str]:
+    is_warn = cleaned.startswith("[!]")
+    text = re.sub(r"^\[[!X]\]\s*", "", cleaned).strip()
+    low = text.lower()
+
+    done_gb: float | None = None
+    total_gb: float | None = None
+    sm = SIZE_PROGRESS_RE.search(text)
+    if sm:
+        done_val = float(sm.group(1))
+        total_val = float(sm.group(2))
+        unit = sm.group(3).lower()
+        divisor = 1000.0 if unit == "mb" else (1024.0 if unit == "mib" else 1.0)
+        done_gb = round(done_val / divisor, 2)
+        total_gb = round(total_val / divisor, 2)
+
+    pct: int | None = None
+    pm = PCT_RE.search(text)
+    if pm:
+        pct = min(100, int(pm.group(1)))
+    elif done_gb is not None and total_gb is not None and total_gb > 0:
+        pct = min(100, int(round(100.0 * done_gb / total_gb)))
+
+    detail = TRAILING_PCT_RE.sub("", text).strip()[:140]
+
+    if is_warn:
+        return cur_phase, cur_label, None, None, None, detail
+
+    if LOADING_RE.search(low) or low.startswith("stopping ") or any(
+        k in low for k in ("starting the engine", "the model is loaded", "clearing a stopped server")
+    ):
+        return "loading", "Loading model", None, None, None, detail
+
+    if "tuning" in low or "measuring" in low:
+        return "tune", "Tuning", pct, None, None, detail
+
+    if any(k in low for k in ("picture reader", "mmproj", "vision encoder")):
+        return "pictures", "Downloading picture reader", pct, done_gb, total_gb, detail
+
+    if any(k in low for k in ("draft layer", "dflash", "drafter")):
+        if "download" in low or "updating" in low or total_gb is not None:
+            return "draft", "Downloading drafter", pct, done_gb, total_gb, detail
+        if "is ready" in low or "new version" in low:
+            return "draft", "Drafter ready", 100, done_gb, total_gb, detail
+        return "preparing", "Preparing drafter", pct, done_gb, total_gb, detail
+
+    if any(
+        k in low
+        for k in (
+            "checking the files",
+            "checking that the model files",
+            "already on this computer; checking",
+            "sha-256",
+        )
+    ):
+        return "verify", "Checking files", pct, done_gb, total_gb, detail
+
+    if "engine" in low and any(
+        k in low
+        for k in ("download", "getting the one", "checking the engine", "is installed", "newer one")
+    ):
+        label = "Downloading engine" if ("download" in low or "getting the one" in low) else "Checking engine"
+        return "engine", label, pct, done_gb, total_gb, detail
+
+    if any(k in low for k in ("downloading", "getting the model", "damaged; downloading")):
+        return "download", "Downloading model", pct, done_gb, total_gb, detail
+
+    if any(
+        k in low
+        for k in (
+            "preparing",
+            "packing",
+            "indexing",
+            "converting",
+            "moved to the main engine",
+            "saving the model",
+            "setup step",
+        )
+    ):
+        return "preparing", "Preparing model", pct, done_gb, total_gb, detail
+
+    if low.endswith("is ready."):
+        return "preparing", "Model ready", 100, done_gb, total_gb, detail
+
+    return cur_phase, cur_label, pct, done_gb, total_gb, detail
+
+
 def cmd_download_worker(family: str, model: str, context: str, preset: str) -> int:
-    status = {
+    status: dict = {
         "active": True,
         "family": family,
         "model": model,
         "context": context,
         "preset": preset,
-        "percent": 0,
+        "phase": "preparing",
+        "phaseLabel": "Preparing",
+        "percent": None,
+        "doneGb": None,
+        "totalGb": None,
         "detail": f"Preparing {model}...",
         "error": "",
     }
@@ -402,35 +518,87 @@ def cmd_download_worker(family: str, model: str, context: str, preset: str) -> i
     if family == "qwen4-35b-a3b":
         cmd += ["--set", "STRATA_Q8_INPLACE=1"]
 
-    ansi_re = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
-    pct_re = re.compile(r"(\d{1,3})%")
-    last_line = ""
+    # Attach stdout/stderr to a PTY (with stdin at /dev/null and --no-tui) so
+    # Strata's _printer emits per-percent progress and 1 s load ticks instead
+    # of 10% non-TTY jumps with no percentage values.
+    master_fd, slave_fd = pty.openpty()
+    try:
+        fcntl.ioctl(slave_fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 200, 0, 0))
+    except OSError:
+        pass
 
     proc = subprocess.Popen(
         cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
+        stdin=subprocess.DEVNULL,
+        stdout=slave_fd,
+        stderr=slave_fd,
+        close_fds=True,
     )
-    assert proc.stdout is not None
+    os.close(slave_fd)
+
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
     buf = ""
-    while True:
-        ch = proc.stdout.read(1)
-        if not ch:
-            break
-        if ch in ("\r", "\n"):
-            cleaned = ansi_re.sub("", buf).strip()
-            buf = ""
-            if cleaned:
-                last_line = cleaned
-                m = pct_re.search(cleaned)
-                if m:
-                    status["percent"] = min(100, int(m.group(1)))
-                status["detail"] = cleaned[:140]
-                write_json_atomic(DOWNLOAD_STATUS_FILE, status)
+    last_line = ""
+    last_write = 0.0
+
+    def handle_line(raw: str) -> None:
+        nonlocal last_line, last_write
+        cleaned = ANSI_RE.sub("", raw).strip()
+        if not cleaned:
+            return
+        last_line = cleaned
+        phase, label, pct, done_gb, total_gb, detail = classify_launch_line(
+            cleaned,
+            str(status["phase"]),
+            str(status["phaseLabel"]),
+        )
+        phase_changed = phase != status["phase"]
+        status["phase"] = phase
+        status["phaseLabel"] = label
+        status["detail"] = detail
+
+        if phase_changed:
+            status["percent"] = pct
+            status["doneGb"] = done_gb
+            status["totalGb"] = total_gb
         else:
-            buf += ch
+            if pct is not None:
+                if phase in MONOTONIC_PHASES and status["percent"] is not None:
+                    status["percent"] = max(int(status["percent"]), pct)
+                else:
+                    status["percent"] = pct
+            if done_gb is not None and total_gb is not None:
+                status["doneGb"] = done_gb
+                status["totalGb"] = total_gb
+
+        now = time.monotonic()
+        if phase_changed or pct == 100 or (now - last_write) >= 0.25:
+            write_json_atomic(DOWNLOAD_STATUS_FILE, status)
+            last_write = now
+
+    try:
+        while True:
+            try:
+                chunk = os.read(master_fd, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            text = decoder.decode(chunk, final=False)
+            for ch in text:
+                if ch in ("\r", "\n"):
+                    if buf:
+                        handle_line(buf)
+                        buf = ""
+                else:
+                    buf += ch
+        tail = decoder.decode(b"", final=True)
+        if tail:
+            buf += tail
+        if buf:
+            handle_line(buf)
+    finally:
+        os.close(master_fd)
 
     rc = proc.wait()
     if rc != 0:
@@ -440,6 +608,14 @@ def cmd_download_worker(family: str, model: str, context: str, preset: str) -> i
         return rc
 
     # Hand ownership of the running model over to strata.service.
+    status["phase"] = "starting"
+    status["phaseLabel"] = "Starting service"
+    status["percent"] = None
+    status["doneGb"] = None
+    status["totalGb"] = None
+    status["detail"] = f"Handing {preset} over to strata.service..."
+    write_json_atomic(DOWNLOAD_STATUS_FILE, status)
+
     subprocess.run([str(STRATA_BIN), "launch", "--stop", "--preset", preset], check=False)
     write_active_preset(preset)
     subprocess.run(["systemctl", "--user", "start", "strata.service"], check=False)

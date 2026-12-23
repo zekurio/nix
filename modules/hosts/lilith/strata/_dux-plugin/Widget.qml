@@ -112,8 +112,11 @@ PluginComponent {
     ccWidgetIcon: "layers"
     ccWidgetPrimaryText: "Strata"
     ccWidgetSecondaryText: {
-        if (downloading)
-            return `Downloading ${download.percent || 0}%`;
+        if (downloading) {
+            const phase = download.phaseLabel || "Working";
+            const hasPct = typeof download.percent === "number" && !isNaN(download.percent);
+            return hasPct ? `${phase} ${download.percent}%` : `${phase}...`;
+        }
         if (state === "ready") {
             const preset = status.activePreset || status.model || "Running";
             return status.lastDecodeTps > 0 ? `${preset} • ${status.lastDecodeTps} tok/s` : preset;

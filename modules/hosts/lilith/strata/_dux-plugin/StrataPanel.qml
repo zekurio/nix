@@ -143,6 +143,56 @@ Item {
                     onToggled: () => panel.widgetRoot.toggle()
                 }
 
+                // Indeterminate progress bar while strata.service loads weights into VRAM
+                Item {
+                    visible: panel.state === "loading" && !panel.downloading
+                    width: parent.width
+                    height: loadingBarCol.implicitHeight
+
+                    Column {
+                        id: loadingBarCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        spacing: Theme.spacingXS
+
+                        Rectangle {
+                            id: srvIndetTrack
+                            width: parent.width
+                            height: 6
+                            radius: 3
+                            color: Theme.withAlpha(Theme.surfaceVariant, 0.45)
+                            clip: true
+
+                            Rectangle {
+                                id: srvIndetThumb
+                                width: Math.max(48, parent.width * 0.32)
+                                height: parent.height
+                                radius: parent.radius
+                                color: Theme.primary
+
+                                SequentialAnimation on x {
+                                    running: srvIndetTrack.visible && panel.visible && CcMetrics.animationsEnabled
+                                    loops: Animation.Infinite
+                                    NumberAnimation {
+                                        from: -srvIndetThumb.width
+                                        to: srvIndetTrack.width
+                                        duration: 1350
+                                        easing.type: Easing.InOutCubic
+                                    }
+                                }
+                            }
+                        }
+
+                        StyledText {
+                            width: parent.width
+                            text: "Loading model layers into VRAM..."
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceVariantText
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
                 // Live speed + sparkline when serving
                 Item {
                     visible: panel.state === "ready"
@@ -231,35 +281,73 @@ Item {
                 }
             }
 
-            // Active download progress or last download error
+            // Active download / layer loading progress or last error
             CcGroup {
                 visible: panel.downloading || !!(panel.download && panel.download.error)
 
                 Item {
+                    id: dlCard
                     width: parent.width
-                    height: dlCol.implicitHeight + Theme.spacingM * 2
+                    height: dlCol.implicitHeight
+
+                    readonly property bool hasPct: panel.downloading && typeof panel.download.percent === "number" && !isNaN(panel.download.percent)
+                    readonly property int pctValue: hasPct ? Math.max(0, Math.min(100, Math.round(panel.download.percent))) : 0
+                    readonly property bool hasSize: panel.downloading && typeof panel.download.doneGb === "number" && typeof panel.download.totalGb === "number" && panel.download.totalGb > 0
+                    readonly property string phaseTitle: {
+                        if (!panel.download)
+                            return "";
+                        if (!panel.downloading)
+                            return `Setup failed: ${panel.download.model || ""}`;
+                        const phase = panel.download.phaseLabel || "Preparing";
+                        return panel.download.model ? `${phase}: ${panel.download.model}` : phase;
+                    }
+                    readonly property string metricText: {
+                        if (!panel.downloading)
+                            return "";
+                        if (hasPct && hasSize)
+                            return `${panel.download.doneGb.toFixed(1)} / ${panel.download.totalGb.toFixed(1)} GB (${pctValue}%)`;
+                        if (hasPct)
+                            return `${pctValue}%`;
+                        return "";
+                    }
 
                     Column {
                         id: dlCol
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: CcMetrics.rowPaddingH
-                        anchors.rightMargin: CcMetrics.rowPaddingH
-                        spacing: Theme.spacingXS
+                        spacing: Theme.spacingS
 
                         Row {
                             width: parent.width
                             spacing: Theme.spacingS
 
-                            StyledText {
-                                width: parent.width - dlActionBtn.width - parent.spacing
+                            DLoadingIndicator {
+                                id: dlSpinner
+                                visible: panel.downloading && !dlCard.hasPct
+                                running: visible && panel.visible
+                                size: Theme.iconSizeSmall + 2
+                                color: Theme.primary
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: panel.downloading ? `Downloading ${panel.download.model} (${panel.download.percent || 0}%)` : `Download failed: ${panel.download ? panel.download.model : ""}`
+                            }
+
+                            StyledText {
+                                width: Math.max(0, parent.width - dlActionBtn.width - parent.spacing - (dlSpinner.visible ? dlSpinner.width + parent.spacing : 0) - (dlMetric.visible ? dlMetric.implicitWidth + parent.spacing : 0))
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: dlCard.phaseTitle
                                 font.pixelSize: Theme.fontSizeMedium
                                 font.weight: Font.Medium
                                 color: panel.downloading ? Theme.surfaceText : Theme.error
                                 elide: Text.ElideRight
+                            }
+
+                            StyledText {
+                                id: dlMetric
+                                visible: dlCard.metricText.length > 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: dlCard.metricText
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.weight: Font.Medium
+                                color: Theme.primary
                             }
 
                             DActionButton {
@@ -272,12 +360,60 @@ Item {
                             }
                         }
 
-                        M3WaveProgress {
-                            visible: panel.downloading
+                        // Determinate progress bar (downloading files/drafter/engine)
+                        Rectangle {
+                            id: detTrack
+                            visible: panel.downloading && dlCard.hasPct
                             width: parent.width
-                            height: 10
-                            value: Math.max(0.02, (panel.download ? panel.download.percent : 0) / 100.0)
-                            isPlaying: panel.downloading
+                            height: 6
+                            radius: 3
+                            color: Theme.withAlpha(Theme.surfaceVariant, 0.45)
+                            clip: true
+
+                            Rectangle {
+                                height: parent.height
+                                radius: parent.radius
+                                color: Theme.primary
+                                width: Math.max(parent.height, parent.width * (dlCard.pctValue / 100.0))
+
+                                Behavior on width {
+                                    enabled: CcMetrics.animationsEnabled
+                                    NumberAnimation {
+                                        duration: 240
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
+                        }
+
+                        // Indeterminate progress bar (checking, preparing, loading layers)
+                        Rectangle {
+                            id: indetTrack
+                            visible: panel.downloading && !dlCard.hasPct
+                            width: parent.width
+                            height: 6
+                            radius: 3
+                            color: Theme.withAlpha(Theme.surfaceVariant, 0.45)
+                            clip: true
+
+                            Rectangle {
+                                id: indetThumb
+                                width: Math.max(48, parent.width * 0.32)
+                                height: parent.height
+                                radius: parent.radius
+                                color: Theme.primary
+
+                                SequentialAnimation on x {
+                                    running: indetTrack.visible && panel.visible && CcMetrics.animationsEnabled
+                                    loops: Animation.Infinite
+                                    NumberAnimation {
+                                        from: -indetThumb.width
+                                        to: indetTrack.width
+                                        duration: 1350
+                                        easing.type: Easing.InOutCubic
+                                    }
+                                }
+                            }
                         }
 
                         StyledText {
