@@ -1,8 +1,4 @@
 {
-  nixpkgs.hostPlatform = "aarch64-darwin";
-
-  system.stateVersion = 6;
-
   # Vanilla (upstream) Nix, managed declaratively by nix-darwin. These settings
   # are written to /etc/nix/nix.conf on activation; the shared substituters and
   # experimental features live in modules/common/nix.nix.

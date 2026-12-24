@@ -15,7 +15,7 @@ On `adam`, wait until you can end active T3 Code sessions, then run
 
 ## Control desktop apps
 
-The [computer-use module](../modules/home/zekurio/cli/agents/computer-use.nix)
+The [desktop control module](../home/agents/desktop-control.nix)
 registers Zavora over local stdio for Codex, Claude Code, OpenCode 2 and
 Antigravity on `lilith` and `sachiel`. The agent controls the desktop where
 it runs. Use `browse` for Helium tabs.
@@ -51,7 +51,7 @@ Open T3 Code's Device panel and select `Pixel_9`. T3 Code looks for the SDK
 at startup. After the first rebuild with the SDK, reopen the desktop app on
 `lilith` or `sachiel`. On `adam`, restart the service as described above.
 
-Home Manager links the [read-only SDK](../modules/home/zekurio/cli/agents/android.nix)
+Home Manager links the [read-only SDK](../home/agents/android.nix)
 at `~/Android/Sdk` on Linux and `~/Library/Android/sdk` on macOS.
 Change SDK packages in Nix. Gradle cannot install them into that directory.
 

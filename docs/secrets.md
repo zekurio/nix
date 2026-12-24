@@ -14,14 +14,14 @@ Keep plaintext out of `secrets/`. Check the recipients in
 
 Create a key at [Firecrawl](https://firecrawl.dev) and set
 `firecrawl_api_key` in the SOPS editor. Leave `FIRECRAWL_API_KEY` out of
-`blitzcrank_env`. The [Blitzcrank module](../modules/homelab/services/blitzcrank/default.nix)
+`blitzcrank_env`. The [Blitzcrank module](../modules/homelab/blitzcrank/default.nix)
 adds it to the environment and restarts the service on deployment.
 
 ## Connect Purelymail to a Dot
 
 Keep the [OpenAI tunnel](https://platform.openai.com/settings/organization/tunnels)
 private. Anyone who can use it can read and send mail from the same
-mailbox. The [mail server](../modules/homelab/services/mail-mcp/default.nix)
+mailbox. The [mail server](../modules/homelab/mail-mcp.nix)
 disables message and folder deletion. Sending has no separate approval
 step on adam.
 

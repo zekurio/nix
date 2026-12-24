@@ -1,4 +1,4 @@
-# Each platform's user module imports its own Home Manager module.
+# Each platform's user.nix imports its own Home Manager module.
 {
   config,
   inputs,

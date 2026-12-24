@@ -16,7 +16,7 @@ once and enter Lilith's key passphrase in the terminal.
 ssh -t lilith .ssh/unlock
 ```
 
-The [user agent](../modules/hosts/lilith/ssh.nix) runs before graphical
+The [user agent](../hosts/lilith/system/ssh.nix) runs before graphical
 login. It stays running after SSH disconnects and across suspend. Restarting
 the agent or rebooting clears the key. To remove the key early, run
 `ssh-add -d ~/.ssh/id_ed25519.pub` in a local Lilith shell.
@@ -29,7 +29,7 @@ Save the key's passphrase to the macOS login Keychain once.
 /usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 ```
 
-The [login job](../modules/hosts/sachiel/ssh.nix) loads the key for Git
+The [login job](../hosts/sachiel/ssh.nix) loads the key for Git
 and other programs that use the Apple agent.
 
 ## Check access after a key rotation
@@ -49,12 +49,12 @@ authentication. Register the public key for both authentication and signing
 on [GitHub](https://github.com/settings/keys) and
 [Tangled](https://tangled.org/settings/keys).
 
-Update the [NixOS login keys](../modules/nixos/ssh/default.nix) and Flint's
-Dropbear keys separately. Rotate the defaults in Hetzner Cloud for new
-servers. Move the previous signing keys to `retiredSigningKeys` in the
-[Git module](../modules/home/zekurio/git/default.nix) and set their
+Update the [shared key list](../modules/common/_ssh-keys.nix), which covers
+NixOS logins and commit signatures, and Flint's Dropbear keys. Rotate the
+defaults in Hetzner Cloud for new servers. Move the previous signing keys to
+`retiredSigningKeys` in the [Git module](../home/git.nix) and set their
 `valid-before` cutoff to the rotation time for historical verification.
 
 The temporary `~/.ssh/authorized_keys` link on each NixOS machine
-is removed by a [one-shot service](../modules/nixos/users/zekurio.nix) once its
+is removed by a [one-shot service](../modules/nixos/user.nix) once its
 managed login keys contain both replacements.

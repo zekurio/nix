@@ -11,7 +11,7 @@ any default Linux image (Debian or Ubuntu) and your SSH key:
 
 - **CX23** (2 vCPU, 4 GB RAM, 40 GB NVMe, €5.99/mo + €0.50/mo IPv4) is the
   cheapest starting point. With R2 offloading SeaweedFS and the 4 GiB swapfile
-  in [zram.nix](../modules/hosts/shamshel/zram.nix), it runs Fluxer comfortably.
+  in [disks.nix](../hosts/shamshel/disks.nix), it runs Fluxer comfortably.
 - **CX33** (4 vCPU, 8 GB RAM, 80 GB NVMe, €8.99/mo + €0.50/mo IPv4) gives
   headroom for additional services later. You can rescale from CX23 to CX33
   in Hetzner Cloud without reinstalling.
@@ -49,7 +49,7 @@ In Cloudflare R2 (the same account used by [the binary cache](cache.md)):
 3. Create an R2 Account API token scoped to **Object Read & Write** on those
    four buckets only. Back up the credentials in 1Password.
 4. Put the token's Access Key ID into
-   [services.nix](../modules/hosts/shamshel/services.nix) under
+   [fluxer.nix](../hosts/shamshel/fluxer.nix) under
    `services.fluxer.s3.accessKeyId`.
 
 ## 3. Create shamshel's age key and secrets file
@@ -69,7 +69,7 @@ age-keygen -pq -o "$keydir/shamshel.key"
    creation rule to [`.sops.yaml`](../.sops.yaml).
 4. Create `secrets/shamshel.yaml` with `sops secrets/shamshel.yaml`:
    - `caddy_env`: `CLOUDFLARE_API_TOKEN=...` (same DNS-01 token scope as `adam`).
-   - All 17 `fluxer_*` keys from [secrets.nix](../modules/homelab/services/fluxer/secrets.nix),
+   - All 17 `fluxer_*` keys from [secrets.nix](../modules/homelab/fluxer/secrets.nix),
      copied verbatim from `adam` **except** `fluxer_s3_secret_access_key`,
      which gets the new R2 Secret Access Key.
 5. Stage the new secrets file (`git add .sops.yaml secrets/shamshel.yaml`)
@@ -101,7 +101,7 @@ ssh shamshel 'sudo systemctl stop fluxer.target'
 
 To enable Hetzner's routed IPv6 `/64` later, add the assigned `<prefix>::1/64`
 address and `Gateway = "fe80::1"` in
-[networking.nix](../modules/hosts/shamshel/networking.nix) and add an `AAAA`
+[network.nix](../hosts/shamshel/network.nix) and add an `AAAA`
 record in Cloudflare.
 
 ## 5. Migrate Fluxer state from adam
@@ -210,7 +210,7 @@ ssh adam 'sudo bash -c '\''
 6. **Clean up `adam` after a few days:**
    - Remove `/tmp/fluxer-migrate` on `adam`.
    - Set `services.homelab.fluxer.enable = false;` in
-     [modules/hosts/adam/services.nix](../modules/hosts/adam/services.nix) and
+     [hosts/adam/default.nix](../hosts/adam/default.nix) and
      deploy `adam`.
    - Remove the `fluxer_*` keys from `secrets/adam.yaml`, drop the old `fluxer`
      PostgreSQL database on `adam`, and destroy `tank/fluxer` once satisfied.

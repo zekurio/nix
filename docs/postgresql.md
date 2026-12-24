@@ -1,6 +1,6 @@
 # Upgrade PostgreSQL on adam
 
-[The host configuration](../modules/hosts/adam/postgresql.nix) pins PostgreSQL
+[The server configuration](../modules/server/postgresql.nix) pins PostgreSQL
 18. A major version change points PostgreSQL at a different directory under
 `/var/lib/postgresql`. **Migrate before switching.** Otherwise NixOS creates
 an empty cluster and the applications connect to it.

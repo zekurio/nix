@@ -117,10 +117,6 @@
     };
   };
 
-  # Every .nix file under a directory of ./modules is a module of that
-  # directory's class, so a system is the import-tree of its directories.
-  # import-tree skips _-prefixed files, which are package expressions for
-  # callPackage.
   outputs = inputs @ {
     self,
     nixpkgs-unstable,
@@ -128,67 +124,37 @@
     import-tree,
     ...
   }: let
-    forAllSystems = nixpkgs-unstable.lib.genAttrs [
-      "x86_64-linux"
-      "aarch64-darwin"
-    ];
-    pkgsFor = system: import nixpkgs-unstable {inherit system;};
-    specialArgs = {inherit inputs;};
+    inherit (nixpkgs-unstable) lib;
+
+    # Every .nix file below the listed directories is a module, so adding a
+    # file is enough to enable it on the hosts that list its directory.
+    nixos = dirs:
+      lib.nixosSystem {
+        specialArgs = {inherit inputs;};
+        modules = [(import-tree ([./modules/common ./modules/nixos] ++ dirs))];
+      };
+    darwin = dirs:
+      nix-darwin.lib.darwinSystem {
+        specialArgs = {inherit inputs;};
+        modules = [(import-tree ([./modules/common ./modules/darwin] ++ dirs))];
+      };
+
+    forAllSystems = f:
+      lib.genAttrs ["x86_64-linux" "aarch64-darwin"]
+      (system: f nixpkgs-unstable.legacyPackages.${system});
   in {
     nixosConfigurations = {
-      adam = nixpkgs-unstable.lib.nixosSystem {
-        inherit specialArgs;
-        modules = [
-          (import-tree [
-            ./modules/common
-            ./modules/nixos
-            ./modules/hosts/adam
-            ./modules/homelab
-          ])
-        ];
-      };
-
-      lilith = nixpkgs-unstable.lib.nixosSystem {
-        inherit specialArgs;
-        modules = [
-          (import-tree [
-            ./modules/common
-            ./modules/nixos
-            ./modules/hosts/lilith
-          ])
-        ];
-      };
-
-      shamshel = nixpkgs-unstable.lib.nixosSystem {
-        inherit specialArgs;
-        modules = [
-          (import-tree [
-            ./modules/common
-            ./modules/nixos
-            ./modules/hosts/shamshel
-            ./modules/homelab
-          ])
-        ];
-      };
+      adam = nixos [./modules/server ./modules/homelab ./hosts/adam];
+      shamshel = nixos [./modules/server ./modules/homelab ./hosts/shamshel];
+      lilith = nixos [./hosts/lilith];
     };
 
-    darwinConfigurations.sachiel = nix-darwin.lib.darwinSystem {
-      inherit specialArgs;
-      modules = [
-        (import-tree [
-          ./modules/common
-          ./modules/darwin
-          ./modules/hosts/sachiel
-        ])
-      ];
-    };
+    darwinConfigurations.sachiel = darwin [./hosts/sachiel];
 
-    # The user modules of both platforms import this into Home Manager.
-    homeModules.zekurio = import-tree ./modules/home/zekurio;
+    # modules/common/home-manager.nix imports this on both platforms.
+    homeModules.zekurio = import-tree ./home;
 
-    packages.x86_64-linux.termux-profile = (pkgsFor "x86_64-linux").callPackage ./packages/termux/profile.nix {};
-
-    packages.x86_64-linux.termux = let
+    packages.x86_64-linux = let
       pkgs = import nixpkgs-unstable {
         system = "x86_64-linux";
         config = {
@@ -196,103 +162,20 @@
           android_sdk.accept_license = true;
         };
       };
-    in
-      pkgs.callPackage ./packages/termux {};
+    in {
+      termux = pkgs.callPackage ./packages/termux {};
+      termux-profile = pkgs.callPackage ./packages/termux/profile.nix {};
+    };
 
-    # These cover what `nix flake check` skips and test the helper scripts on
-    # both platforms.
-    checks = forAllSystems (system: let
-      pkgs = pkgsFor system;
-      guileEnv = pkgs.buildEnv {
-        name = "guile-check-env";
-        paths = [
-          pkgs.guile
-          pkgs.guile-gcrypt
-          pkgs.guile-json
-          pkgs.guile-sqlite3
-        ];
-      };
-    in
-      # The check ignores darwinConfigurations and only confirms that a NixOS
-      # toplevel is a derivation, which misses warnings and errors in lazy
-      # options such as boot.extraModulePackages. Computing the derivation path
-      # evaluates each host in full without building it.
-      nixpkgs-unstable.lib.optionalAttrs (system == "x86_64-linux") (
-        builtins.mapAttrs (name: toplevel:
-          pkgs.writeText "${name}-drv-path" (builtins.unsafeDiscardStringContext
-            toplevel.drvPath))
-        (builtins.mapAttrs (_: host: host.config.system.build.toplevel) self.nixosConfigurations
-          // builtins.mapAttrs (_: host: host.system) self.darwinConfigurations)
-      )
-      // {
-        guile-scripts =
-          pkgs.runCommand "guile-scripts-test" {
-            nativeBuildInputs = [guileEnv];
-          } ''
-            export HOME=$(mktemp -d)
-            export TMPDIR="$HOME"
-            export GUILE_AUTO_COMPILE=0
-            # Keep GUILE_LOAD_COMPILED_PATH unset during compile checks so
-            # -Warity-mismatch reads module sources cleanly.
-            export GUILE_LOAD_PATH="${guileEnv}/${pkgs.guile.siteDir}"
+    checks = forAllSystems (pkgs: import ./checks.nix {inherit self pkgs;});
 
-            compile_dir=$(mktemp -d)
-            compile_check() {
-              local dir="$1"
-              local file="$2"
-              local err="$compile_dir/$file.err"
-              guild compile -W3 -L "$dir" -o "$compile_dir/$file.go" "$dir/$file" 2>"$err"
-              if [ -s "$err" ]; then
-                cat "$err" >&2
-                exit 1
-              fi
-            }
-
-            compile_check ${./modules/home/zekurio/cli/agents} merge_json.scm
-            compile_check ${./modules/home/zekurio/cli/agents} test_merge_json.scm
-            compile_check ${./modules/homelab} servarr_auth.scm
-            compile_check ${./modules/homelab} test_servarr_auth.scm
-            compile_check ${./modules/hosts/lilith/hdr} hdr_mode.scm
-            compile_check ${./modules/hosts/lilith/hdr} test_hdr_mode.scm
-            compile_check ${./modules/hosts/lilith/overnight} evo75_light.scm
-            compile_check ${./modules/hosts/lilith/overnight} test_evo75_light.scm
-
-            guile --no-auto-compile -L ${./modules/home/zekurio/cli/agents} -s ${./modules/home/zekurio/cli/agents}/test_merge_json.scm
-            guile --no-auto-compile -L ${./modules/homelab} -s ${./modules/homelab}/test_servarr_auth.scm
-            guile --no-auto-compile -L ${./modules/hosts/lilith/hdr} -s ${./modules/hosts/lilith/hdr}/test_hdr_mode.scm
-            guile --no-auto-compile -L ${./modules/hosts/lilith/overnight} -s ${./modules/hosts/lilith/overnight}/test_evo75_light.scm
-            touch $out
-          '';
-
-        media-cleanup =
-          pkgs.runCommand "media-cleanup-test" {
-            nativeBuildInputs = [
-              (pkgs.python3.withPackages (ps: [ps.pycountry]))
-              pkgs.ffmpeg-headless
-              pkgs.mkvtoolnix-cli
-              pkgs.coreutils
-            ];
-          } ''
-            export PYTHONDONTWRITEBYTECODE=1
-            python3 ${./modules/homelab/services/media-cleanup}/test-clean-import.py
-            touch $out
-          '';
-      });
-
-    formatter = forAllSystems (system: let
-      pkgs = pkgsFor system;
-    in
+    # Format the whole tree when `nix fmt` is called without paths, but
+    # honour the paths it passes when it does.
+    formatter = forAllSystems (pkgs:
       pkgs.writeShellApplication {
         name = "nix-fmt";
         runtimeInputs = [pkgs.alejandra];
-        text = ''
-          # Format the whole tree when `nix fmt` is called without paths,
-          # but honour the paths it passes when it does.
-          if [ "$#" -eq 0 ]; then
-            set -- .
-          fi
-          exec alejandra "$@"
-        '';
+        text = ''exec alejandra "''${@:-.}"'';
       });
   };
 }

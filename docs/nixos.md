@@ -20,13 +20,12 @@ lsblk -o NAME,SIZE,MODEL,SERIAL,MOUNTPOINTS
 ls -l /dev/disk/by-id/
 ```
 
-Check `device` in the disk layout for [adam](../modules/hosts/adam/disko.nix)
-or [lilith](../modules/hosts/lilith/disko.nix). It must match the full
+Check `device` in the disk layout for [adam](../hosts/adam/disks.nix)
+or [lilith](../hosts/lilith/system/disks.nix). It must match the full
 `/dev/disk/by-id/...` path for the system disk. On `lilith`, use the Samsung
 NVMe. Leave the Intenso Windows drive alone.
 
-If the path differs, edit `modules/hosts/$INSTALL_HOST/disko.nix` in this
-checkout before continuing.
+If the path differs, edit that file in this checkout before continuing.
 
 ## Partition and mount
 
@@ -94,12 +93,12 @@ securely. It contains private signing keys. Never commit it.
 
 `lilith` rotates its root Btrfs subvolume (`@`) into `old_roots/<mtime>` on
 every boot and keeps the last three roots as a rollback safety net (see
-[impermanence.nix](../modules/hosts/lilith/impermanence.nix)). Declared system
+[impermanence.nix](../hosts/lilith/system/impermanence.nix)). Declared system
 state lives on `@persist` (`/persist`). Each boot recreates `/tmp` on its own
 `@tmp` subvolume, so files written there are excluded from retained roots.
 
 `/home` starts fresh with the root. The original `@home` is mounted at
-`/persist/home`. Only paths in the [user allowlist](../modules/hosts/lilith/home-persistence.nix)
+`/persist/home`. Only paths in the [user allowlist](../hosts/lilith/system/persistence.nix)
 are restored from there. Home Manager recreates its managed files. Use
 `nixos-rebuild boot` and reboot for the initial migration. Switching live
 would change mounts under running applications.

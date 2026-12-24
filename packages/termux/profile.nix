@@ -3,9 +3,8 @@
   runCommand,
 }: let
   toml = (formats.toml {}).generate;
-  cli = ../../modules/home/zekurio/cli;
-  prompt = (import (cli + "/prompt.nix")).programs.starship.settings;
-  history = (import (cli + "/television.nix")).programs.television.channels.nu-history;
+  prompt = (import ../../home/shell/prompt.nix).programs.starship.settings;
+  history = (import ../../home/shell/television.nix).programs.television.channels.nu-history;
 in
   runCommand "pixel-termux-profile" {} ''
     mkdir -p "$out"

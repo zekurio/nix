@@ -16,8 +16,8 @@ upgrade.
 ## Connect a device
 
 `shamshel` acts as the WireGuard hub (`10.1.0.1/24`, UDP `51820`) configured in
-[shamshel/wireguard.nix](../modules/hosts/shamshel/wireguard.nix) and
-[adam/wireguard.nix](../modules/hosts/adam/wireguard.nix). `adam` dials out to
+[shamshel/wireguard.nix](../hosts/shamshel/wireguard.nix) and
+[adam/wireguard.nix](../hosts/adam/wireguard.nix). `adam` dials out to
 `shamshel` with `PersistentKeepalive = 25`, so home WAN IP changes never break
 connectivity and no inbound ports need to stay open on Flint.
 
@@ -27,7 +27,7 @@ private.
 
 The profiles route Flint DNS (`10.0.30.1`), Adam (`10.0.30.2`) and Lilith
 (`10.0.0.3`) through `shamshel` → `adam` without masquerading, so Adam sees the
-individual peers. Keep [Caddy's allowlist](../modules/homelab/services/caddy/default.nix)
+individual peers. Keep [Caddy's allowlist](../modules/homelab/caddy.nix)
 and Flint's static route (`10.1.0.0/24 → 10.0.30.2`) in sync with these
 assignments. Never add `shamshel` (`10.1.0.1`) to `privateRanges`: it only
 proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`) to Adam.
@@ -62,10 +62,10 @@ server becomes available after login and starting the app.
 
 ## Restore the desktop tunnel after reinstalling Lilith
 
-Lilith's [system service](../modules/hosts/lilith/t3code-tunnel.nix)
+Lilith's [system service](../hosts/lilith/apps/t3code-tunnel.nix)
 loads a dedicated key outside the Nix store. On a fresh install, generate
 the key once and copy only its public part into
-[Adam's restricted account](../modules/hosts/adam/t3code-tunnel.nix).
+[Adam's restricted account](../modules/homelab/t3code.nix).
 
 ```bash
 sudo install -d -m 0700 /var/lib/t3code-tunnel

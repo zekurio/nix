@@ -7,17 +7,22 @@ Update flake inputs only when the task requires it.
 ## Choose where the change belongs
 
 Use the narrowest scope that covers the affected machines. Check a nearby
-module for the local pattern. [flake.nix](flake.nix) defines which hosts
-import each directory.
+module for the local pattern. The host table in [flake.nix](flake.nix) lists
+the directories each host loads.
 
 | Scope | Directory |
 | --- | --- |
-| One machine | `modules/hosts/adam/`, `modules/hosts/lilith/` or `modules/hosts/sachiel/` |
-| Homelab services on adam | `modules/homelab/` |
-| Both NixOS hosts | `modules/nixos/` |
+| One machine | `hosts/<name>/` |
+| Homelab services, on whichever server enables them | `modules/homelab/` |
+| Both servers, adam and shamshel | `modules/server/` |
+| All NixOS hosts | `modules/nixos/` |
 | nix-darwin | `modules/darwin/` |
 | System options available on both platforms | `modules/common/` |
-| Home Manager profile exported as `homeModules.zekurio` | `modules/home/zekurio/` |
+| Home Manager profile exported as `homeModules.zekurio` | `home/` |
+| Packages | `packages/` |
+
+A host's `default.nix` holds its identity and what it runs. On the servers,
+`limits.nix` divides the machine's memory and disk.
 
 Keep the README as an introduction and index. Put manual procedures in
 `docs/` and link them from the README. Explain surprising behavior next to
@@ -25,12 +30,18 @@ the code. Skip module READMEs and comments that repeat assignments.
 
 ## Write a module
 
-- Name each file for one concern. `import-tree` discovers modules automatically.
-  Keep local modules out of `imports` and avoid catch-all files.
+- Name each file for one concern. `import-tree` discovers every `.nix` file
+  below a host's directories. Keep local modules out of `imports` and avoid
+  catch-all files.
+- Start with a single file. Make it a directory with a `default.nix` once it
+  needs scripts or other files beside it.
 - Take `inputs` from the module arguments. Import a third-party module in the
-  file that configures it. For a local package, use an underscore-prefixed
-  expression such as `pkgs.callPackage ./_foo.nix {}`. The prefix keeps it
-  out of module discovery.
+  file that configures it.
+- Put a package expression in `packages/` and load it with `pkgs.callPackage`.
+  A `.nix` file that is not a module but has to sit among them needs an
+  underscore prefix, which keeps it out of module discovery.
+- Add an option only when hosts need different values or another module reads
+  it. Otherwise write the value where it is used.
 - Share values through options, as in [domains.nix](modules/homelab/domains.nix).
   Use `modules.*` for shared host features and `services.homelab.<name>` for
   homelab services.
@@ -40,12 +51,21 @@ the code. Skip module READMEs and comments that repeat assignments.
 - Add substituters only to the literal `nixConfig` in `flake.nix`.
   [The system configuration](modules/common/nix.nix) reads it directly.
 
-## Expose a service
+## Add a homelab service
 
-Declare `services.homelab.caddy.virtualHosts.<name>` in the service module.
-Keep the private default unless public access is intended. If a private
-service shares a public domain, restrict its paths with an `@blocked`
-matcher in `extraConfig`.
+Write `modules/homelab/<name>.nix` with an `enable` option, then enable it in
+the server's `default.nix`. [papra.nix](modules/homelab/papra.nix) shows the
+usual parts. The module owns everything about its service:
+
+- Memory and CPU limits, in the unit's `serviceConfig`.
+- Its virtual host, `services.homelab.caddy.virtualHosts.<name>`. Keep the
+  private default unless public access is intended. If a private service
+  shares a public domain, restrict its paths with an `@blocked` matcher in
+  `extraConfig`.
+- Its ZFS dataset, `services.homelab.datasets.<name>`, with a quota and a
+  snapshot policy. See [datasets.nix](modules/homelab/datasets.nix).
+- Its unit in `services.homelab.adminPasswordUnits` if it provisions a login
+  from the shared admin password.
 
 ## Handle secrets
 
@@ -69,6 +89,12 @@ stale workarounds. Use `lib.warnIf` and name the file or override to remove.
 - For a temporary version bump, warn when the unmodified package catches up.
   In an overlay, use `lib.warnIf (lib.versionAtLeast prev.foo.version pinnedVersion)`.
   Include both versions in the warning.
+
+## Add a host
+
+Create `hosts/<name>/` and add a line to the host table in `flake.nix`. The
+CI check picks it up from there. A host with secrets also needs
+`secrets/<name>.yaml` and a rule in `.sops.yaml`.
 
 ## Verify the change
 

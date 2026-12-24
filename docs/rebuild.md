@@ -16,7 +16,7 @@ ssh adam 'journalctl -fu nixos-upgrade.service'
 ```
 
 Press Ctrl+C to stop following the log. Reboot by hand for a new kernel.
-If the build hits the [unit's resource limits](../modules/hosts/adam/build-safety.nix),
+If the build hits the [unit's resource limits](../hosts/adam/limits.nix),
 build on another machine and push the result to the cache.
 
 In an emergency, a direct rebuild bypasses the upgrade unit's limits.
