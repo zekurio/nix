@@ -6,6 +6,7 @@
         enable = true;
         # #support in the single community.
         channels = ["1564016936159805440"];
+        botRoleId = "1564022672495476737";
         adminUsers = ["1563624022032252928"];
         triageModel = "openai/gpt-6-luna";
       };

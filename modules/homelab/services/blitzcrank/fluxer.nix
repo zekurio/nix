@@ -17,6 +17,11 @@ in {
       type = lib.types.nonEmptyListOf fluxerId;
       description = "Fluxer channel IDs the bot watches.";
     };
+    botRoleId = lib.mkOption {
+      type = lib.types.nullOr fluxerId;
+      default = null;
+      description = "Fluxer role whose mentions address the bot directly.";
+    };
     allowedUsers = lib.mkOption {
       type = lib.types.listOf fluxerId;
       default = [];
@@ -60,6 +65,7 @@ in {
     services.blitzcrank = {
       settings = {
         FLUXER_INSTANCE_URL = cfg.instance;
+        FLUXER_BOT_ROLE_ID = lib.mkIf (cfg.botRoleId != null) cfg.botRoleId;
         FLUXER_CHANNELS = lib.concatStringsSep "," cfg.channels;
         FLUXER_ALLOWED_USERS = lib.concatStringsSep "," cfg.allowedUsers;
         FLUXER_ALLOWED_ROLES = lib.concatStringsSep "," cfg.allowedRoles;
