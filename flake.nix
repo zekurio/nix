@@ -103,6 +103,10 @@
       url = "git+https://git.notthebe.ee/notthebee/AutoASPM";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    pengvin = {
+      url = "git+https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     cpu-microcodes = {
       url = "github:platomav/CPUMicrocodes/0be0bd7b6a3ec1f1b59562729f1ce14b9569b697";
       flake = false;

@@ -123,6 +123,7 @@ in {
       ".gradle"
       (private ".local/share/pixel-termux")
       (private ".local/state/pixel-termux")
+      ".cache/PengVIn"
       ".cache/nix"
       ".cache/strata"
       ".cache/umu"
@@ -130,12 +131,14 @@ in {
 
       # Games, launchers, saves and creative tools
       ".steam"
+      ".config/PengVIn"
       ".config/godot"
       (private ".config/heroic")
       ".config/faugus-launcher"
       (private ".config/r2modman")
       ".config/r2modmanPlus-local"
       ".config/unity3d"
+      ".local/share/PengVIn"
       (private ".local/share/Steam")
       ".local/share/PrismLauncher"
       ".local/share/faugus-launcher"
@@ -145,6 +148,7 @@ in {
       ".local/share/umu"
       ".local/share/valheim-save-backups"
       ".local/state/Heroic"
+      ".local/state/PengVIn"
       ".local/state/faugus-launcher"
     ];
     files =

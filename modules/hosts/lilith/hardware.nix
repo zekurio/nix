@@ -27,10 +27,6 @@ in {
     '';
     kernelParams = [
       "acpi_enforce_resources=lax"
-      # Update GPU page tables from the CPU for both graphics and compute
-      # instead of queueing them on the GPU. Fixes camera-pan frame pacing
-      # in Control Resonant under RADV; keep it.
-      "amdgpu.vm_update_mode=3"
       # Single-user gaming desktop: retpolines, Safe RET and the other
       # speculative-execution mitigations only cost CPU-bound frame time.
       "mitigations=off"
