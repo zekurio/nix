@@ -9,6 +9,9 @@
   homelab = config.services.homelab;
   inherit (homelab) mediaShare;
 
+  # Pocket ID subject identifier (sub) for the admin account.
+  oidcUserIdentifier = "0ddcdd82-e0f2-4fe5-bbed-1c7b0d60e397";
+
   apps = {
     prowlarr = {
       description = "Prowlarr indexer manager";
@@ -17,6 +20,7 @@
       memoryMax = "384M";
       # Runs as a dynamic user and never touches the media tree.
       managesMedia = false;
+      oidcClientId = null;
     };
     radarr = {
       description = "Radarr movie manager";
@@ -24,6 +28,8 @@
       memoryHigh = "384M";
       memoryMax = "640M";
       managesMedia = true;
+      # Not a secret: the browser sees it in every sign-in redirect.
+      oidcClientId = "2e8ca0ae-fa28-4360-bc75-33a7e565726d";
     };
     sonarr = {
       description = "Sonarr TV show manager";
@@ -31,6 +37,8 @@
       memoryHigh = "384M";
       memoryMax = "640M";
       managesMedia = true;
+      # Not a secret: the browser sees it in every sign-in redirect.
+      oidcClientId = "55875ec1-140e-4d49-b04c-905a611ba16a";
     };
   };
 
@@ -48,33 +56,24 @@
   mkApp = name: app: let
     service = config.services.${name};
     adminPassword = config.sops.secrets.admin_password;
+    useOidc = app.oidcClientId != null;
+    upperName = lib.toUpper name;
   in
     lib.mkIf homelab.${name}.enable (lib.mkMerge [
       {
         services.${name} = {
           enable = true;
           environmentFiles = [config.sops.templates."${name}.env".path];
-          settings = {
-            server.urlBase = "/${name}";
-            # App-native login is provisioned from the shared admin password;
-            # the vhost is LAN/WireGuard-only, so no forward auth layer in front.
-            auth.method = "Forms";
-          };
+          settings.server.urlBase = "/${name}";
         };
 
-        services.homelab.adminPasswordUnits = ["${name}.service"];
-
         systemd.services.${name} = {
-          postStart = lib.mkAfter ''
-            ${lib.getExe provisionAuth} ${lib.escapeShellArgs ["${service.dataDir}/${name}.db" adminPassword.path homelab.adminUsername]}
-          '';
           # Workstation GC avoids 12 per-core Server GC heaps on this 16 GiB host.
           environment = {
             DOTNET_gcServer = "0";
             DOTNET_GCConserveMemory = "9";
           };
           serviceConfig = {
-            SupplementaryGroups = [adminPassword.group];
             MemoryHigh = app.memoryHigh;
             MemoryMax = app.memoryMax;
             Nice = 5;
@@ -86,7 +85,9 @@
         # it the app uses the key it generated into config.xml.
         sops.secrets."${name}_api_key" = {};
         sops.templates."${name}.env" = {
-          content = "${lib.toUpper name}__AUTH__APIKEY=${config.sops.placeholder."${name}_api_key"}\n";
+          content =
+            "${upperName}__AUTH__APIKEY=${config.sops.placeholder."${name}_api_key"}\n"
+            + lib.optionalString useOidc "${upperName}__AUTH__OIDCCLIENTSECRET=${config.sops.placeholder."${name}_oidc_client_secret"}\n";
           mode = "0400";
           restartUnits = ["${name}.service"];
         };
@@ -97,6 +98,29 @@
           reverseProxy = "127.0.0.1:${toString app.port}";
         };
       }
+
+      (lib.mkIf useOidc {
+        services.${name}.settings.auth = {
+          method = "Oidc";
+          required = "Enabled";
+          oidcAuthority = homelab.pocket-id.issuerUrl;
+          inherit (app) oidcClientId;
+          oidcScopes = "openid email profile";
+          inherit oidcUserIdentifier;
+        };
+        sops.secrets."${name}_oidc_client_secret" = {};
+      })
+
+      (lib.mkIf (!useOidc) {
+        services.${name}.settings.auth.method = "Forms";
+        services.homelab.adminPasswordUnits = ["${name}.service"];
+        systemd.services.${name} = {
+          postStart = lib.mkAfter ''
+            ${lib.getExe provisionAuth} ${lib.escapeShellArgs ["${service.dataDir}/${name}.db" adminPassword.path homelab.adminUsername]}
+          '';
+          serviceConfig.SupplementaryGroups = [adminPassword.group];
+        };
+      })
 
       (lib.mkIf app.managesMedia {
         sops.templates."${name}.env" = {
