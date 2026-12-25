@@ -60,6 +60,26 @@
         "type": "github"
       }
     },
+    "blood-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798115930,
+        "narHash": "sha256-4Og88KBpeuMW8NGrShdtbOt52kRPmsr4SiPH32lzSNM=",
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "rev": "579761d6f454d0dab0bb30b28c7c9ee58871013a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "type": "github"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -760,6 +780,7 @@
         "agent-stuff": "agent-stuff",
         "autoaspm": "autoaspm",
         "blitzcrank": "blitzcrank",
+        "blood-nix": "blood-nix",
         "chaotic": "chaotic",
         "configarr": "configarr",
         "cpu-microcodes": "cpu-microcodes",

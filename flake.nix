@@ -46,6 +46,10 @@
       url = "github:zekurio/agent-stuff";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    blood-nix = {
+      url = "github:grisetio/blood-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     helium = {
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
