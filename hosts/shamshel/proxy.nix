@@ -7,7 +7,7 @@
 
   # Public services hosted on adam, proxied over the WireGuard tunnel so adam's
   # home IP stays out of public DNS and Flint needs no inbound 80/443 forwards.
-  # Private services (t3, admin, docs, cc, sync) are deliberately omitted here
+  # Private services (admin, docs, cc, sync) are deliberately omitted here
   # and remain reachable only over LAN or WireGuard directly to adam.
   adamPublicHosts = {
     adam-pocket-id = "auth.${zekurio}";
