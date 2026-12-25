@@ -24,6 +24,7 @@ in {
     pkgs.faugus-launcher
     heroic
     pkgs.mangohud
+    pkgs.prismlauncher
     pkgs.r2modman
   ];
 

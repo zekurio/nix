@@ -23,7 +23,6 @@ and a MacBook Air.
 | [modules/](modules/) | What machines share: `common`, `nixos`, `darwin`, `server` and `homelab` |
 | [home/](home/) | The Home Manager profile: shell, Git, SSH, terminals and coding agents |
 | [packages/](packages/) | Packages that nixpkgs lacks |
-| [minecraft/](minecraft/bramble/) | The Bramble modpack |
 | [secrets/](secrets/) | Encrypted with SOPS |
 
 The table of hosts in [flake.nix](flake.nix) lists the directories each one
