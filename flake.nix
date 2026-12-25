@@ -38,7 +38,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Antigravity, Claude Code, Codex, opencode and T3 Code. Keep its own
+    # Antigravity, Claude Code, Codex and OpenCode. Keep its own
     # nixpkgs pin: cache.numtide.com only serves builds made against that pin.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Shared agent skills.

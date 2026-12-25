@@ -10,7 +10,7 @@ and a MacBook Air.
 
 | Host | What I run | Setup | Updates |
 | --- | --- | --- | --- |
-| [adam](hosts/adam/) | NixOS home server for [Immich, T3 Code and the rest of the homelab](hosts/adam/default.nix) | [NixOS](docs/nixos.md) | [Sundays at 03:00](docs/rebuild.md#adam) |
+| [adam](hosts/adam/) | NixOS home server for [Immich and the rest of the homelab](hosts/adam/default.nix) | [NixOS](docs/nixos.md) | [Sundays at 03:00](docs/rebuild.md#adam) |
 | [shamshel](hosts/shamshel/) | Hetzner Cloud NixOS VPS for [Fluxer](hosts/shamshel/fluxer.nix) | [Hetzner + migration](docs/shamshel.md) | [Sundays at 03:00](docs/rebuild.md#shamshel) |
 | [lilith](hosts/lilith/) | [Hyprland](hosts/lilith/desktop/) on NixOS, Windows on its own drive | [NixOS](docs/nixos.md) · [Secure Boot](docs/nixos.md#enroll-secure-boot-keys-on-lilith) | [Daily build, next boot](docs/rebuild.md#lilith) |
 | [sachiel](hosts/sachiel/) | MacBook Air with nix-darwin and [Homebrew](modules/darwin/homebrew.nix) | [macOS](docs/macos.md) | [By hand](docs/rebuild.md#sachiel) |

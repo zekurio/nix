@@ -97,13 +97,11 @@ in {
       (private ".computer-use-mcp")
       ".gemini"
       ".pi"
-      ".t3"
       (private ".config/antigravity")
       ".config/browse"
       (private ".config/github-copilot")
       ".config/opencode"
       ".config/strata"
-      (private ".config/t3code-v2")
       ".config/zed"
       (private ".local/share/browse")
       ".local/share/opencode"

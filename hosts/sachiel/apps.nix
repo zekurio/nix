@@ -14,7 +14,6 @@
 
     # Development
     "ghostty"
-    "t3-code"
     "zed"
 
     # Games

@@ -6,7 +6,7 @@
 
   # The Android emulator (enabled by default in home-manager) needs /dev/kvm,
   # which only exists with SVM enabled in firmware. See docs/coding-tools.md.
-  home-manager.users.zekurio.agents.desktop = true;
+  home-manager.users.zekurio.agents.desktopControl.enable = true;
   # The agents' desktop control types and clicks through ydotool.
   programs.ydotool.enable = true;
   users.users.zekurio.extraGroups = [config.programs.ydotool.group];

@@ -114,10 +114,6 @@ in {
         "/var/log"
         "/var/lib/sbctl"
         {
-          directory = "/var/lib/t3code-tunnel";
-          mode = "0700";
-        }
-        {
           directory = "/var/lib/bluetooth";
           mode = "0700";
         }

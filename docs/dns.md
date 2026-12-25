@@ -40,12 +40,12 @@ proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`) to Adam.
 | Adam (home peer) | `10.1.0.4` |
 
 With Wi-Fi off on the phone, activate WireGuard and check for a recent
-handshake. Open `https://t3.zekurio.me`. From Sachiel on an external network
+handshake. Open `https://docs.zekurio.me`. From Sachiel on an external network
 with WireGuard enabled, check DNS, HTTPS and SSH separately.
 
 ```bash
-dig +short @10.0.30.1 t3.zekurio.me
-curl --fail --head https://t3.zekurio.me
+dig +short @10.0.30.1 docs.zekurio.me
+curl --fail --head https://docs.zekurio.me
 ssh adam
 ```
 
@@ -57,22 +57,4 @@ SSH to Adam uses its address directly so it also works during a DNS outage.
 Open [LuCI Wake on LAN](https://10.0.0.1:8443/cgi-bin/luci/admin/services/wol)
 on the LAN. Select `br-lan` and Lilith (`18:C0:4D:0C:2B:25`), enable
 broadcast and click **Wake up host**. Waking from shutdown requires the
-motherboard to keep the Ethernet controller powered. The T3 desktop
-server becomes available after login and starting the app.
-
-## Restore the desktop tunnel after reinstalling Lilith
-
-Lilith's [system service](../hosts/lilith/apps/t3code-tunnel.nix)
-loads a dedicated key outside the Nix store. On a fresh install, generate
-the key once and copy only its public part into
-[Adam's restricted account](../modules/homelab/t3code.nix).
-
-```bash
-sudo install -d -m 0700 /var/lib/t3code-tunnel
-sudo ssh-keygen -t ed25519 -N '' -C lilith-t3 -f /var/lib/t3code-tunnel/id_ed25519
-sudo cat /var/lib/t3code-tunnel/id_ed25519.pub
-```
-
-Keep the key restrictions intact. After deploying Adam's change, restart
-`t3code-tunnel.service` on Lilith. If Adam is reinstalled, verify its new
-Ed25519 host key at the console before updating Lilith's pinned key.
+motherboard to keep the Ethernet controller powered.

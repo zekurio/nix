@@ -1,4 +1,4 @@
-# Home server: the homelab, the media stack and T3 Code.
+# Home server: the homelab and the media stack.
 {pkgs, ...}: {
   nixpkgs.hostPlatform = "x86_64-linux";
   networking.hostName = "adam";
@@ -41,7 +41,6 @@
     silo.enable = true;
     sonarr.enable = true;
     syncthing.enable = true;
-    t3code.enable = true;
     # Paused by the group; the world stays in /var/lib/valheim for when it
     # resumes. Its settings are in valheim.nix.
     valheim.enable = false;

@@ -13,7 +13,7 @@ in {
   options.agents.desktopControl.enable =
     lib.mkEnableOption "MCP servers for the desktop, the logged-in browser and 1Password"
     // {
-      default = config.agents.desktop || isDarwin;
+      default = isDarwin;
     };
 
   config = lib.mkIf config.agents.desktopControl.enable {
@@ -54,8 +54,7 @@ in {
         else "/run/wrappers/bin/1password-mcp";
     };
 
-    # The order decides T3 Code's hash. Last keeps it cached across hosts.
-    agents.packages = lib.mkAfter [opencode-browse];
+    home.packages = [opencode-browse];
 
     agents.instructions = ''
       For tasks that need the user's logged-in Helium browser or open tabs, use

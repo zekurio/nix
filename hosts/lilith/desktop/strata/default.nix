@@ -9,8 +9,7 @@
     flakeIgnore = ["E501"];
   } (builtins.readFile ./strata_ctl.py);
 in {
-  # Keep pi scoped to Lilith for local Strata inference; T3 Code's global
-  # settings intentionally drop its pi driver.
+  # Keep pi scoped to Lilith for local Strata inference.
   home-manager.users.zekurio = {
     programs.agent-stuff.pi.enable = true;
 

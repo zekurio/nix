@@ -9,21 +9,14 @@
 in {
   options.agents = {
     enable =
-      lib.mkEnableOption "coding agent CLIs, T3 Code, skills and tool defaults"
+      lib.mkEnableOption "coding agent CLIs, skills and tool defaults"
       // {
         default = true;
       };
-
-    desktop = lib.mkEnableOption "the T3 Code desktop app";
-
-    packages = lib.mkOption {
-      type = lib.types.listOf lib.types.package;
-      description = "The agent CLIs and the tools they use, for the user's PATH and T3 Code's.";
-    };
   };
 
   config = lib.mkIf config.agents.enable {
-    agents.packages =
+    home.packages =
       [
         llmAgents.antigravity-cli
         llmAgents.claude-code
@@ -44,7 +37,5 @@ in {
         pkgs.yq-go
       ]
       ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
-
-    home.packages = config.agents.packages;
   };
 }

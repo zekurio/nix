@@ -1,4 +1,4 @@
-# Coding agents and T3 Code
+# Coding agents
 
 ## Sign in on each machine
 
@@ -8,10 +8,7 @@ Run each login as `zekurio`.
 | --- | --- |
 | Claude Code | Start `claude`, then enter `/login` |
 | Codex | Run `codex login` |
-| opencode | Run `opencode auth login` |
-
-On `adam`, wait until you can end active T3 Code sessions, then run
-`sudo systemctl restart t3code.service`.
+| opencode | Run `opencode2 auth login` |
 
 ## Control desktop apps
 
@@ -47,10 +44,6 @@ nix flake update llm-agents
 
 ## Run the Android emulator
 
-Open T3 Code's Device panel and select `Pixel_9`. T3 Code looks for the SDK
-at startup. After the first rebuild with the SDK, reopen the desktop app on
-`lilith` or `sachiel`. On `adam`, restart the service as described above.
-
 Home Manager links the [read-only SDK](../home/agents/android.nix)
 at `~/Android/Sdk` on Linux and `~/Library/Android/sdk` on macOS.
 Change SDK packages in Nix. Gradle cannot install them into that directory.
@@ -72,5 +65,5 @@ rm -r ~/.android/avd/Pixel_9.avd ~/.android/avd/Pixel_9.ini
 ```
 
 On NixOS, run `sudo systemctl restart home-manager-zekurio.service`.
-On macOS, run `nh darwin switch`. Reopen the Device panel and check for
-`Pixel_9`.
+On macOS, run `nh darwin switch`. Run `"$ANDROID_HOME/emulator/emulator" -list-avds`
+to check for `Pixel_9`.

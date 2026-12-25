@@ -23,8 +23,6 @@
 
   sdk =
     (pkgs.androidenv.composeAndroidPackages {
-      # The legacy tools package ships its own avdmanager, which T3 Code
-      # reports as an unsupported SDK.
       toolsVersion = null;
       includeCmake = false;
       includeEmulator = true;
@@ -36,8 +34,6 @@
     }).androidsdk;
 
   # nixpkgs installs the command-line tools under their version number.
-  # T3 Code only looks in cmdline-tools/latest, where Android Studio puts
-  # them.
   root = pkgs.runCommand "android-sdk-root" {} ''
     mkdir -p "$out/cmdline-tools"
     for entry in ${sdk}/libexec/android-sdk/*; do
@@ -55,8 +51,6 @@
     done
   '';
 
-  # Android Studio's location on each platform, and the first place T3 Code
-  # looks on it.
   sdkDir =
     if isDarwin
     then "Library/Android/sdk"
@@ -64,28 +58,18 @@
   sdkHome = "${config.home.homeDirectory}/${sdkDir}";
 in {
   options.agents.android.enable =
-    lib.mkEnableOption "an Android SDK, emulator and virtual device for T3 Code's Device panel"
+    lib.mkEnableOption "an Android SDK, emulator and virtual device"
     // {
       default = config.agents.enable;
     };
 
   config = lib.mkIf cfg.enable {
-    # T3 Code's desktop app copies only a fixed list of variables from the
-    # login shell, and ANDROID_HOME is not on it, so the variable alone would
-    # not reach it. The SDK is read-only: sdkmanager and Gradle cannot
-    # install packages into it.
     home.file.${sdkDir}.source = root;
-
-    # T3 Code encodes an emulator's screen with ffmpeg's libx264. On Linux
-    # the T3 Code package carries it; the Homebrew app on macOS finds it on
-    # the login shell's PATH, as it does npm from the CLI packages.
-    home.packages = lib.optional isDarwin pkgs.ffmpeg-headless;
 
     # Gradle has no default location and needs the variable.
     home.sessionVariables.ANDROID_HOME = sdkHome;
 
-    # T3 Code lists virtual devices but does not create them. The device
-    # stores its system image as a path relative to the SDK, so it survives
+    # The device stores its system image as a path relative to the SDK, so it survives
     # a new store path. A failure here must not abort the activation of
     # everything else.
     # avdmanager's launcher finds Java with `which` and checks its version
@@ -97,7 +81,7 @@ in {
           ${root}/cmdline-tools/latest/bin/avdmanager create avd \
           --name ${avd} --package ${lib.escapeShellArg image} --device pixel_9 \
           <<< no > /dev/null; then
-          warnEcho "Could not create the Android virtual device ${avd}; T3 Code will list no emulator."
+          warnEcho "Could not create the Android virtual device ${avd}."
         fi
       fi
     '';
