@@ -64,7 +64,9 @@ in {
               # Not a secret: the browser sees it in every sign-in redirect.
               client_id = "8936c51c-71db-45d0-95e2-4d4f106c3679";
               client_secret.fromFile = "/run/credentials/silo.service/oidc-client-secret";
+              request_groups_scope = true;
             };
+            access.admin_groups = "admins";
           };
           auth_binding = {
             capability_id = "oidc";
