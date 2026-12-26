@@ -1,5 +1,5 @@
 let
-  sidebarWidth = 360;
+  sidebarWidth = 320;
 in {
   # Config only; the binary comes from the host.
   programs.zed-editor = {
