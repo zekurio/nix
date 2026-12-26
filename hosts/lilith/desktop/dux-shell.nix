@@ -16,7 +16,7 @@
   # starts from the monitors in monitors.nix instead of DMS's catch-all.
   fragments = pkgs.runCommand "dux-hyprland-fragments" {} ''
     mkdir $out
-    for name in binds-user colors cursor input layout windowrules; do
+    for name in animations binds-user colors cursor input layout windowrules; do
       cp ${embedded}/hypr-$name.lua $out/$name.lua
     done
     substitute ${embedded}/hypr-binds.lua $out/binds.lua \
@@ -126,8 +126,9 @@ in {
       # instead of linked. DMS creates some missing ones empty, and Hyprland
       # stops at a require it cannot find, so empty files count as missing.
       # A changed monitors.nix therefore only reaches outputs.lua after the
-      # file is deleted.
-      home.activation.duxHyprlandFragments = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      # file is deleted. They go in before the new hyprland.lua is linked,
+      # because a running Hyprland reloads as soon as that changes.
+      home.activation.duxHyprlandFragments = lib.hm.dag.entryBetween ["linkGeneration"] ["writeBoundary"] ''
         dir=${lib.escapeShellArg "${config.xdg.configHome}/hypr/dms"}
         run mkdir -p "$dir"
         for file in ${fragments}/*; do

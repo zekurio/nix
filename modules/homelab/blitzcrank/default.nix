@@ -34,7 +34,8 @@ in {
       # Replies follow the reporter's language. This is only the fallback and
       # the language of the host's own notices.
       language = "German";
-      webProvider = "firecrawl";
+      # Searches through the run model's provider, on the same API key.
+      webSearch = true;
       mcpUrl = config.services.homelab.blitzcrank-mcp.url;
       # All four roles use OPENAI_API_KEY from blitzcrank_env.
       environmentFile = config.sops.templates."blitzcrank.env".path;
@@ -52,7 +53,6 @@ in {
       content = ''
         ${config.sops.placeholder.blitzcrank_env}
         BLITZCRANK_MCP_TOKEN=${config.sops.placeholder.blitzcrank_mcp_token}
-        FIRECRAWL_API_KEY=${config.sops.placeholder.firecrawl_api_key}
       '';
       mode = "0400";
       # Rendering a changed template does not touch the unit, so without this
@@ -64,7 +64,6 @@ in {
       blitzcrank_env = {};
       # Must match the token the MCP server checks on every request.
       blitzcrank_mcp_token = {};
-      firecrawl_api_key = {};
     };
   };
 }

@@ -45,7 +45,6 @@ in {
           username = config.services.homelab.adminUsername;
           password = "@admin_password@";
           api_key = "@sabnzbd_api_key@";
-          html_login = true;
           inet_exposure = "api+web (auth needed)";
           # Served under a path prefix on the shared admin domain; url_base
           # prefixes every route including the API.

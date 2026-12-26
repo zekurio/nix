@@ -14,7 +14,6 @@
 
     packages = with pkgs; [
       age
-      devenv
       duf
       dust
       envsubst

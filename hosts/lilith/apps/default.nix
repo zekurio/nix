@@ -8,6 +8,7 @@
 in {
   environment.systemPackages = [
     pkgs.ddcutil
+    pkgs.legcord
     pkgs.libnotify
     pkgs.mpv
     pkgs.wl-clipboard

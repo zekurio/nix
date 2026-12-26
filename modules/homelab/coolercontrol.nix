@@ -11,9 +11,9 @@ in {
   options.services.homelab.coolercontrol.enable = lib.mkEnableOption "CoolerControl daemon";
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [pkgs.coolercontrol.coolercontrold];
+    environment.systemPackages = [pkgs.coolercontrold];
 
-    systemd.packages = [pkgs.coolercontrol.coolercontrold];
+    systemd.packages = [pkgs.coolercontrold];
 
     systemd.services.coolercontrold = {
       wantedBy = ["multi-user.target"];
