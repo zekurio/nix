@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798484646,
-        "narHash": "sha256-Ep0sDW/xVXfJhAU9oZwLoJmEUdclk27kuluGaeNHnz0=",
+        "lastModified": 1798485788,
+        "narHash": "sha256-AZ4ivMvX1oQt7kYD92cc0RI5m0GEy0iPpNEp7iKx+Zw=",
         "owner": "zekurio",
         "repo": "agent-stuff",
-        "rev": "588c75337f3262a740f23ac9d905983442194898",
+        "rev": "6fbfca7782e90faadb4fb6c88817820ab90ed41d",
         "type": "github"
       },
       "original": {

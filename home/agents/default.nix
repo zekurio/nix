@@ -18,7 +18,11 @@ in {
   config = lib.mkIf config.agents.enable {
     # The flake pins Pi. Sign in with ChatGPT inside Pi on each machine.
     home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
-    agents.configFiles.".pi/agent/settings.json".settings.defaultProvider = "openai";
+    agents.configFiles.".pi/agent/settings.json".settings = {
+      defaultProvider = "openai";
+      defaultModel = "gpt-6.3-astra";
+      enabledModels = ["openai/gpt-6.3-astra"];
+    };
 
     programs.agent-stuff.pi.enable = true;
     # Only lilith runs Strata. Avoid probing port 8080 on the other hosts.
