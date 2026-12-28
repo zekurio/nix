@@ -9,23 +9,24 @@
 in {
   options.agents = {
     enable =
-      lib.mkEnableOption "coding agent CLIs, skills and tool defaults"
+      lib.mkEnableOption "Pi, skills and tool defaults"
       // {
         default = true;
       };
   };
 
   config = lib.mkIf config.agents.enable {
+    # The flake pins Pi. Sign in with ChatGPT inside Pi on each machine.
+    home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
+    agents.configFiles.".pi/agent/settings.json".settings.defaultProvider = "openai";
+
+    programs.agent-stuff.pi.enable = true;
+    # Only lilith runs Strata. Avoid probing port 8080 on the other hosts.
+    home.file.".pi/agent/extensions/strata".enable = lib.mkDefault false;
+
     home.packages =
       [
-        llmAgents.antigravity-cli
-        llmAgents.claude-code
-        llmAgents.codex
-        llmAgents.opencode2
-      ]
-      # Tools agents reach for first; without them they fail and retry via
-      # `nix run`.
-      ++ [
+        llmAgents.pi
         pkgs.fd
         pkgs.file
         pkgs.imagemagick

@@ -1,23 +1,40 @@
-# Coding agents
+# Pi and Android emulators
 
-## Sign in on each machine
+## Use a ChatGPT subscription
 
-Run each login as `zekurio`.
+After [rebuilding](rebuild.md), run `pi` as `zekurio` on each machine.
 
-| Agent | Sign in |
-| --- | --- |
-| Claude Code | Start `claude`, then enter `/login` |
-| Codex | Run `codex login` |
-| opencode | Run `opencode2 auth login` |
+1. Enter `/login openai`, choose **Sign in with ChatGPT** and complete the
+   browser sign-in.
+2. Enter `/model` and select an OpenAI model. Press Ctrl+S to save it for
+   new sessions.
+
+Home Manager sets `openai` as the default provider. Pi stores the login in
+`~/.pi/agent/auth.json`. On `lilith`, use `/model` to switch to a loaded
+Strata model for a local session.
+
+Use `/fast` and `/daybreak` to change the current model's request settings
+for this session. `/daybreak models` shows compatible models and the approvals
+they require. The footer shows what Pi requested and what OpenAI reported.
+
+## Search the web
+
+Put the Firecrawl API key alone on one line in `~/.pi/agent/firecrawl.key`
+on each machine that needs search. Set the file mode to `0600` and run
+`/reload` in Pi. If set, `FIRECRAWL_API_KEY` takes precedence.
+
+The [Firecrawl extension](https://github.com/zekurio/agent-stuff/tree/main/extensions/firecrawl)
+provides `web_search` for results and `web_extract` for reading pages.
+Keep the key out of the flake and the Nix store.
 
 ## Control desktop apps
 
 The [desktop control module](../home/agents/desktop-control.nix)
-registers Zavora over local stdio for Codex, Claude Code, OpenCode 2 and
-Antigravity on `lilith` and `sachiel`. The agent controls the desktop where
-it runs. Use `browse` for Helium tabs.
+registers Zavora, `browse` for Helium tabs and the 1Password MCP server
+in `~/.pi/agent/mcp.json` on `lilith` and `sachiel`. Pi controls the
+desktop where it runs.
 
-After [rebuilding](rebuild.md), start a new agent session on the desktop.
+Start Pi on the desktop and check the connections with `/mcp`.
 
 - On `lilith`, log out and back in first so the session picks up the
   `ydotool` group and `YDOTOOL_SOCKET`. Run `id -nG` and
@@ -32,7 +49,7 @@ After [rebuilding](rebuild.md), start a new agent session on the desktop.
 Ask the agent to list displays and windows before trying a click. Only let
 one agent drive the desktop at a time.
 
-## Update the agent CLIs
+## Update Pi
 
 The [daily workflow](../.github/workflows/update-flake-lock.yml) updates
 `llm-agents` in [flake.lock](../flake.lock). To pick up a newer build sooner,

@@ -92,23 +92,16 @@ in {
       # Editors, agents and paired clients
       (private ".agent-device")
       ".agents"
-      ".claude"
-      ".codex"
       (private ".computer-use-mcp")
-      ".gemini"
       ".pi"
-      (private ".config/antigravity")
       ".config/browse"
       (private ".config/github-copilot")
-      ".config/opencode"
       ".config/strata"
       ".config/zed"
       (private ".local/share/browse")
-      ".local/share/opencode"
       ".local/share/strata"
       ".local/share/zed"
       (private ".local/state/browse")
-      ".local/state/opencode"
       ".local/state/strata"
 
       # SDKs, build tools and expensive downloads
@@ -156,7 +149,6 @@ in {
         mode = "0600";
       }) [
         ".bash_history"
-        ".claude.json"
         ".emulator_console_auth_token"
         ".config/user-dirs.dirs"
         ".config/user-dirs.locale"

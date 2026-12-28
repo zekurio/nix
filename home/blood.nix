@@ -10,11 +10,5 @@ in {
 
   programs.blood.enable = true;
 
-  # blood-nix's skill.targets writes to .codex/skills and
-  # .gemini/antigravity/skills; link to the directories our agents read.
-  home.file = lib.mkIf config.agents.enable {
-    ".agents/skills/blood".source = skill;
-    ".claude/skills/blood".source = skill;
-    ".gemini/config/skills/blood".source = skill;
-  };
+  home.file.".agents/skills/blood".source = lib.mkIf config.agents.enable skill;
 }

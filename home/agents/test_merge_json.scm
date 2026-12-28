@@ -31,42 +31,34 @@
     (lambda (dir)
       (let ((target (string-append dir "/sub/settings.json")))
         (and (eq? #t (merge-file! #:file target
-                                  #:settings '(("update" . "disable"))
+                                  #:settings '(("defaultProvider" . "openai"))
                                   #:delete-paths '()))
-             (json-equal? '(("update" . "disable")) (read-json target))
+             (json-equal? '(("defaultProvider" . "openai")) (read-json target))
              (= #o600 (stat:perms (stat target))))))))
 
-(test-assert "deep merges, preserves user keys, and deletes nested paths"
+(test-assert "updates MCP commands, preserves user preferences, and deletes nested paths"
   (with-temp-dir
     (lambda (dir)
-      (let ((target (string-append dir "/settings.json")))
+      (let ((target (string-append dir "/mcp.json")))
         (call-with-output-file target
           (lambda (port)
             (display
              (scm->json-string
-              '(("theme" . "dark")
-                ("autoupdate" . #t)
-                ("providerInstances" .
-                 (("pi" . (("driver" . "pi")))
-                  ("opencode" . (("driver" . "opencode") ("custom" . 42)))))))
+              '(("obsolete" . #t)
+                ("mcpServers" .
+                 (("old" . (("command" . "old")))
+                  ("browse" . (("command" . "/old/browse") ("enabled" . #f)))
+                  ("custom" . (("command" . "custom")))))))
              port)))
         (merge-file!
          #:file target
-         #:settings '(("enableProviderUpdateChecks" . #f)
-                      ("providerInstances" .
-                       (("opencode" .
-                         (("enabled" . #t)
-                          ("config" . (("binaryPath" . "opencode2"))))))))
-         #:delete-paths '(("autoupdate") ("providerInstances" "pi")))
+         #:settings '(("mcpServers" .
+                       (("browse" . (("command" . "/new/browse") ("args" . #("mcp")))))))
+         #:delete-paths '(("obsolete") ("mcpServers" "old")))
         (json-equal?
-         '(("theme" . "dark")
-           ("enableProviderUpdateChecks" . #f)
-           ("providerInstances" .
-            (("opencode" .
-              (("driver" . "opencode")
-               ("custom" . 42)
-               ("enabled" . #t)
-               ("config" . (("binaryPath" . "opencode2"))))))))
+         '(("mcpServers" .
+            (("browse" . (("command" . "/new/browse") ("args" . #("mcp")) ("enabled" . #f)))
+             ("custom" . (("command" . "custom"))))))
          (read-json target))))))
 
 (test-assert "skips write when unchanged"
@@ -79,7 +71,7 @@
 (test-assert "handles JSONC comments"
   (with-temp-dir
     (lambda (dir)
-      (let ((target (string-append dir "/opencode.json")))
+      (let ((target (string-append dir "/settings.json")))
         (call-with-output-file target
           (lambda (port)
             (display "// leading comment\n{\n  /* block */ \"url\": \"https://example.com//keep\",\n  \"autoupdate\": false\n}\n"

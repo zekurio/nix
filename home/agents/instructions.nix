@@ -4,12 +4,8 @@
   lib,
   ...
 }: let
-  inherit (config.agents) instructions;
-
-  # Codex and opencode read skills from ~/.agents/skills, and Antigravity
-  # reads ~/.gemini/config/skills; agent-stuff links both. Claude Code only
-  # reads ~/.claude/skills. opencode reads both ~/.agents and ~/.claude and
-  # logs each skill as a duplicate; the copies are identical, so either wins.
+  # The upstream skills switch also links skills for other clients.
+  # Pi discovers the shared skills directory directly.
   skills =
     lib.attrNames (lib.filterAttrs (_: type: type == "directory")
       (builtins.readDir "${inputs.agent-stuff}/skills"));
@@ -18,7 +14,7 @@ in {
 
   options.agents.instructions = lib.mkOption {
     type = lib.types.lines;
-    description = "Global instructions given to every agent.";
+    description = "Global instructions for Pi.";
   };
 
   config = lib.mkIf config.agents.enable {
@@ -36,32 +32,18 @@ in {
       directly when possible. For scripts, explicitly invoke the interpreter
       that matches the script's syntax.
 
-      A Nix switch can restart the Codex daemon and interrupt the session.
-      If the user authorized a commit and push, finish both before switching.
-      Run the switch independently of Codex and save its output and exit
-      status. After reconnecting, check the log, exit status, and active
-      system generation before retrying.
-
       `gh` supports `--attach <file>` on `issue` and `pr` `create`, `edit`,
       and `comment` to upload images and videos. Pass `<file>#<alt text>`
       for image alt text; `gh` rewrites matching local paths in the body to
       the uploaded asset and appends unreferenced files.
     '';
 
-    programs.agent-stuff.enable = true;
-
     home.file =
-      lib.listToAttrs (map (name:
-          lib.nameValuePair ".claude/skills/${name}" {
+      {".pi/agent/AGENTS.md".text = config.agents.instructions;}
+      // lib.listToAttrs (map (name:
+          lib.nameValuePair ".agents/skills/${name}" {
             source = "${config.programs.agent-stuff.package}/skills/${name}";
           })
-        skills)
-      // {
-        ".claude/CLAUDE.md".text = instructions;
-        ".codex/AGENTS.md".text = instructions;
-        ".gemini/AGENTS.md".text = instructions;
-      };
-
-    xdg.configFile."opencode/AGENTS.md".text = instructions;
+        skills);
   };
 }

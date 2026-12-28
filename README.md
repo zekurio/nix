@@ -4,7 +4,7 @@ I borrowed the hostnames from Evangelion. The [flake](flake.nix) keeps my
 [Home Manager setup](home/) in sync across three NixOS hosts
 and a MacBook Air.
 
-[Rebuild a machine](docs/rebuild.md) · [Set up coding agents and Android emulators](docs/coding-tools.md) · [CI](https://github.com/zekurio/nix/actions/workflows/check.yml)
+[Rebuild a machine](docs/rebuild.md) · [Set up Pi and Android emulators](docs/coding-tools.md) · [CI](https://github.com/zekurio/nix/actions/workflows/check.yml)
 
 ## The machines
 
@@ -21,7 +21,7 @@ and a MacBook Air.
 | --- | --- |
 | [hosts/](hosts/) | One directory per machine. Its `default.nix` says what the machine is and runs |
 | [modules/](modules/) | What machines share: `common`, `nixos`, `darwin`, `server` and `homelab` |
-| [home/](home/) | The Home Manager profile: shell, Git, SSH, terminals and coding agents |
+| [home/](home/) | Home Manager settings for the shell, Git, SSH, terminals and Pi |
 | [packages/](packages/) | Packages that nixpkgs lacks |
 | [secrets/](secrets/) | Encrypted with SOPS |
 

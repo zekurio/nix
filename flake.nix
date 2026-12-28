@@ -38,8 +38,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Antigravity, Claude Code, Codex and OpenCode. Keep its own
-    # nixpkgs pin: cache.numtide.com only serves builds made against that pin.
+    # Keep the upstream nixpkgs pin for Pi and the browse MCP server so
+    # their builds match cache.numtide.com.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Shared agent skills.
     agent-stuff = {

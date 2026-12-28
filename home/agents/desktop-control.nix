@@ -7,7 +7,7 @@
   pkgs,
   ...
 }: let
-  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux system;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin system;
   inherit (inputs.llm-agents.packages.${system}) opencode-browse;
 in {
   options.agents.desktopControl.enable =
@@ -16,29 +16,11 @@ in {
       default = isDarwin;
     };
 
-  config = lib.mkIf config.agents.desktopControl.enable {
+  config = lib.mkIf (config.agents.enable && config.agents.desktopControl.enable) {
     # Each command is an absolute path, so GUI launches that do not inherit an
     # interactive shell PATH still find it.
-    agents.mcpServers = {
-      # Desktop control. Claude Code reserves the name `computer-use` and skips
-      # a server under it.
-      zavora = {
-        command = lib.getExe (pkgs.callPackage ../../packages/computer-use {});
-        # Without the session the server assumes X11 and cannot reach Hyprland,
-        # grim or ydotoold.
-        envVars = lib.optionals isLinux [
-          "DBUS_SESSION_BUS_ADDRESS"
-          "DESKTOP_SESSION"
-          "DISPLAY"
-          "HYPRLAND_INSTANCE_SIGNATURE"
-          "WAYLAND_DISPLAY"
-          "XDG_CURRENT_DESKTOP"
-          "XDG_DATA_DIRS"
-          "XDG_RUNTIME_DIR"
-          "XDG_SESSION_TYPE"
-          "YDOTOOL_SOCKET"
-        ];
-      };
+    agents.configFiles.".pi/agent/mcp.json".settings.mcpServers = {
+      zavora.command = lib.getExe (pkgs.callPackage ../../packages/computer-use {});
 
       # The wrapper sets OPENCODE_BROWSER_AUTO_UPDATE=off.
       browse = {

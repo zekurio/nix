@@ -1,27 +1,9 @@
-{
-  inputs,
-  pkgs,
-  ...
-}: let
-  system = pkgs.stdenv.hostPlatform.system;
-
+{pkgs, ...}: let
   strataCtl = pkgs.writers.writePython3Bin "strata-ctl" {
     flakeIgnore = ["E501"];
   } (builtins.readFile ./strata_ctl.py);
 in {
-  # Keep pi scoped to Lilith for local Strata inference.
-  home-manager.users.zekurio = {
-    programs.agent-stuff.pi.enable = true;
-
-    home = {
-      packages = [
-        inputs.llm-agents.packages.${system}.pi
-      ];
-      sessionVariables = {
-        PI_SKIP_VERSION_CHECK = "1";
-      };
-    };
-  };
+  home-manager.users.zekurio.home.file.".pi/agent/extensions/strata".enable = true;
 
   environment.systemPackages = [strataCtl];
 

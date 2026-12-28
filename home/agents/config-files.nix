@@ -1,5 +1,5 @@
-# JSON files the agents and their UIs also write themselves. Merge our keys in
-# on activation instead of owning the files as read-only symlinks.
+# Pi writes model choices and MCP preferences back to these files.
+# Merge the managed keys on activation so the files stay writable.
 {
   config,
   lib,
@@ -14,8 +14,7 @@
       (main (command-line))
     '';
 
-  # merge-json replaces the file by atomic rename. Resolve the path first to
-  # keep a persistence symlink, such as lilith's ~/.claude.json, in place.
+  # Resolve symlinks before merge-json replaces the file by atomic rename.
   merge = path: file: ''
     run ${lib.getExe mergeJson} \
       --file "$(${pkgs.coreutils}/bin/realpath -m "$HOME"/${lib.escapeShellArg path})" \
