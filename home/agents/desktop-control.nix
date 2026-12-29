@@ -9,6 +9,25 @@
 }: let
   inherit (pkgs.stdenv.hostPlatform) isDarwin system;
   inherit (inputs.llm-agents.packages.${system}) opencode-browse;
+
+  # Each command is an absolute path, so GUI launches that do not inherit an
+  # interactive shell PATH still find it.
+  servers = {
+    zavora.command = lib.getExe (pkgs.callPackage ../../packages/computer-use {});
+
+    # The wrapper sets OPENCODE_BROWSER_AUTO_UPDATE=off.
+    browse = {
+      command = lib.getExe opencode-browse;
+      args = ["mcp"];
+    };
+
+    # On Linux the setgid wrapper that satisfies 1Password's SO_PEERCRED
+    # check, on macOS the binary inside the Homebrew cask.
+    "1password".command =
+      if isDarwin
+      then "/Applications/1Password.app/Contents/MacOS/1password-mcp"
+      else "/run/wrappers/bin/1password-mcp";
+  };
 in {
   options.agents.desktopControl.enable =
     lib.mkEnableOption "MCP servers for the desktop, the logged-in browser and 1Password"
@@ -17,24 +36,8 @@ in {
     };
 
   config = lib.mkIf (config.agents.enable && config.agents.desktopControl.enable) {
-    # Each command is an absolute path, so GUI launches that do not inherit an
-    # interactive shell PATH still find it.
-    agents.configFiles.".pi/agent/mcp.json".settings.mcpServers = {
-      zavora.command = lib.getExe (pkgs.callPackage ../../packages/computer-use {});
-
-      # The wrapper sets OPENCODE_BROWSER_AUTO_UPDATE=off.
-      browse = {
-        command = lib.getExe opencode-browse;
-        args = ["mcp"];
-      };
-
-      # On Linux the setgid wrapper that satisfies 1Password's SO_PEERCRED
-      # check, on macOS the binary inside the Homebrew cask.
-      "1password".command =
-        if isDarwin
-        then "/Applications/1Password.app/Contents/MacOS/1password-mcp"
-        else "/run/wrappers/bin/1password-mcp";
-    };
+    agents.configFiles.".pi/agent/mcp.json".settings.mcpServers = servers;
+    programs.zed-editor.userSettings.context_servers = servers;
 
     home.packages = [opencode-browse];
 

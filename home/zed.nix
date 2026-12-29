@@ -1,4 +1,8 @@
-let
+{
+  config,
+  lib,
+  ...
+}: let
   sidebarWidth = 320;
 in {
   # Config only; the binary comes from the host.
@@ -6,6 +10,9 @@ in {
     enable = true;
     package = null;
     userSettings = {
+      # Zed can inherit IN_NIX_SHELL from direnv, bypassing Bash's switch to Nu.
+      terminal.shell.program = lib.getExe config.programs.nushell.package;
+
       git_panel.default_width = sidebarWidth;
       project_panel.default_width = sidebarWidth;
       outline_panel.default_width = sidebarWidth;
