@@ -18,7 +18,7 @@
         AllowedIPs = ["10.1.0.2/32"];
       };
       sachiel = {
-        PublicKey = "a9gKU9BHiltUACWwbmUTompR+uD8JvYoLmvlK/CzxEE=";
+        PublicKey = "s+Wf6cx4NXRJxDDuNkyg7Dy9ch6mkOL4wZPeJfJr7Ew=";
         AllowedIPs = ["10.1.0.3/32"];
       };
     };

@@ -21,9 +21,9 @@ upgrade.
 `shamshel` with `PersistentKeepalive = 25`, so home WAN IP changes never break
 connectivity and no inbound ports need to stay open on Flint.
 
-Import the generated `pixel.conf` (via QR code in the WireGuard app) and
-`sachiel.conf` profiles (backed up in 1Password). Keep the profiles and keys
-private.
+On Pixel, import `pixel.conf` via QR code in the WireGuard app. On Sachiel,
+import `shamshel.conf` from `WireGuard - Shamshel (Sachiel)` in 1Password.
+The Mac tunnel is named after its destination. Keep the profiles and keys private.
 
 The profiles route Flint DNS (`10.0.30.1`), Adam (`10.0.30.2`) and Lilith
 (`10.0.0.3`) through `shamshel` → `adam` without masquerading, so Adam sees the
