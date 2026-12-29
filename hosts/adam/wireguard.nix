@@ -21,7 +21,7 @@
   networking.firewall = {
     # Isolate the public VPS (10.1.0.1) to Caddy HTTPS on adam only, while
     # letting pixel (10.1.0.2) and sachiel (10.1.0.3) reach adam normally plus
-    # forward narrowly to Flint DNS (10.0.30.1:53) and lilith SSH (10.0.0.3:22).
+    # forward to Flint DNS and Lilith SSH. Only Sachiel needs Mosh to Lilith.
     extraCommands = ''
       iptables -N wg-input 2>/dev/null || iptables -F wg-input
       iptables -D nixos-fw -i wg0 -j wg-input 2>/dev/null || true
@@ -45,6 +45,7 @@
         iptables -A wg-forward -o enp42s0 -s "$client/32" -d 10.0.30.1/32 -p tcp --dport 53 -j ACCEPT
         iptables -A wg-forward -o enp42s0 -s "$client/32" -d 10.0.0.3/32 -p tcp --dport 22 -j ACCEPT
       done
+      iptables -A wg-forward -o enp42s0 -s 10.1.0.3/32 -d 10.0.0.3/32 -p udp --dport 60000:61000 -j ACCEPT
       iptables -A wg-forward -j DROP
     '';
 

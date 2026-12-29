@@ -31,6 +31,7 @@
 
   environment.systemPackages = with pkgs; [
     macmon
+    mosh
     openssh
     python3
     rustup

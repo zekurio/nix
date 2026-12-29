@@ -3,6 +3,8 @@
   # host.
   users.users.zekurio.openssh.authorizedKeys.keys = import ../common/_ssh-keys.nix;
 
+  programs.mosh.enable = true;
+
   services.openssh = {
     enable = true;
     # Drop the default 4096-bit RSA host key; keep the PQ-hybrid host key

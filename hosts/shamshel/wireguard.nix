@@ -33,8 +33,16 @@
     ];
   };
 
+  # Keep Mosh off the public interface. SSH remains available without the tunnel.
+  programs.mosh.openFirewall = false;
   networking.firewall = {
     allowedUDPPorts = [51820];
+    interfaces.wg0.allowedUDPPortRanges = [
+      {
+        from = 60000;
+        to = 61000;
+      }
+    ];
 
     # Only allow wg0 forwarding between pixel/sachiel (10.1.0.2-3) and the home
     # targets routed through adam; block exit-node abuse out the WAN interface.

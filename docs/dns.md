@@ -52,6 +52,17 @@ ssh adam
 Expect `10.0.30.2` from DNS. At home, use `10.0.0.1` as the resolver.
 SSH to Adam uses its address directly so it also works during a DNS outage.
 
+## Roaming shells
+
+Use `mosh adam` or `mosh lilith` on the LAN or through WireGuard. For Shamshel,
+connect WireGuard and run `mosh shamshel-wg`. The alias uses Shamshel's tunnel
+address and the same SSH host key as `ssh shamshel`. Only SSH is available
+for shell access on its public address.
+
+Mosh uses SSH to start a session, then UDP ports 60000–61000 for the terminal.
+Leave the terminal open when switching networks or sleeping the Mac. Use
+ordinary SSH for port forwarding, agent forwarding and non-interactive commands.
+
 ## Wake Lilith from home
 
 Open [LuCI Wake on LAN](https://10.0.0.1:8443/cgi-bin/luci/admin/services/wol)
