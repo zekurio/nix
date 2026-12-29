@@ -69,7 +69,6 @@
       hl.window_rule({ match = { class = [[(?i)^(org\.coolercontrol\.)?coolercontrol$]] }, float = true, center = true })
       hl.window_rule({ match = { class = [[(?i)^(org\.openrgb\.)?openrgb$]] }, float = true, center = true })
       hl.window_rule({ match = { class = [[(?i)^(io\.github\.ilya_zlobintsev\.)?lact$]] }, float = true, center = true })
-      hl.window_rule({ match = { class = [[(?i)^mullvad[- ]vpn$]] }, float = true, center = true })
       hl.window_rule({ match = { class = [[(?i)^(protontricks|yad|zenity)$]] }, float = true, center = true })
       hl.window_rule({ match = { title = [[(?i)^(Picture[- ]in[- ]Picture|Bild[- ]im[- ]Bild)$]] }, float = true, pin = true })
     ''

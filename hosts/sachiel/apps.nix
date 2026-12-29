@@ -23,9 +23,6 @@
     # Media
     "iina"
     "sonora"
-
-    # Networking
-    "mullvad-vpn"
   ];
   homebrew.masApps.WireGuard = 1451685025;
 

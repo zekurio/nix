@@ -122,7 +122,6 @@ in {
           directory = "/etc/NetworkManager/system-connections";
           mode = "0700";
         }
-        "/etc/mullvad-vpn"
         "/etc/coolercontrol"
         {
           directory = "/var/lib/coolercontrol";

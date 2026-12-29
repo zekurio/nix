@@ -50,7 +50,6 @@ in {
       ".config/kitty"
       ".config/OpenRGB"
       (private ".config/gpu-screen-recorder")
-      (private ".config/Mullvad VPN")
       ".config/qtengine"
       ".local/share/applications"
       ".local/share/color-schemes"
