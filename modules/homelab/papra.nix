@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: let
   cfg = config.services.homelab.papra;
@@ -11,19 +10,6 @@
   # Pocket ID's client for Papra needs
   # https://<domain>/api/auth/oauth2/callback/<providerId> as its callback URL.
   providerId = "pocket-id";
-
-  # Papra runs its migrations through tsx, which resolves #cjs-loader from its
-  # own package.json. nixpkgs does not install that file.
-  # https://github.com/NixOS/nixpkgs/pull/604914
-  tsxFixed = pkgs.tsx.version != "4.23.16" || lib.hasInfix "package.json" pkgs.tsx.installPhase;
-  package =
-    lib.warnIf tsxFixed
-    "modules/homelab/papra.nix: nixpkgs' tsx is now ${pkgs.tsx.version} (override written for 4.23.16) or installs its package.json; drop the tsx override."
-    (pkgs.papra.override {
-      tsx = pkgs.tsx.overrideAttrs {
-        postInstall = "cp package.json $out/lib/tsx/";
-      };
-    });
 in {
   options.services.homelab.papra.enable =
     lib.mkEnableOption "Papra document archive with Caddy integration";
@@ -31,7 +17,6 @@ in {
   config = lib.mkIf cfg.enable {
     services.papra = {
       enable = true;
-      inherit package;
       environment = {
         PORT = port;
         # Papra binds 0.0.0.0 by default; Caddy is the only way in.
