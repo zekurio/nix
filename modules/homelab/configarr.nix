@@ -152,10 +152,31 @@
     ];
   };
 
+  # The built-in metadata refresh runs on a rolling interval, including at
+  # night. Queue the disk scan separately. Omitting the ID scans every title.
+  rescan = app: command: startAt: {
+    description = "Rescan the ${app} media library";
+    inherit startAt;
+    after = ["${app}.service"];
+    requires = ["${app}.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      DynamicUser = true;
+      LoadCredential = "api-key:${config.sops.secrets."${app}_api_key".path}";
+    };
+    script = ''
+      printf 'X-Api-Key: %s\n' "$(<"$CREDENTIALS_DIRECTORY/api-key")" |
+        ${lib.getExe pkgs.curl} --fail --silent --show-error --max-time 30 --output /dev/null \
+          --header @- --json '{"name":"${command}"}' \
+          ${lib.escapeShellArg "${config.services.homelab.${app}.baseUrl}/api/v3/command"}
+    '';
+  };
+
   mkInstance = app: settings:
     {
       base_url = config.services.homelab.${app}.baseUrl;
       api_key = "!env ${lib.toUpper app}_API_KEY";
+      media_management.rescanAfterRefresh = "afterManual";
       include = map (template: {
         inherit template;
         source = "TRASH";
@@ -297,7 +318,7 @@ in {
     services.configarr = {
       enable = true;
       inherit package;
-      schedule = "*-*-* 05:00:00";
+      schedule = "*-*-* 08:45:00";
       environmentFile = config.sops.templates."configarr.env".path;
       # JSON is valid YAML apart from Configarr's !env tags, which must not be
       # quoted.
@@ -324,6 +345,9 @@ in {
       radarr_api_key = {};
       sonarr_api_key = {};
     };
+
+    systemd.services.sonarr-rescan = rescan "sonarr" "RescanSeries" "09:15";
+    systemd.services.radarr-rescan = rescan "radarr" "RescanMovie" "09:45";
 
     systemd.services.configarr = {
       after = ["radarr.service" "sonarr.service"];

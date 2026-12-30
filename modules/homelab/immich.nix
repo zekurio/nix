@@ -18,6 +18,18 @@ in {
       inherit port;
       openFirewall = false;
       mediaLocation = "/tank/immich";
+      settings = {
+        backup.database.cronExpression = "5 8 * * *";
+        library.scan.cronExpression = "0 9 * * *";
+        nightlyTasks.startTime = "09:30";
+        # Preserve the twice-monthly and monthly checks set in the UI.
+        # Checksum verification stays off unless enabled there.
+        integrityChecks = {
+          missingFiles.cronExpression = "0 13 1,15 * *";
+          untrackedFiles.cronExpression = "0 14 1 * *";
+          checksumFiles.cronExpression = "0 15 * * *";
+        };
+      };
       accelerationDevices = ["/dev/dri/renderD128"];
       machine-learning = {
         enable = true;

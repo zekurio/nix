@@ -29,6 +29,11 @@ in {
         # The first account becomes Papra's admin.
         AUTH_PROVIDERS_EMAIL_IS_ENABLED = false;
         DOCUMENTS_OCR_LANGUAGES = "deu,eng";
+        DOCUMENTS_HARD_DELETE_EXPIRED_DOCUMENTS_CRON = "10 10 * * *";
+        ORGANIZATIONS_EXPIRE_INVITATIONS_CRON = "15 10 * * *";
+        ORGANIZATIONS_PURGE_EXPIRED_ORGANIZATIONS_CRON = "20 10 * * *";
+        KV_STORE_PURGE_EXPIRED_ENTRIES_CRON = "25 10 * * *";
+        PLAN_ENTITLEMENTS_REVERIFY_CRON = "30 10 * * *";
       };
       environmentFiles = [config.sops.templates."papra.env".path];
     };

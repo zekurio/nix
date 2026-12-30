@@ -43,6 +43,7 @@ in {
         SILO_HW_ACCEL = "auto";
         SILO_HW_DEVICE = "/dev/dri/renderD128";
         SILO_DB_MAX_CONNECTIONS = "20";
+        SILO_BACKUP_TIME = "08:10";
         # Behind local Caddy, socket send-buffer tuning is unnecessary and
         # only logs a warning without CAP_NET_ADMIN.
         SILO_NET_TCP_SEND_BUFFER = "off";

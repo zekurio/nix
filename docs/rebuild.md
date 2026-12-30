@@ -7,7 +7,7 @@ activation. Stage new files first so the Git flake includes them.
 
 ## adam
 
-The server switches to `main` on Sundays at 03:00. To deploy sooner, push
+The server switches to `main` on Sundays at 11:00. To deploy sooner, push
 the changes to `main` and start the same service over SSH.
 
 ```bash
@@ -27,7 +27,7 @@ ssh adam 'nixos-rebuild switch --flake github:zekurio/nix/main#adam --sudo'
 
 ## shamshel
 
-Like `adam`, `shamshel` switches to `main` on Sundays at 03:00. Push changes
+`shamshel` switches to `main` on Sundays at 03:00. Push changes
 to `main` and trigger the upgrade unit to deploy sooner.
 
 ```bash

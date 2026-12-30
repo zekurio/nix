@@ -19,10 +19,18 @@
 
   environment.systemPackages = [pkgs.zfs];
 
-  # Clear of both disks' monthly extended tests in disks.nix.
+  # Sanoid grants and revokes ZFS permissions on every run, even if it
+  # skips the snapshot. Take the last one at bedtime and resume at 08:00.
+  services.sanoid.interval = "*-*-* 08..22:00:00";
+
+  # tank has no SSDs. The system NVMe uses fstrim instead.
+  services.zfs.trim.enable = false;
+
+  # Leave the seven-hour scrub room to finish before quiet hours.
   services.zfs.autoScrub = {
     enable = true;
     pools = ["tank"];
-    interval = "*-*-24 01:00:00";
+    interval = "*-*-24 08:30:00";
+    randomizedDelaySec = "30min";
   };
 }
