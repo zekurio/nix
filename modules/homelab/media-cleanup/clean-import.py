@@ -1,4 +1,4 @@
-"""Keep original-language, German, English and untagged tracks, then clean metadata."""
+"""Keep original-language, German and untagged tracks, then clean metadata."""
 
 import argparse
 import fcntl
@@ -20,7 +20,6 @@ FONT_MIMES = {
     "application/x-font-opentype", "application/font-woff",
 }
 EXTENSIONS = {".mkv", ".mp4", ".m4v", ".mov", ".avi", ".webm", ".ts", ".m2ts"}
-KEEP_LANGUAGES = {"deu", "eng"}
 UNKNOWN_LANGUAGES = {"", "und", "unk", "unknown", "mis"}
 
 
@@ -30,7 +29,7 @@ def log(message):
 
 def probe(path):
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-show_chapters",
+        ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-show_chapters", "-show_data_hash", "sha256",
          "-of", "json", str(path)],
         check=True, capture_output=True, text=True,
     )
@@ -73,7 +72,7 @@ def keep_stream(stream, original):
         language = language_code(stream.get("mkv_language", tags(stream).get("language", "")))
         # Keep untagged tracks so missing language metadata cannot discard
         # the original audio or useful subtitles.
-        return language in KEEP_LANGUAGES | {original, "und"}
+        return language in {original, "deu", "und"}
     if kind == "attachment":
         mime = tags(stream).get("mimetype", "").lower()
         # ASS subtitles need their embedded fonts. Covers and other attachments
@@ -198,7 +197,7 @@ def packet_signatures(path, streams):
 
 def validate(info, output_info, streams, verify_duration=True):
     output_streams = output_info["streams"]
-    for key in ("codec_type", "codec_name", "width", "height", "channels", "sample_rate"):
+    for key in ("codec_type", "width", "height", "channels", "sample_rate"):
         if [stream.get(key) for stream in streams] != [stream.get(key) for stream in output_streams]:
             raise ValueError(f"remux changed stream {key}")
     before = float(info.get("format", {}).get("duration", 0))
@@ -216,8 +215,15 @@ def validate(info, output_info, streams, verify_duration=True):
     if metadata_dirty(output_info):
         raise ValueError("output still contains unwanted metadata or track titles")
     for before_stream, after_stream in zip(streams, output_streams):
-        if before_stream["codec_type"] not in {"video", "audio", "subtitle"}:
+        if before_stream["codec_type"] == "attachment":
+            # Legacy font MIME types can change FFprobe's codec name from
+            # unknown to ttf or otf. Compare the embedded bytes instead.
+            digest = before_stream.get("extradata_hash")
+            if not digest or digest != after_stream.get("extradata_hash"):
+                raise ValueError("remux changed an attachment")
             continue
+        if before_stream.get("codec_name") != after_stream.get("codec_name"):
+            raise ValueError("remux changed stream codec_name")
         before_language = before_stream.get("mkv_language", tags(before_stream).get("language", ""))
         after_language = after_stream.get("mkv_language", tags(after_stream).get("language", ""))
         if language_code(before_language) != language_code(after_language):

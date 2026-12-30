@@ -42,7 +42,7 @@ in {
       type = lib.types.package;
       readOnly = true;
       default = importHook;
-      description = "Import hook and library audit/repair command that keeps original-language, German, English and untagged tracks, skips hardlinked torrent files, and cleans metadata without encoding.";
+      description = "Import hook and library audit/repair command that keeps original-language, German and untagged tracks, skips hardlinked torrent files, and cleans metadata without encoding.";
     };
   };
   config = lib.mkIf cfg.enable (lib.mkMerge (

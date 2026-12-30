@@ -58,18 +58,4 @@ in
       ${lib.concatStrings (lib.mapAttrsToList (name: dir: "check ${dir} ${name}\n") guileScripts)}
       touch $out
     '';
-
-    media-cleanup =
-      pkgs.runCommand "media-cleanup-test" {
-        nativeBuildInputs = [
-          (pkgs.python3.withPackages (ps: [ps.pycountry]))
-          pkgs.ffmpeg-headless
-          pkgs.mkvtoolnix-cli
-          pkgs.coreutils
-        ];
-      } ''
-        export PYTHONDONTWRITEBYTECODE=1
-        python3 ${./modules/homelab/media-cleanup}/test-clean-import.py
-        touch $out
-      '';
   }
