@@ -1,5 +1,6 @@
 {config, ...}: {
   networking.hostName = "lilith";
+  modules.paseo.enable = true;
   nixpkgs.hostPlatform = "x86_64-linux";
   # DO NOT TOUCH THIS
   system.stateVersion = "26.05";

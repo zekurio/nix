@@ -93,6 +93,7 @@ in {
       ".agents"
       (private ".codex")
       (private ".computer-use-mcp")
+      (private ".paseo")
       ".pi"
       ".config/browse"
       (private ".config/github-copilot")
