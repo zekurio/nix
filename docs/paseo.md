@@ -70,6 +70,24 @@ paseo host ls
 Look for `lilith` to come online alongside `adam`. If Lilith sleeps, the
 connection retries when it wakes.
 
+## Connect Lilith to Sachiel and Adam
+
+On Lilith Desktop, use **Settings → Add host → Paste invite link** once
+for each destination. Create a separate device invite on each host. An
+invite for Lilith's Desktop cannot also sign in its daemon.
+
+For agents, check `paseo host ls` on Lilith. Both `sachiel` and `adam`
+should be online. These are direct connections. A connection to Sachiel
+does not give Lilith access to Adam through Sachiel.
+
+Sachiel requires a saved sign-in over the relay. The
+[Lilith override](../hosts/lilith/apps/paseo.nix) gives host connections
+Paseo's per-host device store under `~/.paseo/hosts-devices`. To renew
+a sign-in, use a fresh device invite with the Paseo CLI on Lilith with
+`PASEO_HOME` set to that directory for the sign-in command alone.
+Register the ordinary relay URI with the default daemon, without the
+invite token. Keep the device keys and relay URIs out of Git.
+
 ## Match the Dux wallpaper
 
 Log into Hyprland on Lilith. Change the wallpaper or toggle light and dark
@@ -84,7 +102,8 @@ paseo plugin ls dux-theme
 ```
 
 Once it shows `running`, choose **Dux** in **Settings → Appearance** on
-each client that should follow Lilith. Toggle the Dux mode again to verify
+Lilith Desktop only. Leave Sachiel and the Pixel on their own themes.
+Toggle the Dux mode again to verify
 the palette changes. Matugen reloads just the theme plugin. Before the
 first graphical login there is no wallpaper palette, but remote access
 already works.
