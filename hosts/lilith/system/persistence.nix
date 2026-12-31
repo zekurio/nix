@@ -91,6 +91,7 @@ in {
       # Editors, agents and paired clients
       (private ".agent-device")
       ".agents"
+      (private ".codex")
       (private ".computer-use-mcp")
       ".pi"
       ".config/browse"
