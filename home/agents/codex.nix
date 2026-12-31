@@ -22,6 +22,8 @@ in {
         update=(${cli} app-server daemon update --from-cli --yes)
         # Keep a restarted daemon out of the Home Manager service's cgroup.
         ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+        # Codex requires an explicit CODEX_HOME to exist on first activation.
+        run mkdir -p -m 700 "$codexHome"
         export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
         update=(${pkgs.systemd}/bin/systemd-run --user --collect --property=ExitType=cgroup
           --setenv=CODEX_HOME="$codexHome" "''${update[@]}")
