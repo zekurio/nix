@@ -14,10 +14,9 @@ in {
       Unit.Description = "Paseo daemon";
       Service = {
         ExecStart = "${lib.getExe paseo} daemon run";
-        # Sachiel connects through ssh://adam using the existing SSH alias.
         Environment = [
           "PASEO_LISTEN=127.0.0.1:6767"
-          "PASEO_RELAY_ENABLED=false"
+          "PASEO_RELAY_ENABLED=true"
         ];
         Restart = "on-failure";
         RestartSec = 5;
