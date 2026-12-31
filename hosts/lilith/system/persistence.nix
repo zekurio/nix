@@ -97,6 +97,7 @@ in {
       ".pi"
       ".config/browse"
       (private ".config/github-copilot")
+      (private ".config/Paseo")
       ".config/strata"
       ".config/zed"
       (private ".local/share/browse")

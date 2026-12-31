@@ -9,7 +9,8 @@ If needed, [wake Lilith](dns.md#wake-lilith-from-home).
 On Lilith as `zekurio`, put the updated flake in `~/Git/nix`. If you already
 use Paseo there, [preserve the existing directory](nixos.md#root-impermanence-on-lilith)
 before rebooting. The new mount for `~/.paseo` keeps the host identity,
-pairings, sessions and managed worktrees across boots.
+pairings, sessions and managed worktrees across boots. Desktop keeps its
+client settings and theme selection in `~/.config/Paseo`, which also persists.
 
 ```bash
 cd ~/Git/nix
@@ -29,10 +30,14 @@ Expect `active`, a listener on `127.0.0.1:6767` and a connected relay.
 If needed, run `codex login` on Lilith or `codex login --device-auth` over SSH.
 For Git after a cold boot, [unlock Lilith's key](ssh.md#unlock-lilith-after-a-cold-boot).
 
-The [user service](../modules/nixos/paseo.nix) starts before desktop login.
-Use the Paseo launcher in Dux or open <http://127.0.0.1:6767/> on Lilith.
-Both use the same daemon. For startup failures, check
-`journalctl --user -u paseo.service -b -n 50`.
+Launch [Paseo Desktop](../hosts/lilith/apps/paseo.nix) from Dux or run
+`paseo-desktop`. The [user service](../modules/nixos/paseo.nix) starts
+before graphical login. Desktop connects to that daemon automatically.
+Quitting the app leaves remote sessions running while Lilith is awake.
+
+If the local host is missing, check `journalctl --user -u paseo.service -b -n 50`
+and start the service with `systemctl --user start paseo.service` before
+reopening Desktop.
 
 ## Connect the apps
 
