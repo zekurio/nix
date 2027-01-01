@@ -6,18 +6,7 @@
   system.stateVersion = "25.05";
 
   services.homelab = {
-    blitzcrank = {
-      enable = true;
-      fluxer = {
-        enable = true;
-        # #support in the single community.
-        channels = ["1564016936159805440"];
-        botRoleId = "1564022672495476737";
-        adminUsers = ["1563624022032252928"];
-        triageModel = "openai/gpt-6-luna";
-      };
-    };
-    blitzcrank-mcp.enable = true;
+    blitzcrank.enable = true;
     configarr.enable = true;
     coolercontrol.enable = true;
     funkbild.enable = true;

@@ -6,26 +6,20 @@
   ...
 }: let
   cfg = config.services.homelab.blitzcrank;
-  port = 8484;
+  mcp = config.services.blitzcrank-mcp;
   package = inputs.blitzcrank.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in {
   imports = [
     inputs.blitzcrank.nixosModules.blitzcrank
   ];
 
-  options.services.homelab.blitzcrank.enable = lib.mkEnableOption "Blitzcrank homelab agent";
+  options.services.homelab.blitzcrank.enable = lib.mkEnableOption "Blitzcrank with Fluxer and its local MCP server";
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = config.services.homelab.blitzcrank-mcp.enable;
-        message = "services.homelab.blitzcrank requires services.homelab.blitzcrank-mcp; the agent reaches every service through it.";
-      }
-    ];
-
     services.blitzcrank = {
       enable = true;
-      inherit package port;
+      inherit package;
+      port = 8484;
       model = "openai/gpt-6.2-sol:medium";
       # Required by every gateway; it names Fluxer threads.
       helperModel = "openai/gpt-6-luna:low";
@@ -36,7 +30,7 @@ in {
       language = "German";
       # Searches through the run model's provider, on the same API key.
       webSearch = true;
-      mcpUrl = config.services.homelab.blitzcrank-mcp.url;
+      mcpUrl = "http://${mcp.host}:${toString mcp.port}/mcp";
       # All four roles use OPENAI_API_KEY from blitzcrank_env.
       environmentFile = config.sops.templates."blitzcrank.env".path;
     };
@@ -60,10 +54,6 @@ in {
       restartUnits = ["blitzcrank.service"];
     };
 
-    sops.secrets = {
-      blitzcrank_env = {};
-      # Must match the token the MCP server checks on every request.
-      blitzcrank_mcp_token = {};
-    };
+    sops.secrets.blitzcrank_env = {};
   };
 }

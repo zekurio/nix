@@ -4,34 +4,23 @@
   lib,
   ...
 }: let
-  cfg = config.services.homelab.blitzcrank-mcp;
-  port = 8485;
-  inherit (config.services.homelab) mediaShare;
+  inherit (config.services.homelab) blitzcrank mediaShare;
 in {
   imports = [
     inputs.blitzcrank.nixosModules.blitzcrank-mcp
   ];
 
-  options.services.homelab.blitzcrank-mcp = {
-    enable = lib.mkEnableOption "Blitzcrank MCP server for the media stack";
-    url = lib.mkOption {
-      type = lib.types.str;
-      default = "http://127.0.0.1:${toString port}/mcp";
-      description = "MCP endpoint the Blitzcrank host connects to.";
-    };
-  };
-
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf blitzcrank.enable {
     assertions = [
       {
         assertion = config.services.homelab.silo.enable;
-        message = "services.homelab.blitzcrank-mcp requires services.homelab.silo.";
+        message = "services.homelab.blitzcrank requires services.homelab.silo.";
       }
     ];
 
     services.blitzcrank-mcp = {
       enable = true;
-      inherit port;
+      port = 8485;
 
       # Directories the media tools may inspect with ffprobe and ffmpeg, and
       # nothing else. Include SABnzbd's completed tree and the imported
