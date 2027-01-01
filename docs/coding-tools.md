@@ -17,6 +17,26 @@ Use `/fast` and `/daybreak` to change the current model's request settings
 for this session. `/daybreak models` shows compatible models and the approvals
 they require. The footer shows what Pi requested and what OpenAI reported.
 
+## Run Pi on Adam or Lilith
+
+After signing in on the remote host, use [`pi-ssh`](../home/agents/pi-ssh.nu)
+in Nushell on a workstation or the [Pixel](termux.md#pi-over-ssh).
+Connect [WireGuard](dns.md#connect-a-device) when away from home.
+
+```nu
+pi-ssh adam nix
+pi-ssh -c adam nix
+pi-ssh lilith nix
+```
+
+The first command starts Pi in Adam's `~/Git/nix`. The second continues
+the latest session in that directory, even from another device. The third
+uses Lilith's checkout and session history instead. After a cold boot,
+[unlock Lilith](ssh.md#unlock-lilith-after-a-cold-boot) for Git access.
+
+Closing SSH can interrupt a running task. For browser access or work that
+needs to keep running after you disconnect, use [T3 Code](t3code.md).
+
 ## Search the web
 
 Put the Firecrawl API key alone on one line in `~/.pi/agent/firecrawl.key`

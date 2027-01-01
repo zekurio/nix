@@ -63,6 +63,25 @@ tar -xzf ~/pixel-profile.tgz -C ~/.config/pixel-profile
 bash ~/.config/pixel-profile/profile.sh
 ```
 
+## Pi over SSH
+
+The profile installs [`pi-ssh`](coding-tools.md#run-pi-on-adam-or-lilith).
+The Pixel needs its own SSH key. Pi and its login stay on the remote host.
+Connect [WireGuard](dns.md#connect-a-device) away from home.
+
+The installer leaves an existing `~/.ssh/config` alone. Check `ssh adam hostname`
+and `ssh lilith hostname`. If the names don't resolve, add these entries before
+any wildcard defaults:
+
+```sshconfig
+Host adam
+    HostName 10.0.30.2
+    User zekurio
+Host lilith
+    HostName 10.0.0.3
+    User zekurio
+```
+
 ## Colors
 
 On Android 12 and later, the terminal and extra keys read Android's dark

@@ -32,6 +32,8 @@ in {
         ];
     };
 
+    programs.nushell.extraConfig = builtins.readFile ./pi-ssh.nu;
+
     programs.agent-stuff.pi.enable = true;
     # Only lilith runs Strata. Avoid probing port 8080 on the other hosts.
     home.file.".pi/agent/extensions/strata".enable = lib.mkDefault false;

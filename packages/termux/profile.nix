@@ -10,5 +10,6 @@ in
     mkdir -p "$out"
     cp ${toml "starship.toml" prompt} "$out/starship.toml"
     cp ${toml "nu-history.toml" history} "$out/nu-history.toml"
+    cp ${../../home/agents/pi-ssh.nu} "$out/pi-ssh.nu"
     cp ${./profile.sh} "$out/profile.sh"
   ''

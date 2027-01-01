@@ -5,7 +5,6 @@
   ...
 }: let
   inherit (pkgs.stdenv.hostPlatform) system;
-  inherit (inputs.llm-agents.packages.${system}) pi t3code;
 in {
   environment.systemPackages = [
     pkgs.ddcutil
@@ -14,10 +13,6 @@ in {
     pkgs.mpv
     pkgs.wl-clipboard
     pkgs.zed-editor
-    # The stock desktop wrapper adds every bundled agent to PATH.
-    (t3code.override {
-      providerPackages = [pi pkgs.git pkgs.gh pkgs.openssh];
-    }).desktop
     inputs.lumen.packages.${system}.default
     inputs.sonora.packages.${system}.default
     # With module updates off, the client cannot download spellcheck

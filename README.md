@@ -32,6 +32,7 @@ import. [AGENTS.md](AGENTS.md) has the conventions.
 ## Notes for future me
 
 - [Unlock SSH and sign commits on Lilith and Sachiel](docs/ssh.md)
+- [Connect T3 Code to Adam, Lilith and Sachiel](docs/t3code.md)
 - [Give a private service the same hostname at home and on WireGuard](docs/dns.md)
 - [Edit secrets or rotate adam's age key](docs/secrets.md)
 - [Restore adam's quiet hours in Silo and CoolerControl](docs/quiet-hours.md)

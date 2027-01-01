@@ -13,6 +13,7 @@ for path in nushell/config.nu nushell/pixel starship.toml television/cable/nu-hi
   fi
 done
 mkdir -p "$nu/pixel" "$base/television/cable"
+install -m 600 pi-ssh.nu "$nu/pixel/pi-ssh.nu"
 install -m 600 starship.toml "$base/starship.toml"
 install -m 600 nu-history.toml "$base/television/cable/nu-history.toml"
 zoxide init nushell --cmd cd > "$nu/pixel/zoxide.nu"
@@ -25,6 +26,7 @@ source zoxide.nu
 source television.nu
 source carapace.nu
 source starship.nu
+source pi-ssh.nu
 alias cat = bat
 alias la = eza -la --icons=never
 alias ll = eza -lah --icons=never
@@ -34,13 +36,17 @@ touch "$nu/config.nu"
 if ! grep -Fxq 'source pixel/init.nu' "$nu/config.nu"; then
   printf '\nsource pixel/init.nu\n' >> "$nu/config.nu"
 fi
-nu --config "$nu/config.nu" -c 'which ll la lt cd ls cat'
+nu --config "$nu/config.nu" -c 'which ll la lt cd ls cat pi-ssh'
 chsh -s nu
 
 # Android's app username isn't a login on the NixOS hosts.
 if [[ ! -e "$HOME/.ssh/config" && ! -L "$HOME/.ssh/config" ]]; then
   mkdir -p -m 700 "$HOME/.ssh"
   (umask 077; cat > "$HOME/.ssh/config") <<'SSH'
+Host adam adam.zekurio.me
+    HostName 10.0.30.2
+Host lilith
+    HostName 10.0.0.3
 Host adam adam.zekurio.me 10.0.30.2 lilith 10.0.0.3
     User zekurio
 SSH

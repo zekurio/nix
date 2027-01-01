@@ -35,6 +35,7 @@
     silo.enable = true;
     sonarr.enable = true;
     syncthing.enable = true;
+    t3code.enable = true;
     # Paused by the group; the world stays in /var/lib/valheim for when it
     # resumes. Its settings are in valheim.nix.
     valheim.enable = false;
