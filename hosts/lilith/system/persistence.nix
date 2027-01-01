@@ -91,14 +91,13 @@ in {
       # Editors, agents and paired clients
       (private ".agent-device")
       ".agents"
-      (private ".codex")
       (private ".computer-use-mcp")
-      (private ".paseo")
       ".pi"
+      (private ".t3")
       ".config/browse"
       (private ".config/github-copilot")
-      (private ".config/Paseo")
       ".config/strata"
+      (private ".config/t3code-v2")
       ".config/zed"
       (private ".local/share/browse")
       ".local/share/strata"

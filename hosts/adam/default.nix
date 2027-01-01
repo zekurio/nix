@@ -2,7 +2,6 @@
 {pkgs, ...}: {
   nixpkgs.hostPlatform = "x86_64-linux";
   networking.hostName = "adam";
-  modules.paseo.enable = true;
   # DO NOT TOUCH THIS
   system.stateVersion = "25.05";
 

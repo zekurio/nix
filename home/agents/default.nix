@@ -21,7 +21,15 @@ in {
     agents.configFiles.".pi/agent/settings.json".settings = {
       defaultProvider = "openai";
       defaultModel = "gpt-6.3-astra";
-      enabledModels = ["openai/gpt-6.3-astra"];
+      enabledModels =
+        lib.concatMap (model: [
+          "openai/${model}-fast"
+          "openai/${model}"
+        ]) [
+          "gpt-6.3-astra"
+          "gpt-6.2-sol"
+          "gpt-6-luna"
+        ];
     };
 
     programs.agent-stuff.pi.enable = true;
