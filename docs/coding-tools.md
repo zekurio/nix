@@ -1,8 +1,11 @@
-# Pi and Android emulators
+# Pi, T3 Code and Android emulators
 
-## Use a ChatGPT subscription
+[Home Manager](../home/agents/default.nix) installs Pi on adam, lilith and
+sachiel. Use [T3 Code](t3code.md) to work from a desktop or browser.
 
-After [rebuilding](rebuild.md), run `pi` as `zekurio` on each machine.
+## Sign in to Pi with ChatGPT
+
+After [rebuilding](rebuild.md), run `pi` as `zekurio` on each machine you use.
 
 1. Enter `/login openai`, choose **Sign in with ChatGPT** and complete the
    browser sign-in.
@@ -13,11 +16,11 @@ Home Manager sets `openai` as the default provider. Pi stores the login in
 `~/.pi/agent/auth.json`. On `lilith`, use `/model` to switch to a loaded
 Strata model for a local session.
 
-Use `/fast` and `/daybreak` to change the current model's request settings
-for this session. `/daybreak models` shows compatible models and the approvals
-they require. The footer shows what Pi requested and what OpenAI reported.
+Use `/fast` or `/daybreak` for the current session. Run `/daybreak models`
+to see which models need approval. Compare the request and OpenAI's response
+in the footer.
 
-## Run Pi on Adam or Lilith
+## Run Pi on adam or lilith
 
 After signing in on the remote host, use [`pi-ssh`](../home/agents/pi-ssh.nu)
 in Nushell on a workstation or the [Pixel](termux.md#pi-over-ssh).
@@ -29,10 +32,10 @@ pi-ssh -c adam nix
 pi-ssh lilith nix
 ```
 
-The first command starts Pi in Adam's `~/Git/nix`. The second continues
+The first command starts Pi in adam's `~/Git/nix`. The second continues
 the latest session in that directory, even from another device. The third
-uses Lilith's checkout and session history instead. After a cold boot,
-[unlock Lilith](ssh.md#unlock-lilith-after-a-cold-boot) for Git access.
+uses lilith's checkout and session history instead. After a cold boot,
+[unlock lilith](ssh.md#unlock-lilith-after-a-cold-boot) for Git access.
 
 Closing SSH can interrupt a running task. For browser access or work that
 needs to keep running after you disconnect, use [T3 Code](t3code.md).
@@ -49,12 +52,10 @@ Keep the key out of the flake and the Nix store.
 
 ## Control desktop apps
 
-The [desktop control module](../home/agents/desktop-control.nix)
-registers Zavora, `browse` for Helium tabs and the 1Password MCP server
-in `~/.pi/agent/mcp.json` on `lilith` and `sachiel`. Pi controls the
-desktop where it runs.
-
-Start Pi on the desktop and check the connections with `/mcp`.
+On lilith and sachiel, [Home Manager](../home/agents/desktop-control.nix)
+registers three MCP servers in Pi and Zed. Zavora controls the local desktop,
+`browse` uses open Helium tabs and `1password` manages developer environments.
+Run `/mcp` in Pi to check the connections.
 
 - On `lilith`, log out and back in first so the session picks up the
   `ydotool` group and `YDOTOOL_SOCKET`. Run `id -nG` and
@@ -69,7 +70,7 @@ Start Pi on the desktop and check the connections with `/mcp`.
 Ask the agent to list displays and windows before trying a click. Only let
 one agent drive the desktop at a time.
 
-## Update Pi
+## Update Pi and the Linux builds of T3 Code
 
 The [daily workflow](../.github/workflows/update-flake-lock.yml) updates
 `llm-agents` in [flake.lock](../flake.lock). To pick up a newer build sooner,
@@ -84,6 +85,13 @@ nix flake update llm-agents
 Home Manager links the [read-only SDK](../home/agents/android.nix)
 at `~/Android/Sdk` on Linux and `~/Library/Android/sdk` on macOS.
 Change SDK packages in Nix. Gradle cannot install them into that directory.
+
+List the devices and start the Pixel emulator:
+
+```bash
+"$ANDROID_HOME/emulator/emulator" -list-avds
+"$ANDROID_HOME/emulator/emulator" -avd Pixel_9
+```
 
 ### Check virtualization on Linux
 

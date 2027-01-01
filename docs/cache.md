@@ -1,32 +1,31 @@
 # Manage the Cloudflare R2 binary cache
 
-The shared Nix binary cache at `https://cache.zekurio.me/zekurio` is stored in
-the Cloudflare R2 bucket `nix-cache` under the `zekurio/` prefix.
+Nix reads `https://cache.zekurio.me/zekurio` from the `zekurio/` prefix
+in the Cloudflare R2 bucket `nix-cache`. CI in the three repositories below
+publishes builds with `nix copy` over S3. Keep write credentials out of
+pull requests.
 
-- **Public reads**: `cache.zekurio.me` is attached as an R2 Custom Domain with
-  a Flint [AdGuard exception](http://10.0.0.1:3000/#custom_rules)
-  (`@@||cache.zekurio.me^$dnsrewrite`) so LAN and WireGuard hosts resolve it
-  through Cloudflare instead of `adam`. Keep **Bot fight mode** disabled on
-  `zekurio.me` (Cloudflare's Free plan cannot bypass it per hostname, and it
-  challenges GitHub Actions runners with HTTP 403).
-- **Retention**: Bucket lifecycle rules delete objects after 30 days
-  (`expire-30d`) and abort incomplete multipart uploads after 7 days. Each CI
-  publish refreshes `zekurio/nix-cache-info` (`WantMassQuery: 1`,
-  `Priority: 41`) so it stays valid while builds are publishing.
-- **Credentials**: The Ed25519 signing key (`zekurio:...`) and the
-  bucket-scoped R2 Account API token (`nix-cache-ci`, Object Read & Write on
-  `nix-cache` only) are backed up in 1Password under
-  `Nix Binary Cache R2`.
+## If reads fail
 
-## Rotate GitHub Actions cache credentials
+- If the hostname resolves to adam, check the [AdGuard exception](http://10.0.0.1:3000/#custom_rules)
+  on Flint. `@@||cache.zekurio.me^$dnsrewrite` lets LAN and WireGuard clients
+  reach the R2 custom domain.
+- If GitHub Actions gets HTTP 403, check that Bot Fight Mode is off for
+  `zekurio.me`. Cloudflare's Free plan has no per-hostname bypass.
 
-CI workflows in `silo-nix`, `fluxer-nix` and `elster-works/funkbild` push directly to R2 with
-`nix copy` over S3 multipart upload. Keep write credentials out of pull
-requests.
+The `expire-30d` rule deletes objects after 30 days. R2 also aborts incomplete
+multipart uploads after seven days. Each publish refreshes
+`zekurio/nix-cache-info` with `WantMassQuery: 1` and `Priority: 41`.
 
-To rotate the R2 API token, create a replacement Account API token scoped to
-**Object Read & Write** on `nix-cache` in Cloudflare R2, update the 1Password
-item, push the new values to all three repositories and revoke the old token:
+## Rotate the R2 token
+
+Create a replacement for the `nix-cache-ci` account API token. Grant
+**Object Read & Write** on `nix-cache` only. Update the access key ID and
+secret in the 1Password item `Nix Binary Cache R2`. The same item holds the
+Ed25519 signing key. Leave that key unchanged.
+
+Run this in Bash to copy the credentials to GitHub Actions. Verify a publish
+in each repository before revoking the old token.
 
 ```bash
 set -euo pipefail

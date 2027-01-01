@@ -1,27 +1,26 @@
-# Manage secrets on adam
+# Manage server secrets
 
-From the repository root, open the encrypted file with SOPS.
+From the repository root, open the file for the target host with SOPS.
+For example, to edit adam's secrets:
 
 ```bash
 sops secrets/adam.yaml
 ```
 
-Keep plaintext out of `secrets/`. Check the recipients in
-[.sops.yaml](../.sops.yaml). Save the encrypted changes and
-[deploy to adam](rebuild.md#adam).
+For shamshel, use `sops secrets/shamshel.yaml`. Check the recipients in
+[.sops.yaml](../.sops.yaml) before saving. Keep plaintext out of `secrets/`.
+[Deploy](rebuild.md) the encrypted changes to the host you edited.
 
-## Connect Purelymail to a Dot
+## Connect Purelymail to a Dot on adam
 
-Keep the [OpenAI tunnel](https://platform.openai.com/settings/organization/tunnels)
-private. Anyone who can use it can read and send mail from the same
-mailbox. The [mail server](../modules/homelab/mail-mcp.nix)
-disables message and folder deletion. Sending has no separate approval
-step on adam.
+Anyone with access to the [OpenAI tunnel](https://platform.openai.com/settings/organization/tunnels)
+can read and send mail as the same account. Keep the tunnel private.
+The [mail server](../modules/homelab/mail-mcp.nix) blocks message and folder
+deletion, but adam doesn't ask for approval before sending.
 
-Set `mail_mcp_env` in the SOPS editor. Use a runtime API key with tunnel
-read and use permissions and [Purelymail app passwords](https://support.purelymail.com/support/solutions/articles/159000412945-how-to-create-and-scope-app-passwords-imap-smtp-only-dav-)
-without grouping spaces. If one app password covers IMAP and SMTP, omit
-`SMTP_PASSWORD` to reuse `IMAP_PASSWORD`.
+Set `mail_mcp_env` in SOPS. Give the runtime API key permission to read and
+use the tunnel. Remove grouping spaces from [Purelymail app passwords](https://support.purelymail.com/support/solutions/articles/159000412945-how-to-create-and-scope-app-passwords-imap-smtp-only-dav-).
+If one password covers IMAP and SMTP, omit `SMTP_PASSWORD`.
 
 ```yaml
 mail_mcp_env: |
@@ -37,7 +36,7 @@ Stop any trial client using this tunnel before switching adam. Check
 Test with a draft and verify it appears in Drafts. The server records
 mailbox changes in the IMAP folder `MCP Log`.
 
-## Rotate the age key
+## Rotate adam's age key
 
 Back up the old key in 1Password. Keep both recipients until the server
 has decrypted the secrets with the new key. Use one Bash session on your
@@ -45,7 +44,8 @@ workstation for the following steps.
 
 ### Generate a hybrid key
 
-This creates an `age1pq1...` recipient using ML-KEM-768 and X25519.
+`age-keygen -pq` combines ML-KEM-768 and X25519. The recipient starts with
+`age1pq1`.
 
 ```bash
 umask 077

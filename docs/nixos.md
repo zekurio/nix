@@ -2,14 +2,14 @@
 
 ## Choose the system disk
 
-For `adam`, have the saved age key ready. For `lilith`, disable Secure Boot
-before starting. Boot the NixOS installer in UEFI mode and open a root shell.
+Get adam's saved age key before installing the server. On lilith, disable
+Secure Boot first. Boot the NixOS installer in UEFI mode and open a root shell.
 
 ```bash
 sudo -i
 ```
 
-In the root shell, set `INSTALL_HOST` to the machine you are installing.
+Set `INSTALL_HOST` to `adam` or `lilith`.
 
 ```bash
 export NIX_CONFIG='experimental-features = nix-command flakes'
@@ -55,7 +55,7 @@ Use the same checkout so the installer sees any disk path changes.
 nixos-install --root /mnt --no-root-passwd --flake ".#${INSTALL_HOST}"
 ```
 
-Once the install succeeds, unmount the filesystems and reboot.
+Unmount the filesystems and reboot only if the install succeeds.
 
 ```bash
 umount -Rl /mnt
@@ -89,37 +89,39 @@ Enable Secure Boot and reboot. `sudo sbctl status` should report Secure Boot
 enabled and Setup Mode disabled. Test both systems again. Back up `/var/lib/sbctl`
 securely. It contains private signing keys. Never commit it.
 
-## Root impermanence on lilith
+## What survives a reboot on lilith
 
-`lilith` rotates its root Btrfs subvolume (`@`) into `old_roots/<mtime>` on
-every boot and keeps the last three roots as a rollback safety net (see
-[impermanence.nix](../hosts/lilith/system/impermanence.nix)). Declared system
-state lives on `@persist` (`/persist`). Each boot recreates `/tmp` on its own
-`@tmp` subvolume, so files written there are excluded from retained roots.
+[Each boot](../hosts/lilith/system/impermanence.nix) starts with a fresh
+Btrfs root and home directory. System state lives on `@persist` at
+`/persist`. The original `@home` mounts at `/persist/home`. Only paths on
+the [user allowlist](../hosts/lilith/system/persistence.nix) reappear in
+your home directory. Home Manager recreates the files it manages.
 
-`/home` starts fresh with the root. The original `@home` is mounted at
-`/persist/home`. Only paths in the [user allowlist](../hosts/lilith/system/persistence.nix)
-are restored from there. Home Manager recreates its managed files. Use
-`nixos-rebuild boot` and reboot for the initial migration. Switching live
-would change mounts under running applications.
+For the initial migration, run `nixos-rebuild boot` and reboot. A live switch
+would change mounts under running applications. Older generations mount
+`@home` directly, so they see changes to the same files.
 
-Before rebooting after setting up a new app, close it, copy any new state
-you want to keep into the matching path under `/persist/home/zekurio`,
-and add the path relative to home to the allowlist. Check for older data
-at the destination before copying. Use a directory for apps that replace
-their files by renaming them. Preserve private permissions.
+### Keep a new app's data
 
-Unlisted pre-migration files remain in `/persist/home/zekurio`. This is
-live storage, so changes to listed paths also affect older generations
-that mount `@home` directly. Recover newer unlisted files from
-`old_roots/<mtime>/home/zekurio` within three boots.
+Before rebooting:
 
-To inspect or recover a file from a previous boot, mount the top-level Btrfs
-tree (`subvolid=5`):
+1. Close the app. Check for older data at the matching path under
+   `/persist/home/zekurio`.
+2. Copy the files you want to keep there. Preserve their permissions.
+3. Add the path relative to your home directory to the allowlist. List the
+   directory if the app replaces files by renaming them.
+4. [Build the next boot generation](rebuild.md#lilith).
+
+### Recover a missing file
+
+For files that predate the migration, check `/persist/home/zekurio` first.
+For newer files, check `old_roots/<mtime>/home/zekurio` on the top-level
+Btrfs volume. Only the last three roots survive. They never include `/tmp`,
+which has its own `@tmp` subvolume that resets at boot.
 
 ```bash
 sudo mount -o subvolid=5 /dev/disk/by-partlabel/disk-system-root /mnt
 ls -la /mnt/old_roots
-# ... copy what you need ...
+# Copy the missing files before unmounting.
 sudo umount /mnt
 ```

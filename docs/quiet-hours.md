@@ -4,14 +4,14 @@ From 22:00 to 08:00 local time, [tank-quiet](../hosts/adam/disks.nix) puts
 each disk into standby after 20 minutes without I/O. Playback, imports and
 syncs can still wake the disks. Check `journalctl -u tank-quiet` for spinups.
 
-Silo and CoolerControl keep the settings below in their own state. Configure
-them after a fresh install, not on every rebuild.
+Set these schedules and the fan curve after a fresh install. Silo and
+CoolerControl save them across rebuilds.
 
 ## Silo
 
-In the admin task scheduler, edit the daily triggers below. Leave startup
-and interval triggers alone. [Nix sets the backup time](../modules/homelab/silo.nix)
-to 08:10 separately.
+In the admin task scheduler, change only the daily triggers. Leave startup
+and interval triggers alone. [Nix schedules backups](../modules/homelab/silo.nix)
+at 08:10.
 
 | Task | Local time |
 | --- | --- |
@@ -23,8 +23,7 @@ to 08:10 separately.
 | `database_maintenance` | 15:00 |
 | `setting_mutations_retention` | 15:10 |
 
-Set the recommendation schedules in the admin settings. These are cron
-expressions, not task triggers.
+Enter these cron expressions in the admin settings for recommendations.
 
 | Setting | Cron |
 | --- | --- |
@@ -35,7 +34,7 @@ expressions, not task triggers.
 
 ## CoolerControl
 
-1. Add a temperature file sensor named `tank-floor` reading `/run/tank-intake`.
+1. Point a temperature file sensor named `tank-floor` at `/run/tank-intake`.
    The file contains `60000` by default and `0` only when both disks report
    standby during quiet hours.
 2. Add a mix sensor named `tank-intake` using the maximum of `tank-floor`

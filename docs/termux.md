@@ -1,20 +1,24 @@
 # Termux on the Pixel
 
-On x86_64 Linux run `nix run .#termux --accept-flake-config`. Nix pins the
-[upstream source, ARM64 bootstrap and Android toolchain](../packages/termux/default.nix).
-The [builder](../packages/termux/build.sh) runs Gradle outside the Nix sandbox
-with network access and signs the release locally. This is not an offline
-or bit-for-bit reproducible APK build.
+Build the APK on x86_64 Linux:
 
-The output directory is `$XDG_DATA_HOME/pixel-termux`, defaulting to
-`~/.local/share/pixel-termux`. Back up `release.p12` and `password` securely
-together. Anyone with both can sign updates. Losing them requires a fresh
-installation. Keep them out of Git and the Nix store.
+```bash
+nix run .#termux --accept-flake-config
+```
+
+Nix pins the [source, ARM64 bootstrap and Android toolchain](../packages/termux/default.nix).
+The [builder](../packages/termux/build.sh) runs Gradle outside the sandbox
+with network access and signs the APK locally. Builds can differ.
+
+Look for `termux.apk` in `$XDG_DATA_HOME/pixel-termux`, normally
+`~/.local/share/pixel-termux`. Back up `release.p12` and `password` together
+in secure storage. Anyone with both can sign updates. Lose either and you'll
+need to reinstall. Keep both out of Git and the Nix store.
 
 ## Updates
 
-With only the intended phone connected, update an existing **custom** install
-using the same signing key.
+Use `adb install -r` only for an existing install signed with the same key.
+Check that `adb devices` lists just the intended phone.
 
 ```bash
 adb devices -l
@@ -26,15 +30,15 @@ For a source bump, update the revision and hash, compare upstream's
 and check that the [theme patch](../packages/termux/material-you.patch)
 still applies. Rebuild and verify the terminal, extra keys and keyboard.
 
-## Migrating from another distribution
+## Switch from another distribution
 
 Play Store, F-Droid and this build use different signing keys for the same
-package. Uninstallation deletes private data. Back up the entire Termux
+package. **Uninstalling deletes private data.** Back up the entire Termux
 home, any custom files in the package prefix and a package list before
 switching. Verify the encrypted backup and SSH fingerprints first. Keep
 the decryption key separately backed up. Never put private keys in shared
-Android storage. Plugins that require matching signatures also need to be
-built with the same signing identity.
+Android storage. If a plugin requires a matching signature, sign it with
+the same key.
 
 Restore the home directory inside a fresh Termux installation. Reinstall
 packages from its own repository instead of copying the previous prefix.
@@ -50,10 +54,10 @@ profile=$(nix build .#termux-profile --no-link --print-out-paths)
 tar -czf pixel-profile.tgz -C "$profile" .
 ```
 
-Transfer the archive to the Termux home directory. In Termux, run the
-following in Bash. The installer backs up the affected configuration,
-regenerates integrations with the installed tools and selects Nushell for
-new sessions. Run it again after updating the shell tools or desktop dots.
+Copy the archive to the Termux home directory. Run these commands in Bash
+inside Termux. The installer backs up the files it changes, regenerates shell
+integrations and sets Nushell as the default. Rerun it after updating the
+tools. If the desktop settings change, rebuild and copy the archive first.
 
 ```bash
 pkg upgrade

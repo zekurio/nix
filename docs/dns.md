@@ -1,47 +1,28 @@
-# Private access through Flint
+# Reach home services over WireGuard
 
-Flint's AdGuard Home wildcard (`||*.zekurio.me^$dnstype=A|AAAA|HTTPS,dnsrewrite=NOERROR;A;10.0.30.2`)
-sends private `zekurio.me` hostnames to Adam at `10.0.30.2` while keeping
-`AAAA`/`HTTPS` suppressed locally and letting `TXT`, `SOA` and other records
-resolve upstream. Keep new Caddy virtual hosts private. Only add an
-[AdGuard exception](http://10.0.0.1:3000/#custom_rules) for a name
-that should resolve elsewhere.
-
-Flint's `/etc/firewall.dns_order` exempts `10.0.30.2` from forced port-53
-redirection so Caddy's `tls_resolvers` and authoritative DNS-01 checks reach
-Cloudflare directly without hitting AdGuard's cache, while Adam's OS resolver
-still points at `10.0.30.1`. Re-check that exemption after a Flint firmware
-upgrade.
+[shamshel](../hosts/shamshel/wireguard.nix) listens on UDP 51820.
+[adam](../hosts/adam/wireguard.nix) connects to it from home and sends a
+keepalive every 25 seconds. Flint needs no inbound port forward.
 
 ## Connect a device
 
-`shamshel` acts as the WireGuard hub (`10.1.0.1/24`, UDP `51820`) configured in
-[shamshel/wireguard.nix](../hosts/shamshel/wireguard.nix) and
-[adam/wireguard.nix](../hosts/adam/wireguard.nix). `adam` dials out to
-`shamshel` with `PersistentKeepalive = 25`, so home WAN IP changes never break
-connectivity and no inbound ports need to stay open on Flint.
-
-On Pixel, import `pixel.conf` via QR code in the WireGuard app. On Sachiel,
-import `shamshel.conf` from `WireGuard - Shamshel (Sachiel)` in 1Password.
-The Mac tunnel is named after its destination. Keep the profiles and keys private.
-
-The profiles route Flint DNS (`10.0.30.1`), Adam (`10.0.30.2`) and Lilith
-(`10.0.0.3`) through `shamshel` → `adam` without masquerading, so Adam sees the
-individual peers. Keep [Caddy's allowlist](../modules/homelab/caddy.nix)
-and Flint's static route (`10.1.0.0/24 → 10.0.30.2`) in sync with these
-assignments. Never add `shamshel` (`10.1.0.1`) to `privateRanges`: it only
-proxies public sites (`auth`, `photos`, `media`, `clips`, `ori`) to Adam.
+On the Pixel, scan the QR code for `pixel.conf` in the WireGuard app.
+On sachiel, import `shamshel.conf` from the 1Password item
+`WireGuard - Shamshel (Sachiel)`. Keep both profiles private.
 
 | Device | Tunnel address |
 | --- | --- |
-| Shamshel (hub) | `10.1.0.1` |
+| shamshel, hub | `10.1.0.1` |
 | Pixel | `10.1.0.2` |
-| Sachiel | `10.1.0.3` |
-| Adam (home peer) | `10.1.0.4` |
+| sachiel | `10.1.0.3` |
+| adam, home peer | `10.1.0.4` |
 
-With Wi-Fi off on the phone, activate WireGuard and check for a recent
-handshake. Open `https://docs.zekurio.me`. From Sachiel on an external network
-with WireGuard enabled, check DNS, HTTPS and SSH separately.
+Both clients can reach adam, Flint DNS at `10.0.30.1` and SSH on lilith at
+`10.0.0.3`. Only sachiel can also use Mosh on lilith through the tunnel.
+
+Turn off Wi-Fi on the Pixel, enable WireGuard and check for a recent
+handshake. Open `https://docs.zekurio.me`. On sachiel, connect from outside
+the LAN and test each service separately.
 
 ```bash
 dig +short @10.0.30.1 docs.zekurio.me
@@ -50,22 +31,49 @@ ssh adam
 ```
 
 Expect `10.0.30.2` from DNS. At home, use `10.0.0.1` as the resolver.
-SSH to Adam uses its address directly so it also works during a DNS outage.
+`ssh adam` uses the IP address directly, so it works even if DNS is down.
+
+## Check DNS on Flint
+
+Flint's [AdGuard Home rules](http://10.0.0.1:3000/#custom_rules) point
+`*.zekurio.me` at adam on the LAN and over WireGuard:
+
+```text
+||*.zekurio.me^$dnstype=A|AAAA|HTTPS,dnsrewrite=NOERROR;A;10.0.30.2
+```
+
+This suppresses local `AAAA` and `HTTPS` answers. Other queries, including
+`TXT` and `SOA`, go upstream. Add an exception only for names that should
+resolve elsewhere, such as [the binary cache](cache.md).
+
+After a Flint firmware upgrade, check that `/etc/firewall.dns_order` still
+exempts `10.0.30.2` from port 53 redirection. Caddy needs to bypass AdGuard's
+cache for DNS-01 checks. The system resolver on adam still uses `10.0.30.1`.
+
+## Keep private sites private
+
+The tunnel preserves client addresses. Flint needs a return route for
+`10.1.0.0/24` via `10.0.30.2`. If peer addresses change, update the routes,
+firewall rules and [Caddy allowlist](../modules/homelab/caddy.nix) together.
+
+Leave new Caddy sites private. Never add shamshel's address, `10.1.0.1`, to
+`privateRanges`. Its [public proxy](../hosts/shamshel/proxy.nix) forwards
+only `auth`, `photos`, `media`, `clips` and `ori` to adam.
 
 ## Roaming shells
 
-Use `mosh adam` or `mosh lilith` on the LAN or through WireGuard. For Shamshel,
-connect WireGuard and run `mosh shamshel-wg`. The alias uses Shamshel's tunnel
-address and the same SSH host key as `ssh shamshel`. Only SSH is available
-for shell access on its public address.
+From sachiel, use `mosh adam` or `mosh lilith` on the LAN or over WireGuard.
+For shamshel, connect WireGuard and run `mosh shamshel-wg`. The alias uses
+the tunnel address and the same host key as `ssh shamshel`. The public
+address accepts SSH but not Mosh.
 
-Mosh uses SSH to start a session, then UDP ports 60000–61000 for the terminal.
+Mosh uses SSH to start a session, then UDP ports 60000 through 61000 for the terminal.
 Leave the terminal open when switching networks or sleeping the Mac. Use
 ordinary SSH for port forwarding, agent forwarding and non-interactive commands.
 
-## Wake Lilith from home
+## Wake lilith from home
 
 Open [LuCI Wake on LAN](https://10.0.0.1:8443/cgi-bin/luci/admin/services/wol)
-on the LAN. Select `br-lan` and Lilith (`18:C0:4D:0C:2B:25`), enable
+on the LAN. Select `br-lan` and lilith at `18:C0:4D:0C:2B:25`, enable
 broadcast and click **Wake up host**. Waking from shutdown requires the
 motherboard to keep the Ethernet controller powered.

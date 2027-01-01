@@ -1,15 +1,15 @@
-# Upgrade PostgreSQL on adam
+# Upgrade PostgreSQL on the servers
 
-[The server configuration](../modules/server/postgresql.nix) pins PostgreSQL
-18. A major version change points PostgreSQL at a different directory under
-`/var/lib/postgresql`. **Migrate before switching.** Otherwise NixOS creates
-an empty cluster and the applications connect to it.
+[Both servers](../modules/server/postgresql.nix) pin PostgreSQL 18 so their
+dump and restore tools match. A new major version changes the data directory
+under `/var/lib/postgresql`. **Migrate before switching.** Otherwise NixOS
+creates an empty cluster and the applications connect to it.
 
 ## Previous migration from 16 to 18
 
-These commands record the upgrade on `adam`. For a future upgrade, check the
-running version, data directories, checksum setting and required extensions
-before adapting them. Allow downtime and verify your backup first.
+These commands come from adam's upgrade. Before reusing them, check the
+backup, data paths, checksums and extensions on each host. Schedule downtime
+and identify the clients to stop. Fluxer now runs on shamshel.
 
 On `adam`, use the checkout with the new pin while the old service still runs.
 Build the new package and check that both paths point to the expected versions.
@@ -22,11 +22,12 @@ OLDDATA=/var/lib/postgresql/16 NEWDATA=/var/lib/postgresql/18
 "$NEW/bin/postgres" --version
 ```
 
-Stop the database clients and PostgreSQL. The old cluster had checksums
-disabled, so the new cluster needs the same setting.
+Stop the clients first, then PostgreSQL. The old cluster had checksums
+disabled, so this example uses `--no-data-checksums`.
 
 ```bash
-sudo systemctl stop immich-server immich-machine-learning funkbild-server fluxer.target atticd postgresql
+# Stop the current database clients on this host first.
+sudo systemctl stop postgresql
 sudo install -d -m 0700 -o postgres -g postgres "$NEWDATA"
 sudo -u postgres "$NEW/bin/initdb" -U postgres --no-data-checksums -D "$NEWDATA"
 sudo -u postgres env -C "$NEWDATA" "$NEW/bin/pg_upgrade" -U postgres \
@@ -44,5 +45,5 @@ and refresh the planner statistics.
 sudo -u postgres vacuumdb --all --analyze-in-stages
 ```
 
-Check that Immich, Fluxer, Funkbild and Attic can read their existing data
-before removing the old directory in `$OLDDATA`.
+Check that each application can read its existing data before removing
+`$OLDDATA`.

@@ -1,9 +1,11 @@
 # Rebuild a host
 
 The [daily workflow](../.github/workflows/update-flake-lock.yml) updates
-`flake.lock` on `main`. Both NixOS hosts build from that branch on a timer.
-For local builds, `nh` finds `~/Git/nix` and shows a package diff before
-activation. Stage new files first so the Git flake includes them.
+`flake.lock` on `main`. All three NixOS hosts build from that branch on a timer.
+The schedules below use Vienna time. None of the timers reboots the machine.
+
+On lilith and sachiel, `nh` builds from `~/Git/nix`. Stage new files first
+so the Git flake includes them.
 
 ## adam
 
@@ -19,7 +21,7 @@ Press Ctrl+C to stop following the log. Reboot by hand for a new kernel.
 If the build hits the [unit's resource limits](../hosts/adam/limits.nix),
 build on another machine and push the result to the cache.
 
-In an emergency, a direct rebuild bypasses the upgrade unit's limits.
+To bypass the unit's limits in an emergency, rebuild directly.
 
 ```bash
 ssh adam 'nixos-rebuild switch --flake github:zekurio/nix/main#adam --sudo'
@@ -35,7 +37,7 @@ ssh shamshel 'sudo systemctl start --no-block nixos-upgrade.service'
 ssh shamshel 'journalctl -fu nixos-upgrade.service'
 ```
 
-For an immediate switch bypassing the upgrade unit's limits:
+To bypass the unit's limits in an emergency, rebuild directly.
 
 ```bash
 ssh shamshel 'nixos-rebuild switch --flake github:zekurio/nix/main#shamshel --sudo'

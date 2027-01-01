@@ -1,14 +1,14 @@
 # Set up sachiel on macOS
 
-Use the upstream multi-user Nix installer so nix-darwin can manage Nix.
-The Determinate installer manages Nix itself.
+Use the upstream multi-user installer. This setup expects nix-darwin to
+manage Nix, which conflicts with Determinate Nix.
 
 ```bash
 sh <(curl -L https://nixos.org/nix/install)
 ```
 
-Open a new shell as `zekurio`. Clone the repository and build the first
-generation. The SSH clone needs a key registered with GitHub.
+Open a new shell as `zekurio`. Register your SSH key with GitHub before
+cloning, or use the HTTPS clone URL.
 
 ```bash
 git clone git@github.com:zekurio/nix.git ~/Git/nix
@@ -23,7 +23,7 @@ On the first switch, nix-darwin moves any existing mutable taps to
 `/opt/homebrew/Library/Taps.before-nix`. If that backup already exists,
 inspect it and move it aside before retrying.
 
-Update the three tap inputs in [the flake](../flake.nix), then switch.
+To refresh the [pinned taps](../flake.nix), update their inputs and switch.
 
 ```bash
 cd ~/Git/nix
