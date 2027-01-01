@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }: let
@@ -30,7 +31,12 @@
   pengvin = pkgs.symlinkJoin {
     name = "pengvin-${upstream.version}";
     paths = [
-      upstream
+      # The nixpkgs Rust hook requires a system AWS-LC for aws-lc-sys.
+      (lib.warnIf (upstream.version != "0.3.3")
+        "hosts/lilith/gaming/pengvin.nix: review the AWS-LC override for PengVIn ${upstream.version}."
+        (upstream.overrideAttrs (old: {
+          buildInputs = old.buildInputs ++ [pkgs.aws-lc];
+        })))
       launcherDesktop
       titleDesktop
     ];
