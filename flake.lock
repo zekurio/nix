@@ -855,11 +855,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1798807946,
-        "narHash": "sha256-u+BFWU0wI2ANOCayaPea6JxEzUOsy41STdz3DHU1XlA=",
+        "lastModified": 1798841257,
+        "narHash": "sha256-6rtyz05EBooVqz3l6KwaeBugmm9XPkiEObDRdfhxxhI=",
         "owner": "zekurio",
         "repo": "silo-nix",
-        "rev": "62dedba7c3a14672cd9581813f8ba167d3d95e64",
+        "rev": "d5a2702bb44f74dde1baf9489be0006c108224b4",
         "type": "github"
       },
       "original": {
